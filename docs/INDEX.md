@@ -138,7 +138,7 @@
 | [yard.js](../yard.js) | attributes, bounds, mesh, schema, shader, surfaces | — |
 | [you.yml](../you.yml) | — | — |
 
-## Engine inventory from architecture spec 479
+## Engine inventory from architecture spec 481
 
 ### roots
 
@@ -153,7 +153,7 @@
 
 ### ownership
 
-- keeper.js — per-player burial, movement/job, domestic/fire/botica, exposure, timber and sleep fields; interrupted reaches are keyed to workpiece; spreads timberFields and register account; jobsKey is KeyO; stride.js writes jumpCost and own…
+- keeper.js — per-player burial, movement/job, domestic/fire/botica, exposure, timber and sleep fields; interrupted reaches are keyed to workpiece; spreads timberFields and register account; jobsKey is KeyO; stride.js writes jumpCost.
 - register.js account fields spread into keeper schema — route, approach, receipts, records, burials, stock, duty and convoy; legacy grave boundary and signed-trip distance accounting.
 - forest.js/timber.js — local cut-tree patches synchronize keeper cut fields with standing tree, stump/logs and scar visuals; timber owns wood profiles, cut/split slots and rack/fire layout.
 - hold.js — local carrySway range control and device-local carried-prop grip poses; keeper.js supplies held props, follow.js applies their positions/rotations.
@@ -182,7 +182,7 @@
 - canopy.js/woodland.js — canopy id selects generated woodland tree forms; grove.js and canopy.js read prune stages to remove limb groups; forest.js manages fall and regrowth.
 - forest.js/timber.js — species select cut count, height, fall and billet count; clear four branch groups then split at sectionAt() trunk positions; gather carries up to six; 512 cut slots persist work/recovery.
 - billet.js — billet.seed/wood/burn/glow vary hewn split shapes, species grain and charring; fireside.js reuses it for woodpile/rack, moving, laid and burning fuel.
-- porter.js/bearer.js — two bearer things gain planted left/right feet, grip and bend during bier carry; porter.js derives steps from rail movement and ground height, bearer.js deforms the shared body.
+- porter.js/bearer.js — two bearer things gain planted left/right feet, grip and bend during bier carry; porter.js derives steps from rail movement and ground height.
 
 ### flows
 
@@ -197,7 +197,7 @@
 - keeper.js calls homestead() → forestTime()/treeJob() track cuts; timber.splitJob() writes limbed/splitHits and Gather carries six; Stow stores one at a time; fireside.js draws/consumes rack fuel.
 - life.js local actors and mill/fold errands → occupancy and freeStop() route workers; leaving a court stores goods pose, phase, sorting and wait for resumption.
 - keeper.js calls porter.plant() on bier bearers during carry/receive → porter.js writes porter limbs/grip/bend and feet; bearer.js reads porter_* for mesh deformation.
-- visitor.js alarm() writes local senseAt/alarmRange from climate, cover and keeper noise → fauna.js uses alarm range for flee decisions; visitor.js uses alarm() for its own local actors.
+- visitor.js alarm() writes local senseAt/alarmRange from climate, cover and keeper noise → fauna.js uses alarm range to flee decisions; visitor.js uses alarm() for its own local actors.
 
 ### migrationNotes
 
@@ -205,7 +205,7 @@
 - keeper/account state is per-player; route stations and lib/land grave/path edits are shared; life.js, wilds.js and fauna.js ecology is local; keeper.js sets room.solo=true; jobs.js review is build-room only.
 - circuit.js's first four road ids are permanent save data; keep stable. cantons.js districts are indexed by road id across circuit, terrain, life and Roads UI.
 - register.plot(i) and memorial scans share grave-row spacing with land/ground.js; clamp legacy to 152–65,536 and use received, not manifest, when laying out pending burials.
-- keeper.js interrupted reaches belong to a keyed workpiece (including plant and route); only a fresh release/re-press may continue on a changed target; porter.js plants bearer feet only during stages 8/9 and bearer.js reads its porter_* fields.
+- keeper.js interrupted reaches belong to a keyed workpiece (including plant and route); only a fresh release/re-press may continue on a changed target; porter.js plants bearer feet only during stages 8/9.
 - life.js local errands persist goods pose/scale, phase, sorting, stand/shelter and remaining wait across court unload; resume work without resetting mill/fold goods.
 
 ### probableOrphans
