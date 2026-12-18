@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 361,
-  "updatedAt": "2026-12-18T05:07:58.231Z",
-  "summary": "Tierra Sagrada is a persistent first-person Castilian parish and countryside game: a solo keeper completes commissioned burials, tends a cottage and fire, harvests woodland, and travels a 24-desk road circuit. world.yml orders shared environment and gameplay tools; keeper.js coordinates per-player work, register.js owns career and receipt state, and nearby systems dress settlements, wildlife and forest.",
+  "basedOnSpecVersion": 363,
+  "updatedAt": "2026-12-18T05:13:29.065Z",
+  "summary": "Tierra Sagrada is a persistent first-person Castilian parish and countryside game: a solo keeper completes commissioned burials, tends a cottage and fire, harvests woodland, travels a 24-desk road circuit, and can jump at a stamina cost. world.yml orders shared environment and gameplay tools; keeper.js coordinates per-player work, register.js owns career and receipt state, and nearby systems dress settlements, wildlife and forest.",
   "scriptPaths": [],
   "places": [
     "space 1 — parish yard, chapel, workshop and ossuary; you.yml starts the keeper here, lay.yml and work.yml seed church and work fixtures, and land/ground.js supplies terrain.",
@@ -12,19 +12,19 @@
     "space 1 — countryside around roads and camera, with outer named waypoints including mill, fold, kiln, quay, hall, tower, abbey, vegaFord, vegaInn and sanBlas; wilds.js and geometry/scatter.js place nearby ecology and cover."
   ],
   "kit": [
-    "interface — missal.js box() builds parchment HUD buttons and controls in cream, wine and gold with Georgia/hand lettering; codex.js part() draws panel rows and nav() tabs/buttons in cream, double-gold borders and wine; field.js places notices below the clerk/timing bar.",
+    "interface — missal.js box() builds parchment HUD buttons and controls in cream, wine and gold with Georgia/hand lettering; codex.js part() draws panel rows and nav() tabs/buttons in cream, double-gold borders and wine; stride.js adds a touch Jump button.",
     "screens — missal.js HUD; codex.js Book panes/navigation; roadLeaves.js itinerary, market, accounts/receipts; keeperLeaves.js inventory, care and pace; boticaLeaves.js stillroom; parishLeaves.js parish book.",
     "mods — no mods/<name> folders or mod catalogs in this package.",
-    "characters/models — anatomy.js skin()/beast() shares body construction; fauna.yml seeds hare/owl, wilds.js places visitor kinds, bearer.js builds the two bier bearers, and faunaSkin.js/visitor.js, procession.js and quarter.js render them and built forms.",
+    "characters/models — anatomy.js skin()/beast() shares body construction; fauna.yml seeds hare/owl, wilds.js places visitor kinds, bearer.js builds the two bier bearers, and faunaSkin.js/visitor.js, procession.js and quarter.js render them and settlement figures.",
     "pictures — illumination.js supplies UI atlas/hand font; surfaces use weathered limestone, chestnut, red clay and linen PBR textures. Example: cdn/texture-dark-oak-bark-deep-vertical-cracks-lichen.png.pbr.json.",
-    "sounds — soundscape.yml sets low Castilian plainchant; lib/sound plays spatial cues such as cdn/sfx-deep-heavy-tree-trunk-slams-into-forest-floor-branches-snap.mp3, with animal calls in fauna.js.",
+    "sounds — soundscape.yml sets low Castilian plainchant; lib/sound plays spatial cues such as cdn/sfx-deep-heavy-tree-trunk-slams-into-forest-floor-branches-snap.mp3 and walk.js jump cue cdn/sfx-soft-cloth-rustle.mp3; fauna.js has animal calls.",
     "effects/materials — fx/emit provides fire, smoke, mist, dust, glow and push; lib/mesh material() and shared surfaces are reused by grove.js, parish.js, relics.js, woodland.js and land/ground.js.",
-    "repeated play parts — keeper.js repeats burial/path work; forest.js harvests and regrows 512 tracked trees into timber.js storage and fireside.js fuel; coppice.js manages twelve regrowing oaks; wilds.js regrows forage and life.js roadside encounters."
+    "repeated play parts — keeper.js repeats burial/path work; forest.js harvests and regrows 512 tracked trees into timber.js storage and fireside.js fuel; coppice.js manages twelve regrowing oaks; wilds.js regrows forage and life.js roadside episodes."
   ],
   "roots": [
     "world.yml — tool order: lib/land, lib/light, lib/sky, lib/geometry, lib/sdf, lib/light/indirect, lib/sound, lib/physics, lib/clouds, lib/fog, lib/tone, weather, outlying, stations, life, wilds, canopy, powder, arrival, follow.",
     "you.yml — player's thing carries walk, keeper, motion/move and physics/body; keeper.js sets room.solo=true.",
-    "walk.js and lib/motion/move — read keeper movement input, check doors and footing, then move the player through terrain.",
+    "walk.js and lib/motion/move — read keeper movement and jump input, check doors and footing, charge stamina for eligible keeper jumps, then move the player through terrain.",
     "eye.js and follow.js — find the local player's person and pose, then place this device's first-person camera.",
     "keeper.js — per-player coordinator for burial work, routes, homestead, fire, timber, botica, exposure, linen and book controls; delegates to focused helpers.",
     "land/ground.js — chunked terrain and soil data; lib/land draws it, keeper.js/register.js edit graves and paths, and scenery queries ground height.",
@@ -33,16 +33,16 @@
   ],
   "shared": [
     "circuit.js — canonical roads, ids, destinations, rank, hubs, shops, clerks/vendors and fare queries; imports cantons.js; used by register.js, stations.js, wilds.js and roadLeaves.js.",
-    "cantons.js — 24 district records plus yards, workBounds and yardEdge: trade/approach, footprints, three desk-relative walkable work courts and scalar-compatible worn-area boundary; consumed by circuit.js, land/ground.js, life.js, footing.js, geometry/scatter.js and roadLeaves.js.",
+    "cantons.js — 24 district records plus yards, workBounds and yardEdge: trade/approach, footprints, three desk-relative walkable work courts and scalar-compatible worn-area boundary; consumed by circuit.js, land/ground.js, life.js, footing.js and UI.",
     "waters.js and hydro.js — bank/waterway queries and shared water level/depth from cells.js catchment input; terrain, wilds.js, visitor.js, wade.js and scenery consume them.",
     "cells.js — deterministic rain/snow paths and lightning; weather.js climate/deposits and hydro.js inflow use its tracks.",
     "land/ground.js — loam, grass, cut and shingle surfaces, 2 m chunks, matter/dye and column/land/lying queries; lib/land renders it and yardEdge shapes the new work-court ground.",
     "weather.js — climate, forecast, apertures, precipitation buffers/instances and room lighting; keeper.js, homestead.js, fireside.js, wool.js and life.js consume climate.",
-    "roots.js and geometry/scatter.js — shared trail/stand placement, site and forest-site queries, terrain-adjusted scatter and footprint checks; scatter excludes the three yard courts and is used by stations.js, coppice.js, outlying.js and wilds.js.",
+    "roots.js and geometry/scatter.js — shared trail/stand placement, site and forest-site queries, terrain-adjusted scatter and footprint checks; scatter excludes the three yard courts and is used by stations.js, coppice.js, outlying.js and wildlife.",
     "timber.js — woods species profiles plus timberFields (including cutAngle and 512 cut slots); keeper.js, forest.js, homestead.js, fireside.js and boticaLeaves.js use its storage, fuel and pile rows."
   ],
   "ownership": [
-    "keeper.js — per-player commission/day/stage, burial work, movement/job, domestic/fire/botica, exposure and timber fields; includes timberFields and register.account schema.",
+    "keeper.js — per-player commission/day/stage, burial work, movement/job, domestic/fire/botica, exposure and timber fields; writes jumpSide for touch HUD placement. stride.js writes jumpCost and owns the Jump control/fatigue display.",
     "register.js account fields (spread into keeper schema) — route, approach, receipts, records, burials, stock, duty and convoy state; measured/movingTime and activeTime/activePay/activeCount/activeLoads track completed timed trips.",
     "forest.js — local cut-tree patches synchronize keeper.cutAngle/cutX/cutZ/cutEnd/cutState with attached tree, stump, logs and scar visuals; treeJob selects eligible stands.",
     "timber.js — woods species profiles plus timberFields: potStart, pileKind, fireKind, cutClock, cutAngle/X/Z/end/state, oakLeft; store(), nextWood() and pileRows() manage wood types.",
@@ -52,7 +52,7 @@
     "powder.js writes local coatLoad and snowRump on fauna/visitor things; snowRump.js declares local f32, and powderLayer uses them for animal snow coverage."
   ],
   "flows": [
-    "you.yml gives each player walk/keeper/motion/move and physics/body → walk.js reads movement input, checks doors and footing, requests motion; physics/body resolves contact.",
+    "you.yml gives each player walk/keeper/motion/move and physics/body → walk.js checks doors/footing and requests motion; stride.js sets jumpCost and touch Jump, walk.js charges keeper.fatigue on keeper jumps; physics/body resolves contact.",
     "eye.js finds the local player's person and writes eye.own → follow.js reads eye.own and player pose to place the device camera.",
     "keeper.js reads commission, work/care and climate → advances burial stages, edits shared grave/path terrain through lib/land, and coordinates work props and East Camposanto plots.",
     "keeper.js calls register.ledger() → register.js writes account fields and advances route, trade, delivery and burial jobs; codex.js menu state gates work and ledger movement.",
@@ -63,7 +63,7 @@
     "fauna.yml seeds local fauna → fauna.js updates hare/owl movement and calls sounds; faunaSkin.js reads faunaSkin kind and anatomy.js builds the mesh.",
     "powder.js samples weather, writes coatLoad/snowRump and spawns shed powder → faunaSkin.js and visitor.js shader powderLayer() reads coverage at each surface point; visitor.js also calls powder.shed().",
     "wilds.js spawns visitor kinds and harvestable growth → visitor.js reads climate, wind, snow and water to move/dress animals; keeper harvest state suppresses/regrows sites.",
-    "life.js scans roads/cantons around mainCamera → places local courts, yards, clerk stops, shelter points, hedges and actors; cantons.yards supplies yard quarter kinds/stops, footing.js blocks yard solids, and geometry/scatter.js excludes their ground cover."
+    "life.js scans roads/cantons around mainCamera → places local courts, yards, clerk stops, shelter points, hedges and actors; cantons.yards supplies yard quarter kinds/stops, footing.js blocks yard solids, and geometry/scatter.js excludes them."
   ],
   "behaviorFamilies": [
     "relics.js — relics.kind selects burials/shrouds, bier, fixtures, crosses, tools and loose earth; keeper.js changes kinds through burial work.",
@@ -85,7 +85,7 @@
     "circuit.js's first four road ids are permanent save data; keep them stable. District records in cantons.js are indexed by road id and shared by circuit, terrain, life and Roads UI.",
     "register.plot(i) and memorial scans share grave-row sequence/spacing with land/ground.js; preserve indexing and guard records to valid job indices within the 65,536-entry register; slips is a separate 16-receipt ring.",
     "cells.js weather tracks and weather.js CPU buffers/WGSL storm layouts stay aligned with frontTime()/stretch(), local deposits and hydro.js inflow; footingWeather.js contact helpers serve keeper, tread and wade.",
-    "cantons.yards, workBounds and scalar-branch yardEdge are shared by life.js, footing.js, land/ground.js and geometry/scatter.js; keep yard coordinates/bounds consistent across placement, collision, terrain and vegetation, including yardEdge's shader-compatible branches."
+    "cantons.yards/workBounds/yardEdge are shared by life.js, footing.js, land/ground.js and geometry/scatter.js; keep placement, collision and terrain aligned. Keeper jumps need stride.jumpCost, charge keeper.fatigue and pause recovery 0.75 s."
   ],
-  "basedOnManifest": "b0d0029bf7fd7ef6e6c86e89d95fe2e3da2e60b1736701d71fdcf79798aa18be"
+  "basedOnManifest": "823935998b12e6359a6bee74ec45e3d5ae4753a12590f0578ff7a62d811791d2"
 }
