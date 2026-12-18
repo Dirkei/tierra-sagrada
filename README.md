@@ -24,7 +24,7 @@ A solo first-person working life in the fictional parish of San Bartolomé. A sh
 
 [What makes a place feel inhabited?](docs/life/RESEARCH.md) compares two playable locations, a 24-desk survey and developer accounts. [The production plan](docs/life/WORLD.md) connects geography to labor, wear, weather and memory. See [80 new jobs](docs/life/WORK.md) including [all 24 place briefs](docs/life/PLACES.md).
 
-The research uses Spawn 800fa36. The playable files here remain the initial imported snapshot. W01 records the reconciliation needed before implementation.
+The [W01 baseline](docs/BUILD.md) incorporates Spawn 800fa36, including the seven changes since the initial import.
 
 ## Authority
 

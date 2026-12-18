@@ -1,6 +1,6 @@
 # Production queue
 
-**Next up · W01 → Q01 → Q02.** The research build is seven Spawn commits ahead of the initial private runtime. Reconcile that difference before changing game files. Keep the current gameplay baseline reproducible.
+**Next up · Q01 → Q02.** [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
 
 ## Find the work
 

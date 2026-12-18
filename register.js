@@ -4,7 +4,7 @@ import {change} from "lib/land"
 import {ward,parcel,remaining,ahead,fork,bonus,fare,band,lengths,clerks,vendors,miles,roads,order,rank,shops,hubs} from './circuit.js'
 import {column} from './land/ground.js'
 import {sound} from 'lib/sound'
-export const account={legacy:'u32',laidOut:'bool',creditPath:'bool',wish:'u8',tripTime:'f32',tripFare:'u32',sampleTime:'f32[8]',samplePay:'u32[8]',sampleCount:'u16[8]',sealStage:"u8",sealCount:"u8",sealRow:"u32",sealRoad:"u8",signedRate:"u32",signedBonus:"u32",steady:"bool",approach:"f32",legBest:"f32",earned:"f32",rite:"u8",sink:"f32",met:'bool',fitted:"bool",route:'u8',phaseRoad:'u8',freight:'u8',received:'u8',burials:'u32',coins:'u32',cart:'u8',gear:'u8',stock:'u32[4]',records:'u8[65536]',duty:'f32',assigned:'u8',manifest:'u8',slips:'u32[96]',slipCount:'u8',slipNext:'u8'}
+export const account={measured:'bool',movingTime:'f32',activeTime:'f32[8]',activePay:'u32[8]',activeCount:'u32[8]',activeLoads:'u32[8]',legacy:'u32',laidOut:'bool',creditPath:'bool',wish:'u8',tripTime:'f32',tripFare:'u32',sampleTime:'f32[8]',samplePay:'u32[8]',sampleCount:'u16[8]',sealStage:"u8",sealCount:"u8",sealRow:"u32",sealRoad:"u8",signedRate:"u32",signedBonus:"u32",steady:"bool",approach:"f32",legBest:"f32",earned:"f32",rite:"u8",sink:"f32",met:'bool',fitted:"bool",route:'u8',phaseRoad:'u8',freight:'u8',received:'u8',burials:'u32',coins:'u32',cart:'u8',gear:'u8',stock:'u32[4]',records:'u8[65536]',duty:'f32',assigned:'u8',manifest:'u8',slips:'u32[96]',slipCount:'u8',slipNext:'u8'}
 const tiers=['Common','Rare','Super rare','Legendary'],goods=['Axle stock','Iron','Silk','Gold'],rig=['Shoulder','Handcart','Wagon','Carriage'],cap=[1,1,2,4],unlock=[0,3,18,75],prices=[4,17,62,180],cost=[[27,6,0,0,0],[510,30,18,0,0],[9200,90,60,50,30]],jobs=['Labourer','Farmer','Collier','Merchant','Royal heir'],names=['Aldonza','Juan','María','Gil','Leonor','Nuño','Elvira','Pedro','Clara','Lope','Ana','Martín'],family=['Pérez','de Lara','Ortega','Gil','García','de Vega','Bravo','del Río','Vidal','Herrero','de León']
 const bell='cdn/sfx-single-boot-step-in-crunchy-snow.mp3',cloth='cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3',paper='cdn/sfx-thick-paper-sheet-turned.mp3',rope='cdn/sfx-taut-hemp-rope-straining-wood-creak-short.mp3',dig='cdn/sfx-heavy-shovelful-dirt-stones-tumbling-dull-thump.mp3',ring='cdn/sfx-resonant-heavy-medieval-single-church-bell-toll-long-outdoor-echo.mp3'
 // Stable weight per person; changing roads does not reroll the load.
@@ -15,7 +15,7 @@ export function plot(i,k){if(k?.laidOut&&i>=k.legacy)return parcel(Math.min(6553
 // From Mateo via the south lane and gap, then between plots.
 export function fieldWalk(n,count=1,k){
  let [x,z]=plot(n,k),d=n<4?6.96+x+Math.abs(z+.5):37-6.46+(k&&n>=k.legacy?Math.abs(x)+z-37:Math.hypot(x,z-37))
- for(let j=1;j<count&&n+j<65536;j++){const [a,b]=plot(n+j,k);d+=n+j===4?x+37-z+Math.hypot(a,b-37):Math.hypot(a-x,b-z);x=a;z=b}
+ for(let j=1;j<count&&n+j<65536;j++){const [a,b]=plot(n+j,k);d+=n+j===4?x+37-z+Math.hypot(a,b-37):k&&n+j===k.legacy?Math.hypot(x,z-37)+Math.abs(a)+b-37:Math.hypot(a-x,b-z);x=a;z=b}
  return Math.ceil(d)
 }
 export function pendingTime(k){return k.approach>0&&k.approach<1?'<1s':Math.floor(k.approach)+'s'}
@@ -50,11 +50,18 @@ export function ledger(t,k,dt,say,book,put,clear,nextWill){
  const dx=p.x-t.tx,dz=p.z-t.tz
  const moved=t.tx===undefined?0:Math.hypot(dx,dz);t.tx=p.x;t.tz=p.z
  const walking=moved>.22*dt&&moved<20*dt&&m>.25
- t.roadStep=walking?moved:0
+ // Start at the parish, never treat a partial old journey as a fresh timed run.
+ if(!q&&!k.approach){k.movingTime=0;k.measured=false}
+ if(!book&&!k.stage&&k.assigned!==2){
+  if(!q&&!k.approach&&walking&&Math.abs(p.x)<21.5&&p.z<11&&p.z> -9)k.measured=true
+  if(k.measured&&walking)k.movingTime+=dt
+ }
+ t.countedWalk=walking;t.roadStep=walking?moved:0
  if(walking)t.trackHeading=Math.atan2(-dx,-dz)
  else if(moved>.5){t.drawbar=undefined;t.trackHeading=undefined;t.spring=t.trace=0;t.oldHeight=t.oldRoll=undefined}
  if(!t.registerOpen&&!book&&!k.stage&&k.assigned!==2){
- const goal=remaining(r,p,q===3,q>=4?[x,z]:null)
+ const sameField=q>=4&&k.manifest>k.received&&n!==4&&n!==k.legacy
+ const goal=sameField?D(x,z):remaining(r,p,q===3,q>=4?[x,z]:null)
  if(!k.creditPath){k.creditPath=true;if(k.legBest)k.legBest+=Math.max(0,goal-(q===3?D(0,6.46):q>=4?D(x,z):D(X,Z)))}
  t.rejoin=walking&&goal>k.legBest+.6&&!!k.legBest&&q!==1&&q!==2
  if(!k.legBest)k.legBest=goal+.001
@@ -91,7 +98,7 @@ export function ledger(t,k,dt,say,book,put,clear,nextWill){
    return job(lock?'Ask':confirm?'Confirm':'Switch',[a-.22,b],clerks[i]+' · '+place,!lock&&k.approach?'Switch loses '+pendingTime(k)+' pending':fare(i)+' coins · '+(lock||unlock[rank[i]]+' graves needed'),.8,paper,()=>{
     if(lock){say(clerks[i]+': '+lock);return}
     if(k.approach&&!confirm){t.switchRoad=i;t.switchFrom=r;t.switchUntil=time.now+7;say('Release and hold again to lose '+pendingTime(k)+' pending',3);return}
-    t.switchRoad=null;k.route=i;k.assigned=1;k.met=false;k.approach=0;k.legBest=0;say('Now seeking · '+place)
+    t.switchRoad=null;k.measured=false;k.movingTime=0;k.route=i;k.assigned=1;k.met=false;k.approach=0;k.legBest=0;say('Now seeking · '+place)
    },1.42,2.55)
   }
  }
@@ -131,7 +138,7 @@ export function ledger(t,k,dt,say,book,put,clear,nextWill){
  change(1,x,y-.51,z,[2.25,cut?1.91:1.25,1.07],cut?null:'loam',false);k.sink=0;k.phaseRoad++},.1,2.65);j.tool=4;return j}
  if(q===5){if(k.rite===2)return job('Check',[x,z],'Hard landing','Check both ropes',2,rope,()=>{k.phaseRoad=6;k.rite=0;k.sink=0})
  return job('Inter',[x,z],who,rank[r]>=2?'Release midway to brake':'Hold to lower',3,rope,()=>{if(rank[r]>=2&&!k.rite)k.rite=2;else{k.phaseRoad=6;k.rite=0}k.sink=0},.32)}
- return job('Mark',[x,z],stones[role],who+' · '+jobs[role],2,ring,()=>{k.legBest=0;k.records[n]=role+1;if(k.linenSpent)k.linenSpent--;k.burials++;k.stock[rank[r]]+=2;record(k,2,r,2,1,n);k.received--;if(!k.received){if(k.tripFare&&k.tripTime){let slot=band(r)*2+(k.manifest>1?1:0);k.sampleTime[slot]+=k.tripTime;k.samplePay[slot]+=k.tripFare;k.sampleCount[slot]++}k.tripFare=0;k.tripTime=0;k.manifest=0;k.signedRate=0;k.signedBonus=0};k.phaseRoad=k.received?4:0;t.remember=time.now+8;t.resting=who+' at rest · +2 '+goods[rank[r]];say(t.resting+' · '+(k.received?name(n+1)+' next · '+k.received+' left':goalText(k)),7);if(!n||unlock.includes(n+1))pageMoment('A place for '+who)},.5)
+ return job('Mark',[x,z],stones[role],who+' · '+jobs[role],2,ring,()=>{k.legBest=0;k.records[n]=role+1;if(k.linenSpent)k.linenSpent--;k.burials++;k.stock[rank[r]]+=2;record(k,2,r,2,1,n);k.received--;if(!k.received){if(k.tripFare&&k.tripTime){let slot=band(r)*2+(k.manifest>1?1:0);k.sampleTime[slot]+=k.tripTime;k.samplePay[slot]+=k.tripFare;k.sampleCount[slot]++;if(k.measured&&k.movingTime>0){k.activeTime[slot]+=k.movingTime;k.activePay[slot]+=k.tripFare;k.activeLoads[slot]+=k.manifest;k.activeCount[slot]++}k.measured=false;k.movingTime=0}k.tripFare=0;k.tripTime=0;k.manifest=0;k.signedRate=0;k.signedBonus=0};k.phaseRoad=k.received?4:0;t.remember=time.now+8;t.resting=who+' at rest · +2 '+goods[rank[r]];say(t.resting+' · '+(k.received?name(n+1)+' next · '+k.received+' left':goalText(k)),7);if(!n||unlock.includes(n+1))pageMoment('A place for '+who)},.5)
 }
 export function convoy(t,k,j,u,working,dt,put,clear){
  if((k.stage||k.assigned===2||(!k.phaseRoad&&!k.cart))&&!t.roadParts?.size)return

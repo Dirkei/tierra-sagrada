@@ -40,7 +40,7 @@ export function step(t,dt){if(!t.coppice.id)return
  if(r>.6){if(!t.sap?.at)t.sap=spawn({at:[1,t.at.x,.38,t.at.z],rotation:[0,t.coppice.yaw,0],size:[.01,.01,.01],coppiceWood:{form:1+id%3},passable:true});let f=(r-.6)/.4,fat=.08+.92*f;t.sap.size=[fat,.09+.91*f,fat]}
  if(!t.nextLeaf||time.now>t.nextLeaf){let q=Math.min(.05+1.65*r,5*(1-r));t.shoot.size=[q,q,q];t.nextLeaf=time.now+.35}
  }else {if(t.shoot?.at){destroy(t.shoot);t.shoot=null}if(t.sap?.at){destroy(t.sap);t.sap=null}}
- if(status===1&&t.crown?.at)t.crown.coppiceWood.pieces=p.keeper.oakLeft[id-1]||3
+ if(status===1&&t.crown?.at&&t.crown.coppiceWood.pieces!==(p.keeper.oakLeft[id-1]||3))t.crown.coppiceWood.pieces=p.keeper.oakLeft[id-1]||3
  if(t.settled===status)return
  if(cut&&!(t.downTime>=0))t.safe=safeYaw(t,t.coppice.yaw,4.5)
  t.settled=-1

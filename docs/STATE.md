@@ -1,6 +1,6 @@
 # Keeper schema
 
-164 declared fields including input bindings. Candidates are text matches for a dotted name, so they can include prefixes and unrelated objects. Check the owning code before migration. Schema membership alone does not prove durability across sessions.
+171 declared fields including input bindings. Candidates are text matches for a dotted name, so they can include prefixes and unrelated objects. Check the owning code before migration. Schema membership alone does not prove durability across sessions.
 
 | Field | Type | Declaration | Other possible users |
 | --- | --- | --- | --- |
@@ -9,6 +9,7 @@
 | fireKind | u8[3] | [timber.js](../timber.js) | [fireside.js](../fireside.js) |
 | potKind | u8 | [timber.js](../timber.js) | [distil.js](../distil.js) |
 | cutClock | f32 | [timber.js](../timber.js) | [forest.js](../forest.js) |
+| cutAngle | f32[512] | [timber.js](../timber.js) | [forest.js](../forest.js) |
 | cutX | f32[512] | [timber.js](../timber.js) | [forest.js](../forest.js) |
 | cutZ | f32[512] | [timber.js](../timber.js) | [forest.js](../forest.js) |
 | cutEnd | f32[512] | [timber.js](../timber.js) | [forest.js](../forest.js) |
@@ -34,15 +35,21 @@
 | sand | f32 | [simples.js](../simples.js) | [boticaLeaves.js](../boticaLeaves.js), [distil.js](../distil.js) |
 | spoilt | bool | [simples.js](../simples.js) | [boticaLeaves.js](../boticaLeaves.js), [distil.js](../distil.js) |
 | strain | u8 | [simples.js](../simples.js) | [distil.js](../distil.js) |
+| measured | bool | [register.js](../register.js) | [keeper.js](../keeper.js), [roadLeaves.js](../roadLeaves.js) |
+| movingTime | f32 | [register.js](../register.js) | [keeper.js](../keeper.js), [roadLeaves.js](../roadLeaves.js) |
+| activeTime | f32[8] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
+| activePay | u32[8] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
+| activeCount | u32[8] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
+| activeLoads | u32[8] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
 | legacy | u32 | [register.js](../register.js) | — |
 | laidOut | bool | [register.js](../register.js) | — |
 | creditPath | bool | [register.js](../register.js) | — |
 | wish | u8 | [register.js](../register.js) | — |
 | tripTime | f32 | [register.js](../register.js) | — |
 | tripFare | u32 | [register.js](../register.js) | — |
-| sampleTime | f32[8] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
-| samplePay | u32[8] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
-| sampleCount | u16[8] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
+| sampleTime | f32[8] | [register.js](../register.js) | — |
+| samplePay | u32[8] | [register.js](../register.js) | — |
+| sampleCount | u16[8] | [register.js](../register.js) | — |
 | sealStage | u8 | [register.js](../register.js) | [keeper.js](../keeper.js) |
 | sealCount | u8 | [register.js](../register.js) | [keeper.js](../keeper.js) |
 | sealRow | u32 | [register.js](../register.js) | [keeper.js](../keeper.js) |
@@ -119,7 +126,7 @@
 | pot4 | button | [keeper.js](../keeper.js) | — |
 | dash | button | [keeper.js](../keeper.js) | [stride.js](../stride.js), [walk.js](../walk.js) |
 | fatigue | f32 | [keeper.js](../keeper.js) | [belt.js](../belt.js), [distil.js](../distil.js), [keeperLeaves.js](../keeperLeaves.js), [simples.js](../simples.js), [stride.js](../stride.js) |
-| boons | f32[4] | [keeper.js](../keeper.js) | [belt.js](../belt.js), [keeperLeaves.js](../keeperLeaves.js), [simples.js](../simples.js), [stride.js](../stride.js) |
+| boons | f32[4] | [keeper.js](../keeper.js) | [belt.js](../belt.js), [keeperLeaves.js](../keeperLeaves.js), [roadLeaves.js](../roadLeaves.js), [simples.js](../simples.js), [stride.js](../stride.js) |
 | rushing | bool | [keeper.js](../keeper.js) | [belt.js](../belt.js), [stride.js](../stride.js), [visitor.js](../visitor.js) |
 | visits | u16 | [keeper.js](../keeper.js) | — |
 | season | u8 | [keeper.js](../keeper.js) | — |

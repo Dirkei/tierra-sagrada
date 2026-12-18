@@ -1,6 +1,6 @@
 # Source atlas
 
-119 tracked game and evidence files. 93 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
+120 tracked game and evidence files. 94 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
 
 | Path | Exports | Local imports |
 | --- | --- | --- |
@@ -90,6 +90,7 @@
 | [rushes.js](../rushes.js) | attributes, bounds, mesh, schema, shader | — |
 | [sierra.js](../sierra.js) | attributes, bounds, lods, mesh, schema, shader, step, surfaces | [grove.js](../grove.js), [land/ground.js](../land/ground.js) |
 | [simples.js](../simples.js) | applyDose, base, fields, health, heat, herbs, inventory, linenReason, names, pages, pairs, sicknessRate, symptoms, treat, wrapCut | — |
+| [snowRump.js](../snowRump.js) | local, schema | — |
 | [soundscape.yml](../soundscape.yml) | — | — |
 | [southBank.yml](../southBank.yml) | — | — |
 | [sparks.js](../sparks.js) | local, schema, step | — |
@@ -124,7 +125,7 @@
 | [yard.js](../yard.js) | attributes, bounds, mesh, schema, shader, surfaces | — |
 | [you.yml](../you.yml) | — | — |
 
-## Engine inventory from architecture spec 351
+## Engine inventory from architecture spec 358
 
 ### roots
 
@@ -139,14 +140,14 @@
 
 ### ownership
 
-- keeper.js — owns per-player commission/day/stage, burial work, movement/job, domestic/fire/botica, exposure and timber fields; includes timberFields and calls register and helper systems.
-- register.js account fields (spread into keeper schema) — approach, legBest, earned, rite, route, phaseRoad, freight, burials, coins, cart, gear, stock, records, duty, assigned, manifest and receipt-ring state.
-- forest.js — per-device cut-tree patches synchronize keeper.cutX/cutZ/cutEnd/cutState with attached tree, stump, logs and scar visuals; treeJob selects and harvests nearby eligible stands.
-- timber.js — woods species profiles plus timberFields: potStart, pileKind, fireKind, potKind, cutClock, cutX/Z, cutEnd, cutState and oakLeft; store(), nextWood() and pileRows() manage wood types.
-- fauna.js — local=true wildlife state/behavior for fauna.kind; faunaSkin.js draws its kind-specific body using anatomy.js skin().
+- keeper.js — per-player commission/day/stage, burial work, movement/job, domestic/fire/botica, exposure and timber fields; includes timberFields and register.account schema.
+- register.js account fields (spread into keeper schema) — route, approach, receipts, records, burials, stock, duty and convoy state; measured/movingTime and activeTime/activePay/activeCount/activeLoads track completed timed trips.
+- forest.js — local cut-tree patches synchronize keeper.cutAngle/cutX/cutZ/cutEnd/cutState with attached tree, stump, logs and scar visuals; treeJob selects eligible stands.
+- timber.js — woods species profiles plus timberFields: potStart, pileKind, fireKind, cutClock, cutAngle/X/Z/end/state, oakLeft; store(), nextWood() and pileRows() manage wood types.
+- fauna.js — local=true wildlife state/behavior for fauna.kind; faunaSkin.js draws kind-specific bodies using anatomy.js skin().
 - life.js — local=true generated settlement dressing, residents, actors and transient roadside episode; imports circuit, cantons, ground, weather and sound.
 - wilds.js — local=true nearby cover, harvest markers and generated critters/plants; regrow()/sprig() manage recovery and keeper harvest records sites.
-- weather.js — owns local precipitation buffers/instances and room-light/weather state; fireside.js ages fire and billets and spawns sparks.
+- powder.js writes local coatLoad and snowRump on fauna/visitor things; snowRump.js declares local f32, and powderLayer uses them for animal snow coverage.
 
 ### shared
 
@@ -157,7 +158,7 @@
 - land/ground.js — loam, grass, cut and shingle surfaces, 2 m chunks, matter/dye and column/land/lying queries; lib/land renders it and gameplay/scenery query or edit it.
 - weather.js — climate, forecast, apertures, precipitation buffers/instances and room lighting; keeper.js, homestead.js, fireside.js, wool.js and life.js consume climate.
 - roots.js and geometry/scatter.js — shared trail/stand placement, site and forest-site queries, terrain-adjusted scatter and footprint checks used by stations.js, coppice.js, outlying.js and wilds.js.
-- timber.js — shared wood species profiles and keeper field schema; keeper.js, forest.js, homestead.js, fireside.js and boticaLeaves.js use timber storage, fuel and pile rows.
+- timber.js — woods species profiles plus timberFields (including cutAngle and 512 cut slots); keeper.js, forest.js, homestead.js, fireside.js and boticaLeaves.js use its storage, fuel and pile rows.
 
 ### behaviorFamilies
 
@@ -168,7 +169,7 @@
 - canopy.js — canopy id selects woodland.tree forms and sway shader with LOD; woodland.js shares tree geometry/materials and forest.js enables standing trees to be harvested.
 - procession.js — u8 selects route signs, settlement furniture, memorials, freight, cart and horse parts; register.js supplies kinds, stations.js seeds desks; bearer.js supplies attendants.
 - quarter.js — u8 selects district hall, chapel, tower, house, stall and other forms; life.js places from cantons.js footprints; footing.js resolves nearby solid forms.
-- forest.js/timber.js — tree species select different fuel profiles, cut counts, heights and fall behavior; keeper cut arrays preserve regrowth and visible fallen timber; fauna.kind and visitor u8 likewise select animal behavior/models.
+- forest.js/timber.js — species select fuel, cut counts, heights and fall behavior; 512 keeper cut slots preserve regrowth, cut angle and visible timber; fauna.kind/visitor u8 select animal forms and powder.js varies snow on coat and back.
 
 ### flows
 
@@ -178,21 +179,21 @@
 - keeper.js calls register.ledger() → register.js writes account fields and advances route, trade, delivery and burial jobs; codex.js menu state gates work and ledger movement.
 - register.js reads circuit.js road/order/rank/shop/distance/fare data → determines stops, pay, unlocks, fees and freight; stations.js and roadLeaves.js use circuit/canton geography.
 - register.js writes keeper.records/burials and spawns memorial/interred/tribute things → procession.js, relics.js and tribute.js draw them; keeper.js calls convoy() for transient freight and grave props.
-- keeper.js calls homestead() → homestead.js invokes forestTime()/treeJob(); forest.js writes keeper cut arrays, animates felling and uses timber.store() → keeper carries billets to fireside.js fuel.
+- keeper.js calls homestead() → homestead.js invokes forestTime()/treeJob(); forest.js stores cutAngle and cut slots, reconnects streamed trees and writes timber.store() → keeper carries billets to fireside.js fuel.
 - timber.js wood profiles and pileKind/fireKind → fireside.js calculates fire duration/combustion; boticaLeaves.js reads pileRows() for the stored wood list.
 - fauna.yml seeds local fauna → fauna.js updates hare/owl movement and calls sounds; faunaSkin.js reads faunaSkin kind and anatomy.js builds the mesh.
+- powder.js samples weather, writes coatLoad/snowRump and spawns shed powder → faunaSkin.js and visitor.js shader powderLayer() reads coverage at each surface point; visitor.js also calls powder.shed().
 - wilds.js spawns visitor kinds and harvestable growth → visitor.js reads climate, wind, snow and water to move/dress animals; keeper harvest state suppresses/regrows sites.
-- life.js scans roads/cantons around mainCamera → places local courts, hedges and actors; roadside() offers keeper.js an optional wood-spill help job.
-- cells.js front tracks → weather.js climate, precipitation, lightning and ground weather; footingWeather.js supplies keeper/tread/wade contact values, while visitor.js calls powder.shed().
+- life.js scans roads/cantons around mainCamera → places local courts, hedges and actors; roadside() offers keeper.js an optional wood-spill help job; register.js measures travel/work only for completed parish departures.
 
 ### migrationNotes
 
-- world.yml tool order is significant: lib/light/indirect follows lib/sdf; life follows stations and precedes wilds; weather and scenery precede follow, which remains last.
+- world.yml tool order is significant: lib/light/indirect follows lib/sdf; life follows stations and precedes wilds; powder follows canopy; arrival and follow remain last.
 - keeper.js sets room.solo=true; keeper/account state is per-player, route stations and lib/land grave/path edits are shared, and life.js/wilds.js/fauna.js generated ecology is local.
 - circuit.js's first four road ids are permanent save data; keep them stable. District records in cantons.js are indexed by road id and shared by circuit, terrain, life and Roads UI.
 - register.plot(i) and memorial scans share grave-row sequence/spacing with land/ground.js; preserve indexing and guard records to valid job indices within the 65,536-entry register; slips is a separate 16-receipt ring.
 - cells.js weather tracks and weather.js CPU buffers/WGSL storm layouts stay aligned with frontTime()/stretch(), local deposits and hydro.js inflow; footingWeather.js contact helpers serve keeper, tread and wade.
-- forest.js's 512-entry cut arrays and cutClock live on the keeper; keep them aligned with stump/log visuals and timber.js species indices. Coppice's twelve saved chop/regrowth slots remain separate.
+- forest.js's 512 cut slots now persist cutAngle with cutX/Z/end/state; keep them aligned with stump/log visuals and timber species indices. Coppice's twelve saved chop/regrowth slots and snowRump coat field are separate state.
 
 ### probableOrphans
 

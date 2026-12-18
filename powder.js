@@ -3,11 +3,16 @@ import {build,material} from 'lib/mesh'
 export {attributes} from 'lib/mesh'
 export const schema='bool',local=true,pointerEvents='none'
 export const shader=material()+`
-fn powderLayer(k:Thing)->f32{
- return coatLoad(k);
+fn powderLayer(k:Thing,p:vec3f)->f32{
+ let rel=p-vec3f(at_x(k),at_y(k),at_z(k));
+ let along=dot(rel,rotate(vec3f(0.,0.,1.),k))/max(.01,size_z(k));
+ let mantle=smoothstep(-.11,.13,along+.032*sin(36.*rel.y));
+ return mix(coatLoad(k),snowRump(k),mantle);
+
 }`
 export function mesh(m){build(m,g=>{g.color(.79,.018,239);g.sphere([0,0,0],[.53,.36,.48],5)})}
 export function shed(t,h,n){
+ t.snowRump=(t.coatLoad||0)*.56
  for(let i=0;i<n;i++){
  const q=.014+.032*Math.random(),a=i*2.4
  let o=spawn({at:[1,t.at.x,h,t.at.z],size:[q,q,q],powder:true,passable:true,ends:time.now+.48})
@@ -27,11 +32,12 @@ export function step(dt){
  o.px=p.x;o.pz=p.z
  if(time.now>=(o.sampleAt||0)){
  let a=skyAt(p.x,p.z,frontTime(time.now));o.snowy=a.snow;o.sprinkle=a.flurry;o.sampleAt=time.now+1
- if(o.coatLoad===undefined)o.coatLoad=Math.min(1,a.snow*3)
+ if(o.coatLoad===undefined)o.coatLoad=Math.min(1,a.snow*3);if(o.snowRump===undefined)o.snowRump=o.coatLoad??Math.min(1,a.snow*3)
  }
  if(o.coatLoad===undefined)continue
  o.coatLoad=Math.min(1,Math.max(0,o.coatLoad+.13*(o.sprinkle*.031-(o.snowy<.02?.055:0))))
- const range=Math.hypot(c.x-p.x,c.z-p.z),startled=prop==='visitor'?!!o.fright:range<(k===5?9:5)
+ o.snowRump=Math.min(1,Math.max(0,(o.snowRump??o.coatLoad)+.13*(o.sprinkle*.026-(o.snowy<.02?.055:0))))
+ const range=Math.hypot(c.at.x-p.x,c.at.z-p.z),startled=prop==='visitor'?!!o.fright:range<(k===5?9:5)
  if((startled&&!o.startled||speed>.86&&!o.fast)&&range<20&&o.snowy>.06&&o.coatLoad>.19&&k!==0){
  shed(o,p.y+(k===5?1.21:k===4?.47:k===3?.18:k===0?.26:.12),k===5?23:13);o.coatLoad=.015;o.scatterAt=time.now
  }

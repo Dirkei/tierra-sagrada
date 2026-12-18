@@ -173,7 +173,7 @@ function task(t,k,p,bench=false){let s=k.stage,n=k.day,[name,x,z,mass,wish]=case
    for(let i=0;i<6;i++)spawn({at:[1,rut[0],.22,rut[1]],size:[.112,.097,.117],relics:{kind:10},velocity:[Math.random()-.5,-.35,(Math.random()-.5)*2],'physics/body':{shape:'ball',mass:.41,mask:2147483647},ends:time.now+1.15})
    go(13,'Firmer in rain · return to the grave')
   },0,1.92),targetY:.06}}
- return job('Light',grave,'Set cross and taper','Keep the will of '+name,1,fire,()=>{fx(bell,.52,.88);page.moment(n===3?'Four lights at San Bartolomé':'A candle for '+name,7,4);if(n===3)t.watchUntil=time.now+9;if(k.linenSpent)k.linenSpent--;k.day++;k.assigned=1;k.stage=k.cut=k.fill=k.drop=k.v=0;k.bump=false;k.clog=k.day===1;k.season=0;say(name+'  ·  at rest',4)})
+ return job('Light',grave,'Set cross and taper','Keep the will of '+name,1,fire,()=>{sound(bell,[1,-1,6,-10],{gain:.72,rate:.88});page.moment(n===3?'Four lights at San Bartolomé':'A candle for '+name,7,4);if(n===3)t.watchUntil=time.now+9;if(k.linenSpent)k.linenSpent--;k.day++;k.assigned=1;k.stage=k.cut=k.fill=k.drop=k.v=0;k.bump=false;k.clog=k.day===1;k.season=0;say(name+'  ·  at rest',4)})
 }
 // Repair impossible combinations at the boundary, before indexing the wills or the ledger.
 // Valid partial work is left untouched. Never infer receipts or write replacement graves.
@@ -334,6 +334,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
   progress=k.sink
  }
  const working=!j.blocked&&(j.auto!==undefined||near&&work&&!paused&&!waitRelease&&!(pit&&graveWork))
+ if(k.measured&&!menu&&!t.countedWalk&&working&&j.road)k.movingTime+=dt
  t.cutting=working?j.oak:undefined
  if(!menu&&near&&j.oak!==undefined){
  const a=Math.atan2(p.x-j.at[0],p.z-j.at[1]);if(!t.oakPoint?.at)t.oakPoint=spawn({at:[1,0,0,0],rotation:[0,0,0],oakSign:0,passable:true})

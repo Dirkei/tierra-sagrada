@@ -46,7 +46,7 @@ function writ(c,i){
  const pin=()=>{
   const why=locked(k,i);if(why)return msg(why)
   if(k.route!==i&&k.approach&&!(t.pinChoice===i&&t.pinFrom===k.route&&time.now<t.pinUntil)){t.pinChoice=i;t.pinFrom=k.route;t.pinUntil=time.now+7;return msg('Tap again to lose '+pendingTime(k)+' pending')}
-  t.pinChoice=null;if(k.route!==i){k.legBest=0;k.approach=0;k.met=false}
+  t.pinChoice=null;if(k.route!==i){k.measured=false;k.movingTime=0;k.legBest=0;k.approach=0;k.met=false}
   k.route=i;k.assigned=1;close()
  }
  const route=[{steps:q>=4?5:q===3?4:q===2?3:q?2:marked?1:0,total:6},row(wing?wing<0?'West lane':'East lane':'Beyond the gap',town(i)),districts[i][0]+' · '+districts[i][1],row('Clerk',clerks[i]),row('Desk · direct',d+' m')]
@@ -64,11 +64,12 @@ function writ(c,i){
  if(b<65536){
   const max=Math.min(q>=4?k.received:cap[a],65536-b),first=fieldWalk(b,1,k),last=fieldWalk(b,max,k)
   const pace=4.6*(k.gear&2?1.14:1),load=[(k.gear&1?.72:.54)-.0024*(pounds(b)-150),.86,.79,1.48][a]
-  const seconds=d=>Math.ceil(((miles[i]-6.46)*(1+1/load)+d)/pace)
+  const seconds=(d,now=false)=>{const out=miles[i]-6.46,boost=now&&k.boons[3]?1.2:1,haul=now&&k.boons[2]?1.17:1
+  return Math.ceil((out*(1+1/(load*haul))+d)/(pace*boost*(now?Math.max(.1,c.t.walkFactor||1):1)))}
   const span=(x,y)=>x===y?String(x):x+'–'+y
   if(!q&&!reason&&i!==k.route&&k.approach)right[0].r='Lose '+pendingTime(k)+' duty'
   right.splice(1,0,right.pop(),right.splice(6,1)[0],row('Duty',q?clock(k.duty):pendingTime(k)+' pending') );right.splice(4,0,row('Gate → field','~'+span(first,last)+' m'))
-  if(!q)route.splice(2,0,row('At current pace','~'+Math.ceil(seconds(first)/Math.max(.1,c.t.walkFactor||1))+' s · one'),row('Dry baseline','~'+span(seconds(first),seconds(last))+' s'),'Gate → desk → gate → plot. Current footing and fitness held constant. No stops.'+(max>1?' One to full load.':''),marked?pendingTime(k)+' pending duty credited at signing.':k.approach&&!reason?'Switching clears '+pendingTime(k)+' pending duty.':'Follow a guided road to earn duty.')
+  if(!q)route.splice(2,0,row('At current pace','~'+span(seconds(first,true),seconds(last,true))+' s'),row('Dry baseline','~'+span(seconds(first),seconds(last))+' s'),'Gate → desk → gate → plot. Current footing, fitness and remedies held constant. No stops.'+(max>1?' One to full load.':''),marked?pendingTime(k)+' pending duty credited at signing.':k.approach&&!reason?'Switching clears '+pendingTime(k)+' pending duty.':'Follow a guided road to earn duty.')
  }
  return [leaf('Itinerary',lengths[band(i)]+' · '+miles[i]+' m out','map',route),leaf(town(i),q?'Signed · '+clerks[i]:marked?'Guided · unsigned':'Preview · unsigned',q?'seal':'writ',right)]
 }
@@ -175,7 +176,7 @@ function accounts(c){
  if(!rows.length)rows.push('No receipts yet. Only new entries are kept.')
  if(count>5)rows.push(row('More receipts',(p+1)+' / '+Math.ceil(count/5),()=>go('accounts',(p+1)%Math.ceil(count/5)),5))
  rows.push(row('Workshop',rig[k.cart],()=>go('shop')))
- return [leaf('Service','San Bartolomé','church',[row('Chapel wills',k.day+' / 4',()=>go('parish')),row('Road graves',String(k.burials),()=>go('graves')),k.burials<4?'First flowers at four east graves.':'Flowers mark each finished column · '+(8-k.burials%8)+' to the next.',row('Duty',clock(k.duty)),row('Carriage duty','10 h'),row('At 5 min credited/job','~'+Math.ceil((36000-k.duty)/300)+' more'),...Array.from({length:8},(_,j)=>k.sampleCount[j]?row(lengths[j>>1]+(j%2?' group':' solo'),Math.round(k.samplePay[j]*3600/k.sampleTime[j])+' c/h · '+k.sampleCount[j]):null),row(next?'Next writ rank':'All ranks open',next?next+' graves':''),row('Pending duty',pendingTime(k)),'Gross fares per active hour, including burial. Book time excluded. No extra allowance per passenger.','New ground toward the guided desk earns up to 900 s. Sign to bank it. Switching roads or choosing chapel clears pending time.', 'Signed duty counts progress toward delivery and plots, plus finished work. Stops at 10 hours.']),leaf('Receipts',coin(k.coins)+' · newest first','coins',rows)]
+ return [leaf('Service','San Bartolomé','church',[row('Chapel wills',k.day+' / 4',()=>go('parish')),row('Road graves',String(k.burials),()=>go('graves')),k.burials<4?'First flowers at four east graves.':'Flowers mark each finished column · '+(8-k.burials%8)+' to the next.',row('Duty',clock(k.duty)),row('Carriage duty','10 h'),row('At 5 min credited/job','~'+Math.ceil((36000-k.duty)/300)+' more'),...Array.from({length:8},(_,j)=>k.activeCount[j]?row(lengths[j>>1]+(j%2?' group':' solo'),Math.round(k.activePay[j]*3600/k.activeTime[j])+' c/h · '+k.activeCount[j]+' trips · '+k.activeLoads[j]+' laid'):null),row(next?'Next writ rank':'All ranks open',next?next+' graves':''),row('Pending duty',pendingTime(k)),'Gross coins per hour of travel and held work. Start in the churchyard and finish every grave. Excludes idle and book time. Older untimed trips stay in receipts. Trip fee paid once.','New ground toward the guided desk earns up to 900 s. Sign to bank it. Switching roads or choosing chapel clears pending time.', 'Signed duty counts progress toward delivery and plots, plus finished work. Stops at 10 hours.']),leaf('Receipts',coin(k.coins)+' · newest first','coins',rows)]
 }
 function receipt(c){
  const {k,n:s,go}=c,type=k.slips[s],i=k.slips[s+1],v=k.slips[s+2],qty=k.slips[s+3],b=k.slips[s+4]

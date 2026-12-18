@@ -8,7 +8,7 @@ export const schema='u8',local=true,bounds=2,lods=[86],shader=material().replace
  if(kind==1.||kind==2.||kind==6.){c.at+=rotate(vec3f(0.,abs(v.at.x)*.85*sin(camera.time*select(27.,93.,kind==6.)+at_z(k)),0.),k);}
  else if(kind!=3.){let gait=foot*sign(v.at.x*v.at.z)*close*(1.-smoothstep(.03,select(.22,.57,kind==5.),v.at.y));let reach=smoothstep(select(.11,.32,kind==5.),select(.31,.74,kind==5.),-v.at.z);
  c.at+=rotate(vec3f(.018*reach*sin(camera.time*2.),.053*max(gait,0.)-reach*low,.114*gait+sign(v.at.z)*.048*abs(foot)*sin(3.14159*clamp(v.at.y/select(.19,.56,kind==5.),0.,1.))),k);}
- c.normal = worldNormal`).replace('roughness, metalness, c.emissive','roughness, (19.+7.*powderLayer(c.thing)) / 255., c.emissive')
+ c.normal = worldNormal`).replace('roughness, metalness, c.emissive','roughness, (19.+7.*powderLayer(c.thing,c.at)) / 255., c.emissive')
 import {beast} from './anatomy.js'
 export function mesh(m,lod,t){let k=t.visitor;build(m,g=>beast(g,k,lod===1))}
 // Test the footprint in every heading, including the 41 cm bill reach.

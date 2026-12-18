@@ -5,7 +5,7 @@ export const schema='u8'
 export const local=true
 export const bounds=1.5
 export const pointerEvents='none'
-export const shader=material().replace('roughness, metalness, c.emissive','roughness, (19.+7.*powderLayer(c.thing)) / 255., c.emissive')
+export const shader=material().replace('roughness, metalness, c.emissive','roughness, (19.+7.*powderLayer(c.thing,c.at)) / 255., c.emissive')
 export function mesh(m,lod,t){const k=t.faunaSkin
  build(m,g=>{
  const rust=()=>g.color(.56,.092,60),cream=()=>g.color(.86,.035,84),umber=()=>g.color(.365,.049,59),black=()=>g.color(.17,.01,52)

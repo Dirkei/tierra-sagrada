@@ -1,5 +1,11 @@
 # Engineering and source control
 
+## W01 · 2026-12-18 UTC
+
+Private main 2d91ee9 incorporated Spawn 800fa366fef08a2ccb38a772855d78b3be9e011a (tree 991c1665e30864e547b70969c6c443de0b813c5c). Verified all 120 indexed game blobs against Spawn. The seven intervening commits affected 14 files (+77/−53). Adopted all intact, including journey samples and field guidance, forest cut heading, snow retention, positioned sounds and the architecture export. No changes to live saves. Rejoin behavior still needs QA.
+
+Regenerated source and schema tables (94 scripts, 171 fields). Bun audit passed including 96 fares, 65,536 plots, all road IDs and documentation links. The initial snapshot below remains the comparison point.
+
 ## Import record
 
 | Item | Value |

@@ -108,7 +108,7 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  let a=i*2.4;let U=x+Math.sin(a)*6,V=z+Math.cos(a)*6
  if(bank(x,z-6)>2)encounter(p,i,x,z-6,0,1)
  }
- if(dist<24&&districts[i][2]>=3&&time.now>voices){voices=time.now+16;sound(cries[2],[1,x,12,z],{gain:.22})}
+ if(dist<24&&districts[i][2]>=3&&time.now>voices){voices=time.now+16;sound(cries[2],[1,x,column(x,z)+1.53,z],{gain:.19})}
  for(let m=0;m<legs[i].length;m++){let [u,w,dx,dz,len]=legs[i][m],l=(p.x-u)*dx+(p.z-w)*dz,b=Math.abs((p.x-u)*dz-(p.z-w)*dx)
  if(b>91||l< -80||l>len+82)continue
  for(let j=Math.max(0,Math.floor((l-77)/32));j<=Math.min(Math.floor(len/32),Math.floor((l+77)/32));j++)keep(100+i*1000+m*100+j,()=>hedges(i,j,u,w,dx,dz,len))

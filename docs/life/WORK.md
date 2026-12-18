@@ -1,12 +1,12 @@
 # World production jobs
 
-All proposed and open. W jobs are major features or cross-system work. P jobs are localized changes that can be reviewed independently. D jobs live in [Places](PLACES.md). Use the [master queue](../../JOBS.md) for existing Q, S and N IDs. Each job needs a before and after, a source revision and a recorded failure or pass. The first owner named is the likely starting point. Dependency IDs mean required earlier evidence, not permission to edit a live build.
+W01 completed. Remaining jobs follow the master queue. W jobs are major features or cross-system work. P jobs are localized changes that can be reviewed independently. D jobs live in [Places](PLACES.md). Use the [master queue](../../JOBS.md) for existing Q, S and N IDs. Each job needs a before and after, a source revision and a recorded failure or pass. The first owner named is the likely starting point. Dependency IDs mean required earlier evidence, not permission to edit a live build.
 
 ## W01–W08 · Prove the first journey
 
 | ID | Deliverable and starting point | Needs | Pass when |
 | --- | --- | --- | --- |
-| W01 | Reconcile source drift · compare private runtime and Spawn, especially register, forest, timber, snow and voice changes | — | Record both heads and runtime diff, select intended baseline, regenerate affected tables and pass audit. Preserve newer saves. |
+| W01 | **Done** · Reconcile source drift · compare private runtime and Spawn, especially register, forest, timber, snow and voice changes | — | Record both heads and runtime diff, select intended baseline, regenerate affected tables and pass audit. Preserve newer saves. |
 | W02 | Survey the district · circuit, ground, waters, roots | W01, Q06 | Map three desk footprints, channels, slope, protected graves, sightlines and all existing approaches. Mark unconfirmed historical assumptions. |
 | W03 | Walkable blockout · life, cantons, quarter | W02, Q01 | Gray geometry supports the three work zones, an unobstructed clerk, loaded reversal, wet path and a distinct homeward view. |
 | W04 | Wall and yard materials · parish, quarter, verge | W03 | Show dry, rain and snow versions of one working frontage. From three distances distinguish old wall, intervention and active wear. Measure added cost. |
