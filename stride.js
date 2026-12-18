@@ -1,3 +1,4 @@
+import {strength} from './siesta.js'
 import {pounds} from './register.js'
 import {sound} from 'lib/sound'
 const labels=['Wash','Syrup','Salve','Cordial']
@@ -47,7 +48,7 @@ export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
  if(k.fatigue<70&&t.shortOfBreath)t.shortOfBreath=false
  const sprint=show&&walk&&(k.rushing||k.dash.held)&&k.fatigue<100&&!t.shortOfBreath
  if(sprint){k.speed*=1.62;if(t.roadStep>0)k.fatigue=Math.min(100,k.fatigue+dt*(2-(t.fordPace??1))*(k.freight&&!k.boons[2]?(k.cart?[0,7,8,6][k.cart]:11+.08*(pounds(k.burials)-150)):6)*(k.boons[1]?.5:1));if(k.fatigue>=99.9)t.shortOfBreath=true}
- else if(k.fatigue&&!t.motion.move.airborne&&!(time.now<t.jumpRest)){k.fatigue=Math.max(0,k.fatigue-dt*(t.roadStep?3:7)*(k.boons[0]?2:1));}
+ else if(k.fatigue&&!t.motion.move.airborne&&!(time.now<t.jumpRest)){k.fatigue=Math.max(0,k.fatigue-dt*(1+.2*strength(k))*(t.roadStep?3:7)*(k.boons[0]?2:1));}
  if(road&&k.boons[3])k.speed*=1.2
  if(road&&k.freight&&k.boons[2])k.speed*=1.17
  let val=Math.ceil(100-k.fatigue),key=["pcbelt",t.jumpCost,ready,k.rolls,show,opened,confirm,pointer.touch,canvas.safeArea[3],canvas.height,canvas.width,k.rushing,val,t.shortOfBreath,...labels.map((_,i)=>k.dose[i]+':'+Math.ceil(k.boons[i]/(opened?1:60)))].join('|');if(key===last)return;last=key

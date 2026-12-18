@@ -1,5 +1,5 @@
 // This device's camera, a thing of its own that is never sent: first person. follow.js places it each frame, and only its `look` turns it: an aim (the mouse, a pad's right stick, a finger's drag). `own` is the thing it looks out of. Of their own body their view has what a hand of theirs holds and the arm that holds it (a thing worn on a hand, by lib/hands' `hand`), and nothing else while it stands in it (lib/motion says `camera/inside`); their shadow, a mirror and other players have it whole.
-export const schema = { look: "aim", own: "thing" };
+export const schema = { dreamLight:"f32", look: "aim", own: "thing" };
 export const local = true;
 const STEEP = 1.45; // radians it looks up and down at the most, short of straight
 // radians it sees up and down, unless its player set their own: a desk, a phone upright, whose picture is narrow, and one sideways
@@ -14,5 +14,5 @@ export function step(eye) {
   // on their own feet they face the way it looks; what carries them turns them
   const own = e.own, turn = Math.fround(look.turn);
   if (own.rotation !== undefined && own.at?.parent === null && own.rotation.y !== turn) own.rotation.y = turn;
-  eye.camera = wide();
+  const d=own.reverie; e.dreamLight=d?.glow||0; eye.camera = wide()*(d?1-.29*d.a:1);
 }

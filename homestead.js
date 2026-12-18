@@ -1,5 +1,6 @@
 import {forestTime,treeJob} from './forest.js'
-import {store,restTime} from './timber.js'
+import {openDial} from './siesta.js'
+import {store} from './timber.js'
 import {cutHeight} from './oakSign.js'
 import {windows,windowJob} from './postigo.js'
 import {homeTier} from "./simples.js"
@@ -58,14 +59,14 @@ export function chores(t,k,primary,say){
  const a=dist(tr.at.x,tr.at.z);if(a<range){nearest=tr;range=a}const facing=((p.x-tr.at.x)*Math.sin(t.rotation.y)+(p.z-tr.at.z)*Math.cos(t.rotation.y))/Math.max(.01,a)
  const rank=a<2.15&&facing>.82?(t.cutting===i?-1:a*.1+1-facing):Infinity
  if(rank<score){closest=tr;d=a;score=rank}if(k.felled&(1<<i)&&a<dr&&facing>.82){ready=tr;dr=a}}
- const restTip=()=>restTime(k)+' s rested · '+(['No warmth bonus','Tier I','Tier II','Tier III','Tier IV'][homeTier(t,k)]||'No warmth bonus')
- const sleep=()=>{k.rested=restTime(k);k.heat=Math.max(0,k.heat-15);say(restTip())}
+ const restTip=()=>'Choose sleep · 2 to 8 hours'
+ const sleep=()=>openDial(t)
  if(inside&&dist(...cot)<2.08&&dist(...cot)<dist(...home)){
-   return job(cot,'Rest','Straw bed',restTip(),2.6,hush,sleep,.6)
+   return job(cot,'Rest','Straw bed',restTip(),.48,hush,sleep,.6)
  }
  if(inside){const tending=hearthJob(k,say)
    if(tending)return {...tending,at:home,dist:dist(...home),tool:0,repeat:false,reach:2.33}
-   if(k.laid===3)return job(cot,'Rest','The hearth is full','Bed · '+restTip(),2.6,hush,sleep,.55,0,false,2.08)
+   if(k.laid===3)return job(cot,'Rest','The hearth is full','Bed · '+restTip(),.48,hush,sleep,.55,0,false,2.08)
  }
  if(!inside&&room&&(closest||dr<1.85)&&(d<2.15||!k.wood||p.x>2||p.z>18.3)){
    const tr=ready&&dr<1.85?ready:closest,i=tr.coppice.id-1,bit=1<<i,at=[tr.at.x,tr.at.z]

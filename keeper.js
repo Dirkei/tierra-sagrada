@@ -1,3 +1,4 @@
+import {remember,strength,slumber} from './siesta.js'
 import {roadside} from './life.js'
 import {replayContact} from './cells.js'
 import {crossing} from './verge.js'
@@ -20,7 +21,7 @@ import {climate,forecast} from './weather.js'
 import {hud,readBook} from './missal.js'
 room.solo=true
 import {timberFields} from './timber.js'
-export const schema={...timberFields,traceKey:'button',eastYard:"bool",readKey:'button',fontKey:'button',sizeKey:'button',parishKey:'button',boticaKey:'button',flipKey:'button',guideKey:'button',linenSpent:'u8',rolls:'u8',linenStep:'u8',dryTime:'f32',sheetKey:'button',inventoryKey:'button',backLeaf:'button',upLeaf:'button',downLeaf:'button',selectLeaf:'button',routes:'button',pouchKey:'button',toggleRun:'button',before:'button',after:'button',treatKey:'button',closeKey:'button',row0:'button',row1:'button',row2:'button',row3:'button',row4:'button',row5:'button',row6:'button',row7:'button',row8:'button',flask0:'button',flask1:'button',flask2:'button',flask3:'button',pot0:'button',pot1:'button',pot2:'button',pot3:'button',pot4:'button',dash:'button',fatigue:'f32',boons:'f32[4]',rushing:'bool',...fields,...account,visits:'u16',season:'u8',rigX:'f32',rigZ:'f32',guided:'bool',work:'button',care:'button',book:'button',day:'u8',stage:'u8',cut:'u8',fill:'u8',edge:'f32',pick:'f32',speed:'f32',clog:'bool',drop:'f32',v:'f32',bump:'bool',cloth:'bool',clean:'bool',carried:'thing',gateOpen:'bool',hinge:'f32',wood:'u8',heat:'f32',felled:'u32',taken:'u32',chopSide:'f32[12]',chops:'u8[12]',sprout:'f32[12]',rested:'f32',mended:'u8',warmth:'f32',wetness:'f32',powder:'f32',hutOpen:'bool',shutters:'u8',swing:'f32[2]',sill:'f32[6]',hutHinge:'f32',laid:'u8',firing:'bool',fuelKnown:'bool',spent:'f32[3]',ash:'f32',flameAge:'f32'}
+export const schema={...timberFields,awakeTime:"f32",dayLoads:"u16",sleepRank:"u8",traceKey:'button',eastYard:"bool",readKey:'button',fontKey:'button',sizeKey:'button',parishKey:'button',boticaKey:'button',flipKey:'button',guideKey:'button',linenSpent:'u8',rolls:'u8',linenStep:'u8',dryTime:'f32',sheetKey:'button',inventoryKey:'button',backLeaf:'button',upLeaf:'button',downLeaf:'button',selectLeaf:'button',routes:'button',pouchKey:'button',toggleRun:'button',before:'button',after:'button',treatKey:'button',closeKey:'button',row0:'button',row1:'button',row2:'button',row3:'button',row4:'button',row5:'button',row6:'button',row7:'button',row8:'button',flask0:'button',flask1:'button',flask2:'button',flask3:'button',pot0:'button',pot1:'button',pot2:'button',pot3:'button',pot4:'button',dash:'button',fatigue:'f32',boons:'f32[4]',rushing:'bool',...fields,...account,visits:'u16',season:'u8',rigX:'f32',rigZ:'f32',guided:'bool',work:'button',care:'button',book:'button',day:'u8',stage:'u8',cut:'u8',fill:'u8',edge:'f32',pick:'f32',speed:'f32',clog:'bool',drop:'f32',v:'f32',bump:'bool',cloth:'bool',clean:'bool',carried:'thing',gateOpen:'bool',hinge:'f32',wood:'u8',heat:'f32',felled:'u32',taken:'u32',chopSide:'f32[12]',chops:'u8[12]',sprout:'f32[12]',rested:'f32',mended:'u8',warmth:'f32',wetness:'f32',powder:'f32',hutOpen:'bool',shutters:'u8',swing:'f32[2]',sill:'f32[6]',hutHinge:'f32',laid:'u8',firing:'bool',fuelKnown:'bool',spent:'f32[3]',ash:'f32',flameAge:'f32'}
 export const starts={traceKey:'KeyJ',readKey:'KeyA',fontKey:'KeyF',sizeKey:'Equal',parishKey:'KeyJ',boticaKey:'KeyH',flipKey:'BracketRight',guideKey:'KeyL',sheetKey:'KeyK',inventoryKey:'KeyI',backLeaf:['BracketLeft','PadB'],upLeaf:['ArrowUp','PadUp'],downLeaf:['ArrowDown','PadDown'],selectLeaf:['Enter','PadA'],routes:'KeyM',pouchKey:'KeyP',toggleRun:'KeyT',before:['PageUp','PadLB'],after:['PageDown','PadRB'],treatKey:'KeyU',closeKey:'Backspace',row0:'Digit1',row1:'Digit2',row2:'Digit3',row3:'Digit4',row4:'Digit5',row5:'Digit6',row6:'Digit7',row7:'Digit8',row8:'Digit9',flask0:'KeyZ',flask1:'KeyX',flask2:'KeyC',flask3:'KeyV',pot0:'KeyQ',pot1:'KeyF',pot2:'KeyG',pot3:'KeyH',pot4:'KeyJ',dash:'ShiftLeft',work:['KeyE','PadX','Mouse0'],care:['KeyR','PadB','Mouse2'],book:['KeyB','PadY'],edge:100,pick:100,speed:1,clog:true,wood:2}
 // Fictional wills. Compass uses -Z as north. Depth, mass and tool loads are design choices, not documented measurements.
 const cases=[['Inés Martín',14,-5.45,56,'A weaver. Leave a taper by her head.'],['Mateo Gil',18,-5.45,81,'Clear the east drain before opening ground.'],['Sancha Ruiz',14,4.45,64,'Her family has leave to reuse this plot.'],['Don Hernando',18,4.45,89,'A long vigil. Assist the visiting surgeon.']]
@@ -251,6 +252,9 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  let n=k.day,s=k.stage,[name,x,z,mass,wish]=cases[Math.min(3,n)],c=climate(p.x,p.z)
  adopt()
  homestead(t,k,dt,put,clear,say)
+ if(slumber(t,k,say)){waitRelease=true;return}
+ k.awakeTime=Math.min(7200,k.awakeTime+dt)
+ remember(t)
  const wasMenu=bookOpen||t.registerOpen
  t.hasCodex=true;bookOpen=readBook(t,k)
  if(wasMenu&&!bookOpen)waitRelease=true
@@ -306,7 +310,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
 
  const footing=t.soil.pace
  t.rims=null
- k.speed=bookOpen?0:t.fordPace*woolState.pace*(s===9?1.08- .0078*mass:s===5?.67:s===18?.62:1)*(k.rested>0?1.12:1)*footing
+ k.speed=bookOpen?0:t.fordPace*woolState.pace*(s===9?1.08- .0078*mass:s===5?.67:s===18?.62:1)*(1+.12*strength(k))*footing
  if(k.ail[1]||k.ail[3])k.speed*=k.ail[1]>55?.76:.9
  if(k.ail[0]||k.ail[2]||k.ail[3])woolState.effort*=.83
  if(t.registerOpen)k.speed=0
@@ -353,7 +357,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
   t.fordPace=Math.min(t.fordPace,immersion(r.depth,k.cart,k.freight))
  }
  k.speed*=t.rimPace*t.fordPace/onFoot
- t.walkFactor=t.fordPace*woolState.pace*footing*t.rimPace*(k.rested>0?1.12:1)*(k.ail[1]||k.ail[3]?k.ail[1]>55?.76:.9:1)
+ t.walkFactor=t.fordPace*woolState.pace*footing*t.rimPace*(1+.12*strength(k))*(k.ail[1]||k.ail[3]?k.ail[1]>55?.76:.9:1)
  t.drags=[['Wool · dry or warm',woolState.pace],['Footing · '+t.soil.name,footing],['Wheels · '+(t.heavyRim?.name||'Ground'),t.rimPace],['Illness · tend wounds',k.ail[1]||k.ail[3]?k.ail[1]>55?.76:.9:1],[t.inFord?'Water · seek shallows':'Wheels · deep water',t.fordPace],['Load · salve',road&&k.freight?[(k.gear&1?.72:.54)-.0024*(pounds(k.burials)-150),.86,.79,1.48][k.cart]*(k.boons[2]?1.17:1):1]].filter(v=>v[1]<.999).sort((a,b)=>a[1]-b[1])
  details(t,k,j,progress,working,x,z,dt)
  kit(t,k,near&&!menu?j:{tool:0,at:j.at},j.at[0],j.at[1],working,dt)
@@ -396,7 +400,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  let accel=working?9.81-476/mass-3.2*v:-6.6
  k.v=Math.max(0,Math.min(1.6,v+dt*accel));k.drop=Math.min(1.73,k.drop+k.v*dt);progress=k.drop/1.73
  if(k.drop>=1.729){waitRelease=true;returnLook=true;let rough=k.v>.84;k.stage=rough?11:12;k.bump=rough;fx(fall,rough?.85:.36);haptic(rough?'heavy':'soft');say(rough?'Too fast · check the cords':'Gently laid · slings free');if(!rough)page.moment('A gentle descent',5,3);k.v=0;progress=0}
- }else if(working&&j.auto===undefined&&!(lower&&j===primary)){progress+=dt*(j.tool?woolState.effort:1)*(k.rested>0&&j.tool?1.2:1)/j.duration;if(j.road&&j.label==='Inter')k.sink=Math.min(1,progress);if(j.tool&&progress>=.45&&!t.struck){t.struck=true;fx(j.sound,.52,.95+.1*Math.random());haptic('medium');if(j.tool===11){
+ }else if(working&&j.auto===undefined&&!(lower&&j===primary)){progress+=dt*(j.tool?woolState.effort:1)*(j.tool?1+.2*strength(k):1)/j.duration;if(j.road&&j.label==='Inter')k.sink=Math.min(1,progress);if(j.tool&&progress>=.45&&!t.struck){t.struck=true;fx(j.sound,.52,.95+.1*Math.random());haptic('medium');if(j.tool===11){
    for(let i=0;i<4;i++){const angle=t.rotation.y+(i-1.5)*.49
     spawn({at:[1,j.at[0]+.33*Math.sin(angle),j.targetY+.26,j.at[1]+.33*Math.cos(angle)],size:[.014,.019,.066],rotation:[i,.5*i,1],wares:7,velocity:[Math.sin(angle)*1.24,.8+i*.31,Math.cos(angle)*1.24],matter:'wood','physics/body':{shape:'ball',mass:.04,friction:.71},ends:time.now+.58})}
   }
@@ -416,7 +420,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  if(j.label==='Open'||j.label==='Close'){let gate=j.title==='South gate',win=j.title.includes('shutters'),index=j.at[0]< -5.5?0:1;t.handle={gate,win,index,j,start:gate?k.hinge:win?k.swing[index]:k.hutHinge,until:time.now+2}}
  if(j.label==='Gather'&&s!==4)t.haul=60
  if(j.label==='Tamp')t.haul=0
- j.fn();if(j.road){waitRelease=true;returnLook=true}injury(k,j.label,say,t);if(j.brew||j.plant!==undefined){waitRelease=true;returnLook=true}if(k.stage!==s||k.day!==n||n>=4&&!j.repeat||['Lay log','Light','Stoke','Feed','Rest','Gather','Open','Close','Tamp','Scoop'].includes(j.label))waitRelease=true;if(k.stage!==s||k.day!==n)returnLook=true;paused=j.repeat===undefined?!j.tool:!j.repeat}}
+ remember(t,j);j.fn();if(j.road){waitRelease=true;returnLook=true}if(j.label!=="Rest")injury(k,j.label,say,t);if(j.brew||j.plant!==undefined){waitRelease=true;returnLook=true}if(k.stage!==s||k.day!==n||n>=4&&!j.repeat||['Lay log','Light','Stoke','Feed','Rest','Gather','Open','Close','Tamp','Scoop'].includes(j.label))waitRelease=true;if(k.stage!==s||k.day!==n)returnLook=true;paused=j.repeat===undefined?!j.tool:!j.repeat}}
  else if(!work&&j.label!=='Inter'&&j.fireAction!=='kindle')progress=Math.max(0,progress-dt*1.45)
 
  if(k.stage!==10&&k.stage!==11&&!(k.stage===9&&progress>.36))clear('sling')

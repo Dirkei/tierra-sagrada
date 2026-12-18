@@ -1,6 +1,6 @@
 # Hosted art and sound
 
-122 literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
+124 literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
 
 | Reference | Used by |
 | --- | --- |
@@ -12,9 +12,10 @@
 | cdn/sfx-bundle-of-wood-falling-from-a-cart.mp3 | [life.js](../life.js) |
 | cdn/sfx-cold-river-chattering-through-rocks.mp3 | [wilds.js](../wilds.js) |
 | cdn/sfx-cold-wind-in-the-cypress-trees-loop.mp3 | [weather.js](../weather.js) |
-| cdn/sfx-cot-straw-bedding-rustle-soft-breath.mp3 | [homestead.js](../homestead.js) |
+| cdn/sfx-cot-straw-bedding-rustle-soft-breath.mp3 | [homestead.js](../homestead.js), [siesta.js](../siesta.js) |
 | cdn/sfx-deep-heavy-tree-trunk-slams-into-forest-floor-branches-snap.mp3 | [litter.js](../litter.js) |
 | cdn/sfx-distant-sheep-bells-and-bleating-outdoors.mp3 | [life.js](../life.js) |
+| cdn/sfx-dreamy-ethereal-wordless-choir-swell-harp-shimmering-bells.mp3 | [siesta.js](../siesta.js) |
 | cdn/sfx-dry-tinder-starts-crackling-quiet-fire-ignites.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-fire-sharp-resin-pop-short-sizzle.mp3 | [fireside.js](../fireside.js) |
@@ -68,6 +69,7 @@
 | cdn/sfx-single-short-boot-crack-on-frozen-earth.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-single-weary-breathy-exhale-from-exertion-close-no-words.mp3 | [wool.js](../wool.js) |
 | cdn/sfx-single-wooden-wheel-rolling-through-thick-sticky-mud.mp3 | [underlay.js](../underlay.js) |
+| cdn/sfx-small-brass-tick.mp3 | [siesta.js](../siesta.js) |
 | cdn/sfx-small-clay-bowl-set-down-on-wooden-table-short-knock.mp3 | [register.js](../register.js) |
 | cdn/sfx-small-flock-of-crows-flapping-and-cawing.mp3 | [life.js](../life.js) |
 | cdn/sfx-small-iron-chain-pulled-two-clinks.mp3 | [distil.js](../distil.js) |

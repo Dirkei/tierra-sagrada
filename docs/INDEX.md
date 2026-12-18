@@ -1,6 +1,6 @@
 # Source atlas
 
-121 tracked game and evidence files. 95 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
+122 tracked game and evidence files. 96 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
 
 | Path | Exports | Local imports |
 | --- | --- | --- |
@@ -42,7 +42,7 @@
 | [faunaSkin.js](../faunaSkin.js) | attributes, bounds, local, mesh, pointerEvents, schema, shader | [anatomy.js](../anatomy.js) |
 | [field.js](../field.js) | field | [illumination.js](../illumination.js) |
 | [firelick.js](../firelick.js) | bounds, detailRange, instances, pipeline, pointerEvents, schema, shader, vertexCount | — |
-| [fireside.js](../fireside.js) | drawFire, hearthJob, prepareFire | [timber.js](../timber.js), [weather.js](../weather.js) |
+| [fireside.js](../fireside.js) | drawFire, hearthJob, prepareFire, sleepFire | [timber.js](../timber.js), [weather.js](../weather.js) |
 | [flock.js](../flock.js) | attributes, bounds, mesh, schema, shader | [anatomy.js](../anatomy.js) |
 | [follow.js](../follow.js) | — | — |
 | [footing.js](../footing.js) | footing | [cantons.js](../cantons.js) |
@@ -53,14 +53,14 @@
 | [grove.js](../grove.js) | attributes, lods, mesh, schema, shader, surfaces | — |
 | [grove.yml](../grove.yml) | — | — |
 | [historyNotes.js](../historyNotes.js) | notes | — |
-| [homestead.js](../homestead.js) | chores, gateWay, homestead | [circuit.js](../circuit.js), [fireside.js](../fireside.js), [forest.js](../forest.js), [hutdoor.js](../hutdoor.js), [oakSign.js](../oakSign.js), [postigo.js](../postigo.js), [simples.js](../simples.js), [timber.js](../timber.js), [weather.js](../weather.js) |
+| [homestead.js](../homestead.js) | chores, gateWay, homestead | [circuit.js](../circuit.js), [fireside.js](../fireside.js), [forest.js](../forest.js), [hutdoor.js](../hutdoor.js), [oakSign.js](../oakSign.js), [postigo.js](../postigo.js), [siesta.js](../siesta.js), [simples.js](../simples.js), [timber.js](../timber.js), [weather.js](../weather.js) |
 | [husbandry.js](../husbandry.js) | attributes, bounds, mesh, schema, shader, surfaces | [cottage.js](../cottage.js), [grove.js](../grove.js) |
 | [husbandry.yml](../husbandry.yml) | — | — |
 | [hutdoor.js](../hutdoor.js) | attributes, bounds, doorBlock, doorJob, doorStep, mesh, schema, shader, surfaces | [bearer.js](../bearer.js), [relics.js](../relics.js) |
 | [hydro.js](../hydro.js) | depthAt, level, waterKind | [cells.js](../cells.js), [land/ground.js](../land/ground.js), [waters.js](../waters.js) |
 | [illumination.js](../illumination.js) | hand, images, widths | — |
 | [instinct.js](../instinct.js) | local, schema | — |
-| [keeper.js](../keeper.js) | schema, starts, step | [cells.js](../cells.js), [circuit.js](../circuit.js), [distil.js](../distil.js), [fireside.js](../fireside.js), [footingWeather.js](../footingWeather.js), [homestead.js](../homestead.js), [life.js](../life.js), [missal.js](../missal.js), [register.js](../register.js), [simples.js](../simples.js), [stride.js](../stride.js), [stroke.js](../stroke.js), [timber.js](../timber.js), [tread.js](../tread.js), [verge.js](../verge.js), [wade.js](../wade.js), [weather.js](../weather.js), [wool.js](../wool.js) |
+| [keeper.js](../keeper.js) | schema, starts, step | [cells.js](../cells.js), [circuit.js](../circuit.js), [distil.js](../distil.js), [fireside.js](../fireside.js), [footingWeather.js](../footingWeather.js), [homestead.js](../homestead.js), [life.js](../life.js), [missal.js](../missal.js), [register.js](../register.js), [siesta.js](../siesta.js), [simples.js](../simples.js), [stride.js](../stride.js), [stroke.js](../stroke.js), [timber.js](../timber.js), [tread.js](../tread.js), [verge.js](../verge.js), [wade.js](../wade.js), [weather.js](../weather.js), [wool.js](../wool.js) |
 | [keeperLeaves.js](../keeperLeaves.js) | condition, keeperBook | [register.js](../register.js), [simples.js](../simples.js) |
 | [land/ground.js](../land/ground.js) | across, chunkSize, column, drove, dye, land, lies, matter, surfaces | [cantons.js](../cantons.js), [circuit.js](../circuit.js), [waters.js](../waters.js) |
 | [lay.yml](../lay.yml) | — | — |
@@ -90,6 +90,7 @@
 | [roots.js](../roots.js) | ridge, spaceFor, trail | [circuit.js](../circuit.js), [waters.js](../waters.js) |
 | [rushes.js](../rushes.js) | attributes, bounds, mesh, schema, shader | — |
 | [sierra.js](../sierra.js) | attributes, bounds, lods, mesh, schema, shader, step, surfaces | [grove.js](../grove.js), [land/ground.js](../land/ground.js) |
+| [siesta.js](../siesta.js) | openDial, remember, restName, slumber, strength | [distil.js](../distil.js), [fireside.js](../fireside.js) |
 | [simples.js](../simples.js) | applyDose, base, fields, fitToRecover, health, heat, herbs, homeTier, inventory, linenReason, names, pages, pairs, recovery, sicknessRate, symptoms, treat, wrapCut | — |
 | [snowRump.js](../snowRump.js) | local, schema | — |
 | [soundscape.yml](../soundscape.yml) | — | — |
@@ -98,7 +99,7 @@
 | [spatter.js](../spatter.js) | attributes, local, mesh, pointerEvents, schema, shader, spray, step | [land/ground.js](../land/ground.js) |
 | [stations.js](../stations.js) | schema, step | [circuit.js](../circuit.js), [land/ground.js](../land/ground.js), [planting.js](../planting.js), [roots.js](../roots.js), [waters.js](../waters.js), [weather.js](../weather.js) |
 | [stillroom.js](../stillroom.js) | attributes, bounds, mesh, schema, shader, surfaces | [grove.js](../grove.js) |
-| [stride.js](../stride.js) | stride | [belt.js](../belt.js), [register.js](../register.js), [simples.js](../simples.js) |
+| [stride.js](../stride.js) | stride | [belt.js](../belt.js), [register.js](../register.js), [siesta.js](../siesta.js), [simples.js](../simples.js) |
 | [stroke.js](../stroke.js) | stroke | [land/ground.js](../land/ground.js) |
 | [sun.yml](../sun.yml) | — | — |
 | [thread.js](../thread.js) | attributes, mesh, schema, shader | — |

@@ -232,6 +232,13 @@ fn eyeSeconds(brighter:bool)->f32{return select(1.75,.58,brighter);}
 fn post(c:vec3f,uv:vec2f)->vec3f{
  let l=dot(c,vec3f(.2126,.7152,.0722));let edge=uv-.5;
  let balance=mix(vec3f(.977,.989,1.034),vec3f(1.026,1.008,.981),smoothstep(.06,.53,l));
+ let reverie=eye_dreamLight(camera.thing);
+ if(reverie>0.){
+  let radius=length(edge);let tide=.5+.5*sin(13.*radius-1.7*camera.time+uv.y*4.);
+  let tintDream=mix(vec3f(.55,.44,1.35),vec3f(1.54,1.08,.58),tide);
+  let gilded=c*(1.35+.65*tintDream)+sqrt(max(c,vec3f(0.)))*tintDream*.32+vec3f(.042,.012,.058);
+  return mix(c,gilded*(1.-.59*smoothstep(.23,.73,radius)),reverie);
+ }
  return max(vec3f(0.),mix(vec3f(l),c,1.032)*balance*(1.-.065*smoothstep(.12,.52,dot(edge,edge))));
 }
 fn bloom(color:vec3f)->vec3f{return max(color-.83,vec3f(0.))*.17;}

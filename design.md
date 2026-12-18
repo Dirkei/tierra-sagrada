@@ -104,3 +104,8 @@ Terrace order is frozen independently from later road changes. Exclude parcels w
 2026-12-18 · Home Warmth now affects weather recovery at the displayed 25/50/75/100% per Zezima. My tuning: soaked to dry at 56/48/40/32 seconds without fresh precipitation, snow or direct radiation; unheated shelter 64. Same time factors for melting and weather illness recovery. Deep cold builds chills more slowly with each tier. Infection still demands wash; too close to flame can still overheat.
 
 2026-12-18 · Hour audit. Signed route names at south gate. Three extended loading roofs cover the apron and separate rain positions. Cottage wall cooling runs independently through embers. Rest still clears strain; illness relief now requires dry, warmed wool, no infection and at least tier I for the rest bonus. Show the actual tier, next threshold, fuel clock and rest duration. Fixed jump location; manual work waits for footing.
+2026-12-18 · Sundial sleep replaces brief rest. 2/4/6/8h burn hearth fuel, not travel or jobs. No bonus / restored / rested / well rested last 0/10/15/20 real play minutes. My full tuning +12% pace, +20% tools and breath recovery, half and three quarters for shorter buffs. Current session ten-minute dream journal.
+
+2026-12-18 · Sleep dreams revisit up to three live views from the last ten play minutes, not painted plates or recorded footage. Only the camera travels.
+
+2026-12-18 · My bed timing: 3.1–7 seconds to sit and lie down, 4.3–5.8 to drift off. Awake play, each body loaded and current fatigue add weight. Wake resets the counters.

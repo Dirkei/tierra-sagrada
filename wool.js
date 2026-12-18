@@ -38,7 +38,7 @@ export function wool(t,k,dt,open){
  const {x,z}=t.at,c=climate(x,z)
  const hut=c.roof===2,shed=c.roof===1
  const tier=homeTier(t,k),rate=recovery(tier),sheltered=Math.max(0,tier)*.25
- const loss=hut?airLoss():0,rest=k.rested>0
+ const loss=hut?airLoss():0,rest=k.rested>0?(k.sleepRank||4)/4:0
  const d=Math.hypot(x+4,z-17.15)
  // Room warmth and direct radiation are separate. Embers dry wool, not enough to scorch.
  const flame=hut?unit((k.heat-embers)/65):0
@@ -57,10 +57,10 @@ export function wool(t,k,dt,open){
    .13*c.rain+.47*unit(c.flurry+c.snow)+.55*k.wetness+.3*k.powder+wind*(.08+.2*k.wetness+.15*c.flurry)
  // Cold-water contact adds chill only on immersed boots. Bank frost isn't a bridge.
  const icy=t.inFord?.16*c.snow*unit(k.wetness*4):0
- const target=(hut?.18*sheltered:0)+1.22*radiant*(1-.38*loss)+.13*drying-(chill+icy)*(rest?.82:1)*(1-.65*sheltered)
+ const target=(hut?.18*sheltered:0)+1.22*radiant*(1-.38*loss)+.13*drying-(chill+icy)*(1-.18*rest)*(1-.65*sheltered)
  const recovering=Math.abs(target)<Math.abs(k.warmth)||target*k.warmth<0
  const seconds=recovering?(hut?8/(rate*(1+heat*near)):shed?19:23):23
- const tau=rest&&recovering?seconds*.68:seconds
+ const tau=rest&&recovering?seconds*(1-.32*rest):seconds
  k.warmth=Math.max(-1,Math.min(1,k.warmth+(target-k.warmth)*(1-Math.exp(-dt/tau))))
  const temp=Math.sign(k.warmth)*thermal(Math.abs(k.warmth)),wet=load(k.wetness),ice=load(k.powder)
  feel(open,temp,wet,ice,hut,shed,k,d)

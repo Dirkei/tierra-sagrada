@@ -109,3 +109,10 @@ export function drawFire(t,k,dt,put,clear,j,progress,working){
  if(near&&now>oil){if(oil){burst(-6.05,1.423,17.174,1+Math.floor(random()*3),.29);audio('cdn/sfx-tiny-hot-oil-lamp-spits-faint-hiss.mp3',.19,-6.05,1.424,17.17)}oil=now+9+random()*25}
  lastStep=!near&&!k.heat?-2:u
 }
+export function sleepFire(k,seconds){
+ const vent=airLoss(),tau=1/(1/1200+vent/26)
+ for(let s=0;s<seconds;s+=15){let goal=clamp((k.heat-s-7.5)/embers)*(1-vent);k.roomHeat=mix(k.roomHeat,goal,1-Math.exp(-15/(goal>k.roomHeat?7:tau)))}
+ if(!k.firing)return
+ k.heat=Math.max(0,k.heat-seconds);ageWood(k)
+ if(!k.heat){k.firing=false;k.laid=0;k.ash=1;k.flameAge=0;k.spent[0]=k.spent[1]=k.spent[2]=0}
+}
