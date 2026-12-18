@@ -7,12 +7,17 @@ export const surfaces={roughlinen:'cdn/texture-natural-ivory-linen-coarse-woven-
 export const shader=material(surfaces).replace('roughness, metalness, c.emissive','roughness, 28. / 255., c.emissive').replace("toWorld(v.at, k)","toWorld(porterFoot(v.at,k), k)")+`
 fn porterFoot(point:vec3f,k:Thing)->vec3f{
  var p=point;
- if(bearer(k)>=12.&&size_y(k)-size_x(k)>.003&&p.y<1.35){p.z-=.17*smoothstep(.213,.254,abs(p.x))*(1.-smoothstep(.86,1.26,p.y));}
+ let basket=bearer(k)>=12.&&size_y(k)-size_x(k)>.007;
+ if(basket){
+  let grip=smoothstep(.69,.735,point.y)*smoothstep(.209,.235,abs(point.x))*(1.-smoothstep(.81,1.23,point.y));
+  p.z-=.285*grip;
+  p.y+=.222*grip;
+ }else if(bearer(k)>=12.&&size_y(k)-size_x(k)>.003&&p.y<1.35){p.z-=.17*smoothstep(.213,.254,abs(p.x))*(1.-smoothstep(.86,1.26,p.y));}
  if((bearer(k)<2.5 && size_y(k)>.99)||bearer(k)>=12.){
   let stride=clamp((size_z(k)-size_x(k))*1000.,-1.,1.)*sign(point.x);
   let foot=1.-smoothstep(.14,.46,p.y);
   p.z+=.19*stride*foot;
-  if(bearer(k)>=12.){p.z-=stride*.136*smoothstep(.191,.26,abs(p.x))*(1.-smoothstep(.91,1.37,p.y));p.y+=abs(stride)*.022*(1.-foot);}
+  if(bearer(k)>=12.){p.z-=select(stride,0.,basket)*.136*smoothstep(.191,.26,abs(p.x))*(1.-smoothstep(.91,1.37,p.y));p.y+=abs(stride)*.022*(1.-foot);}
   p.y+=.046*max(0.,stride)*foot;
  }
  return p;

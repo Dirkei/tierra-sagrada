@@ -26,7 +26,7 @@
 | dose | u8[4] | [simples.js](../simples.js) | [belt.js](../belt.js), [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [distil.js](../distil.js), [keeperLeaves.js](../keeperLeaves.js), [register.js](../register.js), [roadLeaves.js](../roadLeaves.js), [stride.js](../stride.js) |
 | cuttings | f32[24] | [simples.js](../simples.js) | [boticaLeaves.js](../boticaLeaves.js), [distil.js](../distil.js) |
 | southCuts | f32[6] | [simples.js](../simples.js) | [boticaLeaves.js](../boticaLeaves.js), [distil.js](../distil.js) |
-| ail | f32[4] | [simples.js](../simples.js) | [belt.js](../belt.js), [distil.js](../distil.js), [keeper.js](../keeper.js), [keeperLeaves.js](../keeperLeaves.js), [missal.js](../missal.js), [register.js](../register.js), [stride.js](../stride.js) |
+| ail | f32[4] | [simples.js](../simples.js) | [distil.js](../distil.js), [keeper.js](../keeper.js), [keeperLeaves.js](../keeperLeaves.js), [missal.js](../missal.js), [register.js](../register.js), [stride.js](../stride.js) |
 | recipe | u8 | [simples.js](../simples.js) | [boticaLeaves.js](../boticaLeaves.js), [distil.js](../distil.js) |
 | phase | u8 | [simples.js](../simples.js) | [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [distil.js](../distil.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [life.js](../life.js), [parishLeaves.js](../parishLeaves.js), [register.js](../register.js), [roadLeaves.js](../roadLeaves.js), [stride.js](../stride.js), [stroke.js](../stroke.js), [verge.js](../verge.js), [walk.js](../walk.js) |
 | coal | f32 | [simples.js](../simples.js) | [boticaLeaves.js](../boticaLeaves.js), [distil.js](../distil.js), [missal.js](../missal.js) |
@@ -84,7 +84,7 @@
 | slipNext | u8 | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
 | awakeTime | f32 | [keeper.js](../keeper.js) | [siesta.js](../siesta.js) |
 | dayLoads | u16 | [keeper.js](../keeper.js) | [siesta.js](../siesta.js) |
-| sleepRank | u8 | [keeper.js](../keeper.js) | [keeperLeaves.js](../keeperLeaves.js), [siesta.js](../siesta.js), [wool.js](../wool.js) |
+| sleepRank | u8 | [keeper.js](../keeper.js) | [belt.js](../belt.js), [keeperLeaves.js](../keeperLeaves.js), [siesta.js](../siesta.js), [wool.js](../wool.js) |
 | traceKey | button | [keeper.js](../keeper.js) | — |
 | eastYard | bool | [keeper.js](../keeper.js) | — |
 | readKey | button | [keeper.js](../keeper.js) | [codex.js](../codex.js) |
@@ -95,7 +95,7 @@
 | flipKey | button | [keeper.js](../keeper.js) | [codex.js](../codex.js) |
 | guideKey | button | [keeper.js](../keeper.js) | — |
 | linenSpent | u8 | [keeper.js](../keeper.js) | [keeperLeaves.js](../keeperLeaves.js), [register.js](../register.js) |
-| rolls | u8 | [keeper.js](../keeper.js) | [belt.js](../belt.js), [keeperLeaves.js](../keeperLeaves.js), [missal.js](../missal.js), [register.js](../register.js), [simples.js](../simples.js), [stride.js](../stride.js) |
+| rolls | u8 | [keeper.js](../keeper.js) | [belt.js](../belt.js), [keeperLeaves.js](../keeperLeaves.js), [register.js](../register.js), [simples.js](../simples.js), [stride.js](../stride.js) |
 | linenStep | u8 | [keeper.js](../keeper.js) | [keeperLeaves.js](../keeperLeaves.js), [stroke.js](../stroke.js) |
 | dryTime | f32 | [keeper.js](../keeper.js) | [keeperLeaves.js](../keeperLeaves.js) |
 | sheetKey | button | [keeper.js](../keeper.js) | [codex.js](../codex.js) |

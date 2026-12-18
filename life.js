@@ -14,6 +14,46 @@ function blocked(o,x,z){for(let b of near(o,7,'at')){let k=b.quarter,U=workBound
 let parcels=new Map(),actors=[],scan=0,rollAt=0,episode,previous=-1,voices=0
 function make(x,z,q,a=0,f=1){return spawn({life:true,passable:true,at:[1,x,column(x,z),z],size:[f,f,f],rotation:[0,a,0],...q})}
 function person(x,z,i,a){return make(x,z,{bearer:12+i%6},a,.93+.032*(i%5))}
+// One local work object. Only the stop and carrier index survive a court unload.
+const grain={stop:1,carrier:-1},nextStop=[2,0,1]
+function loadGrain(arr,X,Z){
+ const points=[[32,-.14,.915,0],[35,0,.82,-.12],[38,.38,.626,.53]]
+ grain.rest=points.map(([kind,dx,y,dz])=>{
+  const [,x,z]=yards[0].pieces.find(p=>p[0]===kind)
+  return [X+x+dx,column(X+x,Z+z)+y,Z+z+dz]
+ })
+ grain.o=make(X,Z,{verge:3})
+ arr.push(grain.o)
+ grain.from=null
+ placeGrain()
+}
+function placeGrain(){
+ const o=grain.o
+ if(!o)return
+ const worker=grain.carrier>=0&&actors.find(l=>l.i===0&&l.j===grain.carrier)
+ let [x,y,z]=grain.rest[grain.stop],a=0
+ if(worker){
+  const t=worker.o
+  a=t.rotation.y
+  x=t.at.x-.38*Math.sin(a);z=t.at.z-.38*Math.cos(a);y=t.at.y+.69*t.size.x
+ }
+ if(grain.from){
+  let u=Math.min(1,(time.now-grain.start)/.64)
+  u=u*u*(3-2*u)
+  const [X,Y,Z]=grain.from
+  x=X+(x-X)*u;y=Y+(y-Y)*u+.118*4*u*(1-u);z=Z+(z-Z)*u
+  if(u===1)grain.from=null
+ }
+ o.at=[1,x,y,z];o.rotation.y=a
+}
+function transfer(l,take){
+ const p=grain.o.at
+ grain.from=[p.x,p.y,p.z];grain.start=time.now
+ grain.carrier=take?l.j:-1
+ if(take)grain.stop=nextStop[grain.stop]
+ l.o.size.y=l.o.size.x+(take ? .008 : 0)
+ l.wait=time.now+(take ? .82 : 3.2)
+}
 function court(i){let [,x,z]=roads[i],d=districts[i],arr=[],seed=829+i*4513,R=()=>(seed=seed*16807%2147483647)/2147483647
  function put(u,v,k,a=0,f=1){if(k?.upland!==undefined||k>=20&&k<=30){let gap=(k?.upland!==undefined?3:k===23?4.9:k<=22?3.65:k>26?1:2.5)*f+1.65
  if(road(x+u,z+v)<gap){let [,,dx,dz]=legs[i][legs[i].length-1],side=u*dz-v*dx>0?1:-1;for(let n=0;n<18&&road(x+u,z+v)<gap;n++){u+=side*dz*.74;v-=side*dx*.74}if(road(x+u,z+v)<gap)return}}
@@ -46,7 +86,11 @@ function court(i){let [,x,z]=roads[i],d=districts[i],arr=[],seed=829+i*4513,R=()
  for(let j=0;j<d[2];j++){let lane=j%3,u=lane===0?-2.1-(j%5)*.48:lane===1?2.22+(j%4)*.71:0,v=lane===2?4.25:-2.45-1.71*Math.floor(j/3);if(lane===2)u=-4+Math.floor(j/3)*2.6
  if(yard)[u,v]=yard.stops[[3,0,2][j]??3]
  let o=person(x+u,z+v,i+j,0);arr.push(o);actors.push({o,i,j,cx:x+cx,cz:z+cz,x:x+u,z:z+v,a:lane===2?1.57:0,phase:R()*6.28,speed:.59+R()*.41})}
- for(let l of actors)if(l.i===i){let saved=errands.get(i*32+l.j);if(saved){let [u,v,order,goal,bundle,until]=saved;l.o.at=[1,u,column(u,v),v];l.order=order;l.dest=goal;l.until=time.now+until;if(bundle)l.bundle=make(u,v,{verge:2},0,.85);errands.delete(i*32+l.j)}}
+ for(let l of actors)if(l.i===i){let saved=errands.get(i*32+l.j);if(saved){let [u,v,order,goal,bundle,until]=saved;l.o.at=[1,u,column(u,v),v];l.order=order;l.dest=goal;l.until=time.now+until;if(bundle&&i!==0)l.bundle=make(u,v,{verge:2},0,.85);errands.delete(i*32+l.j)}}
+ if(i===0){
+  for(const l of actors)if(l.i===0&&l.j===grain.carrier)l.o.size.y=l.o.size.x+.008
+  loadGrain(arr,x,z)
+ }
  if(rescued.has(i))arr.push(make(x+2.6,z+2.5,{quarter:28}))
  return arr}
 function hedges(i,j,x,z,dx,dz,len){let arr=[],seed=83+i*581+j*723,R=()=>(seed=seed*16807%2147483647)/2147483647,d=districts[i],woods=d[3]<.88
@@ -76,7 +120,7 @@ function animate(p){if(!episode)return;let {x,z,a,dx,dz,kind,start,n,objs}=episo
 export function roadside(p,k,say){
  const e=episode;if(!e||!e.heard||e.aided||e.kind!==4||k.freight||k.phaseRoad||k.stage||k.assigned===2)return null
  const o=e.objs[1],x=o.at.x,z=o.at.z,d=Math.hypot(p.x-x,p.z-z);if(d>3.6)return null
- return {at:[x,z],label:'Help',title:'A woodcutterÃ¢â‚¬â„¢s spill',tip:'Optional Ã‚Â· lift the fallen bundle',dist:d,reach:2.4,targetY:o.at.y+.3,duration:1.65,sound:'cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3',fn(){if(episode!==e||e.aided)return;e.aided=time.now;destroy(o);e.objs.pop();if(!rescued.has(e.i)&&parcels.has(e.i)){let [,a,b]=roads[e.i];parcels.get(e.i).push(make(a+2.6,b+2.5,{quarter:28}))}rescued.add(e.i);say('Wood bound for '+roads[e.i][0],3)}}
+ return {at:[x,z],label:'Help',title:'A woodcutter’s spill',tip:'Optional · lift the fallen bundle',dist:d,reach:2.4,targetY:o.at.y+.3,duration:1.65,sound:'cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3',fn(){if(episode!==e||e.aided)return;e.aided=time.now;destroy(o);e.objs.pop();if(!rescued.has(e.i)&&parcels.has(e.i)){let [,a,b]=roads[e.i];parcels.get(e.i).push(make(a+2.6,b+2.5,{quarter:28}))}rescued.add(e.i);say('Wood bound for '+roads[e.i][0],3)}}
 }
 // Las Eras has room for alternate stops between the solid bay and the drip edge.
 function freeStop(l,goal,h,people){
@@ -92,6 +136,13 @@ function freeStop(l,goal,h,people){
 }
 export function step(dt){let p=mainCamera?.at;if(!p)return
  animate(p)
+ // A live save may already have the old court and its disposable bundles.
+ if(!grain.o&&parcels.has(0)){
+  for(const l of actors)if(l.i===0&&l.bundle){
+   destroy(l.bundle);l.bundle=null;l.o.size.y=l.o.size.x
+  }
+  loadGrain(parcels.get(0),roads[0][1],roads[0][2])
+ }
  const people=[]
  for(const t of having("keeper","at"))if(t.at.space===1)people.push(t.at)
  for(let l of actors){let o=l.o;if(!o.at)continue;let x=o.at.x,z=o.at.z,d=Math.hypot(x-p.x,z-p.z);if(d>43)continue
@@ -122,7 +173,13 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  let j=l.j,work=Math.atan2(X-l.cx,Z-l.cz)+.48*(j%3-1),job=(l.order??j)%4
  let places=yard?yard.stops.map(([u,v],n)=>[X+u,Z+v,workLabels[n]]):[[l.cx+1.85*Math.sin(work),l.cz+1.85*Math.cos(work),'trade'],[X+1.72*(j%2?1:-1),Z+1.2,'collect'],[X+(j%3-1)*1.4,Z+5.9,'deliver'],[l.x,l.z,'home']]
  if(l.i===3)places[2]=[X+3.3,Z+2.6,'deliver']
- if(l.bundle)job=2
+ if(l.i===0){
+  job=grain.carrier<0||grain.carrier===j?grain.stop:3
+  if(!l.wet&&grain.carrier<0&&l.stand?.[2]===workLabels[job]&&freeStop(l,places[job],h,people)){
+   transfer(l,true)
+   continue
+  }
+ }else if(l.bundle)job=2
  else if(job===2)job=1
  let style=Math.floor(Math.abs(X)*.39+Math.abs(Z)*.71)%5;let hide=(yard||style!==0&&style!==3)&&l.wet&&!l.sheltered&&depthAt(l.shelter[0],l.shelter[1])<=0
  let goal=hide?l.shelter:places[job];if(yard&&l.wet&&l.sheltered){l.wait=h+1;continue}
@@ -151,7 +208,12 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  if(d<1.7&&(!l.dest||l.i!==0))b=Math.atan2(x-p.x,z-p.z)
  else if(l.dest){let dx=l.dest[0]-x,dz=l.dest[1]-z,L=Math.hypot(dx,dz)
  const reach=l.i===0 ? .075 : .21
- if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'}else{
+ if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(l.i!==0&&l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'
+ if(l.i===0&&!l.wet&&l.stand[2]===workLabels[grain.stop]){
+  if(grain.carrier===l.j)transfer(l,false)
+  else if(grain.carrier<0)l.wait=h+1
+ }
+ }else{
  for(let m of actors)if(m!==l&&m.i===l.i&&m.o.at){let u=x-m.o.at.x,v=z-m.o.at.z,r=Math.hypot(u,v);if(r<(l.i===0 ? .72 : .79)){dx+=L*u*1.55;dz+=L*v*1.55}}
  if(Math.abs(x-X)<1.91&&Math.abs(z-Z)<1.62&&(l.dest[2]!=='shelter'||z>Z)){if(Math.abs(dx)>Math.abs(dz))dz+=L*(z>Z?2:-2);else dx+=L*(x>X?2:-2)}
  if(l.i===0)for(const person of people){
@@ -164,9 +226,14 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  b=Math.atan2(-dx,-dz);step=l.speed*dt;let u=x-step*Math.sin(b),v=z-step*Math.cos(b);if(h>=(l.probe||0)){l.probe=h+.21;l.turn=0;for(let off of [0,.86,-.86,1.59,-1.59,2.36,-2.36]){let A=b+off;if(!blocked(o,x-.49*Math.sin(A),z-.49*Math.cos(A))){l.turn=off;break}l.turn=3.14}}
  b+=l.turn||0;u=x-step*Math.sin(b);v=z-step*Math.cos(b);if(actors.some(m=>m!==l&&m.i===l.i&&m.o.at&&Math.abs(u-m.o.at.x)<.61&&Math.abs(v-m.o.at.z)<.61&&Math.hypot(u-m.o.at.x,v-m.o.at.z)<Math.min(.61,Math.hypot(x-m.o.at.x,z-m.o.at.z)))){step=0;l.until+=dt*.4}else if(bank(u,v)>.2){o.at=[1,u,column(u,v),v];l.phaseWalk=(l.phaseWalk||0)+step*5.9}else{l.dest=null;l.wait=h+1}
  }}
+ if(l.i===0&&!l.dest&&l.stand&&workLabels.includes(l.stand[2])&&l.stand[2]!=='home'){
+  const [u,,v]=grain.rest[workLabels.indexOf(l.stand[2])]
+  b=Math.atan2(x-u,z-v)
+ }
  o.rotation.y+=Math.atan2(Math.sin(b-o.rotation.y),Math.cos(b-o.rotation.y))*Math.min(1,dt*6);o.size.z=o.size.x+(step?.001*Math.sin(l.phaseWalk||0):0)
  if(l.bundle){let a=o.rotation.y;l.bundle.at=[1,o.at.x-.265*Math.sin(a),o.at.y+.89*o.size.y,o.at.z-.265*Math.cos(a)];l.bundle.rotation.y=a}
  }
+ placeGrain()
  if(time.now<scan)return;scan=time.now+.32;let wanted=new Set(),best=9,leg
  function keep(id,fn){wanted.add(id);if(!parcels.has(id))parcels.set(id,fn())}
  for(let i=0;i<24;i++){let [,x,z]=roads[i],dist=Math.hypot(x-p.x,z-p.z)
@@ -183,5 +250,5 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  for(let j=Math.max(0,Math.floor((l-77)/32));j<=Math.min(Math.floor(len/32),Math.floor((l+77)/32));j++)keep(100+i*1000+m*100+j,()=>hedges(i,j,u,w,dx,dz,len))
  if(b<best&&l>12&&l<len-11){best=b;leg=[i,u,w,dx,dz,l,len]}}}
  if(leg&&!episode&&time.now>=rollAt){let [i,u,w,dx,dz,l,len]=leg,L=l+(mainCamera.rotation&&Math.cos(mainCamera.rotation.y)*dz+Math.sin(mainCamera.rotation.y)*dx>0?-1:1)*17,x=u+L*dx,z=w+L*dz;if(L>18&&L<len-12&&clearing(x,z)>12&&bank(x,z)>3&&!(z<57&&z> -78)){if(Math.random()<.54)encounter(p,i,x,z,dx,dz);else rollAt=time.now+10}}
- for(let [id,arr] of parcels)if(!wanted.has(id)){if(id<24)actors=actors.filter(l=>{if(!arr.includes(l.o))return true;errands.set(l.i*32+l.j,[l.o.at.x,l.o.at.z,l.order,l.dest,!!l.bundle,Math.max(5,(l.until||0)-time.now)]);if(l.bundle)destroy(l.bundle);return false});for(let o of arr)destroy(o);parcels.delete(id)}
+ for(let [id,arr] of parcels)if(!wanted.has(id)){if(id===0)grain.o=null;if(id<24)actors=actors.filter(l=>{if(!arr.includes(l.o))return true;errands.set(l.i*32+l.j,[l.o.at.x,l.o.at.z,l.order,l.dest,!!l.bundle,Math.max(5,(l.until||0)-time.now)]);if(l.bundle)destroy(l.bundle);return false});for(let o of arr)destroy(o);parcels.delete(id)}
 }

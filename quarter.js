@@ -3,7 +3,7 @@ import {surfaces} from './grove.js'
 export {attributes} from 'lib/mesh'
 export {surfaces}
 export const schema='u8',bounds=34,lods=[85],shader=material(surfaces)
-export function mesh(m,lod,t){const k=t.quarter===35?0:t.quarter;build(m,g=>{
+export function mesh(m,lod,t){const k=t.quarter;build(m,g=>{
 const mat=(s,v=.9)=>{g.surface(s,1.85);g.color(v)},box=(x,y,z,w,h,d,b=.016)=>g.box([x-w/2,y-h/2,z-d/2],[x+w/2,y+h/2,z+d/2],lod>1?0:b),rod=(a,b,r)=>g.cylinder(a,b,r,r,8),dye=(l,h)=>{g.surface(null);g.color(l,.108,h)}
 // W03 work surfaces. The front of the bay faces local +Z.
 if(k===37){
@@ -153,7 +153,14 @@ if(k>=20&&k<=23){const tower=k===22,church=k===23,H=[3,5.8,10,5][k-20],w=tower?2
  if(k===28){mat('oak');for(let i=0;i<7;i++)rod([-.84,.14+i%3*.22,Math.floor(i/3)*.23],[.85,.14+i%3*.22,Math.floor(i/3)*.23],.116);return}
  if(k===29){mat('oak');g.cylinder([0,0,0],[0,.9,0],.36,.36,14);for(let h of [.14,.75]){g.surface(null);g.color(.27);g.torus([0,h,0],[0,1,0],.364,.032,16)}return}
  if(k===30){dye(.78,79);for(let i=-1;i<=1;i++)g.sphere([i*.52,.41,0],[.32,.5,.31],10);return}
- if(k===0||k===5){for(let i=0;i<5;i++){let x=i*.63-1.26;dye(k?.86:.68,k?76:85);g.cylinder([x,0,0],[x,.8,0],.39,.23,10);g.cylinder([x,.8,0],[x,1.32,0],.23,.37,10);mat('oak');g.torus([x,.79,0],[0,1,0],.25,.048,12)}return}
+ if(k===35){
+ // Leave the middle of the jar stand open for the carrier.
+ mat('oak',.71)
+ for(const x of [-.23,.23])for(const z of [-.27,.23])box(x,.36,z,.085,.8,.085)
+ for(const x of [-.21,0,.21])box(x,.78,-.03,.204,.08,.73)
+ box(0,.5,.21,.54,.11,.08)
+}
+if(k===0||k===5||k===35){for(let i=0;i<5;i++){if(k===35&&i===2)continue;let x=i*.63-1.26;dye(k===5?.86:.68,k===5?76:85);g.cylinder([x,0,0],[x,.8,0],.39,.23,10);g.cylinder([x,.8,0],[x,1.32,0],.23,.37,10);mat('oak');g.torus([x,.79,0],[0,1,0],.25,.048,12)}return}
  if(k===1||k===14){mat(k===1?'soil':'stone',k===1?.47:1);g.sphere([0,0,0],[2.21,2.1,2.21],17);mat('clay');g.cylinder([0,1.4,0],[0,2.68,0],.58,.45,12);mat('oak',.28);box(0,.42,-2.05,.8,.89,.3);return}
  if([4,10,16].includes(k)){mat('stone');g.torus([0,.4,0],[0,1,0],.95,.23,18);g.cylinder([0,-.5,0],[0,.36,0],1.11,1.11,16);for(let x of [-1,1]){mat('oak');box(x,1.2,0,.19,2.68,.22)}box(0,2.38,0,2.6,.25,.32);rod([0,2.3,0],[0,.74,0],.04);mat('clay');g.cylinder([0,.74,0],[0,1.16,0],.22,.29,12);return}
  if([8,9,15,17,18].includes(k)){mat('stone');box(0,.2,0,1.45,.8,1.45);box(0,1.5,0,.53,2.4,.52);box(0,2.6,0,1,.25,.9);mat('oak');box(0,3.32,0,.16,1.4,.17);box(0,3.55,0,.89,.14,.16);if(k!==18)for(let i=0;i<6;i++){dye(.79,89);let x=i*.21-.53;rod([x,.6,-.49],[x,.89,-.49],.049);g.emissive(.92,.13,58,3);g.sphere([x,.94,-.49],[.034,.083,.034],6);g.emissive(0,0,0,0)}return}
