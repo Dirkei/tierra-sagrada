@@ -19,6 +19,9 @@ export function mesh(m,lod){build(m,g=>{
  for(let i=0;i<8;i++){
   const a=cuts[i],b=cuts[i+1];oak(.79+.077*Math.sin(i*47));box((a+b)/2,1.116,0,b-a-.001,2.087,.081,.007)
  }
+ // Recessed tongue behind the fine plank joints keeps the bright yard
+ // out of subpixel cracks without filling the bevels on either face.
+ oak(.48);box(W/2,1.116,0,W-.03,2.063,.032)
  // Inside, a compression brace rises from the lower hinge.
  oak(.68);g.save();g.translate(.895,1.11,.074);g.rotate(0,0,.75);box(0,0,0,1.81,.124,.064,.009);g.restore()
  for(const y of [.365,1.854]){

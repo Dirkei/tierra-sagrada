@@ -82,8 +82,12 @@ fn closeShade(p:vec3f,n:vec3f)->vec2f{
  let quality=clamp(camera.detail,.25,1.);
  let steps=i32(2.+5.*quality);
  let hut=abs(p.xz-vec2f(-5.5,15.5));
- let sheltered=hut.x<2.68&&hut.y<2.22&&p.y<3.5-.496*hut.y&&max(squall.clock.z,max(squall.openings.x,squall.openings.y))<.01;
- if(!sheltered&&dot(n,sun)>.035){
+ // Fade the contact ray as the last opening shuts. A binary cutoff
+ // switched every sun-facing surface in the room on the same frame.
+ let enclosed=hut.x<2.68&&hut.y<2.22&&p.y<3.5-.496*hut.y;
+ let gapLight=max(squall.clock.z,max(squall.openings.x,squall.openings.y));
+ let sunAccess=select(1.,smoothstep(0.,.18,gapLight),enclosed);
+ if(sunAccess>0.&&dot(n,sun)>.035){
   for(var i=1;i<=steps;i++){
    let u=f32(i)/f32(steps);
    let samplePoint=start+sun*(.025+.61*u*u);
@@ -125,7 +129,7 @@ fn closeShade(p:vec3f,n:vec3f)->vec2f{
   shade+=horizon;
   dir=dir*rot.x+vec2f(-dir.y,dir.x)*rot.y;
  }
- return vec2f(1.-.69*nearFade*blocked,1.-nearFade*min(.73,1.95*shade/f32(count)));
+ return vec2f(1.-.69*nearFade*sunAccess*blocked,1.-nearFade*min(.73,1.95*shade/f32(count)));
 }
 struct Lit { color:vec3f,at:vec3f,normal:vec3f,roughness:f32,metalness:f32,emissive:vec3f }
 fn lit(s:Lit)->vec4f{
@@ -190,9 +194,12 @@ fn lit(s:Lit)->vec4f{
  let q=p-vec3f(-5.5,0.,15.5);
  if(abs(q.x)<3. && abs(q.z)<2.57 && p.y<3.84-.496*abs(q.z)){
   let room=(1.-smoothstep(2.63,2.91,abs(q.x)))*(1.-smoothstep(2.23,2.47,abs(q.z)));
-  let win=vec3f(abs(q.x)-1.95,(p.y-1.55)*.78,(q.z+2.25)*.84);
+  // Both casements illuminate the whole room, with distance falloff.
+  let win=vec2f((p.y-1.55)*.78,(q.z+2.25)*.84);
+  let across=q.x+vec2f(1.95,-1.95);
+  let windows=(vec2f(.007)+.436*squall.openings.xy)/(1.+dot(win,win)+across*across);
   let threshold=vec3f(q.x*.85,(p.y-1.)*.55,q.z+2.3);
-  let opening=mix(.014,.45,select(squall.openings.x,squall.openings.y,q.x>0.))/(1.+dot(win,win))+squall.clock.z*.77/(1.+dot(threshold,threshold));
+  let opening=windows.x+windows.y+squall.clock.z*.77/(1.+dot(threshold,threshold));
   let spread=squall.clock.z*(.4+.6*squall.clock.z);
   let floorPool=spread*(1.-smoothstep(.24,.94,abs(q.x+.54*(1.-spread))/(.7+.29*max(0.,threshold.z))))*max(0.,n.y)/(1.+.27*dot(threshold,threshold));
   let returnGlow=spread*(1.-smoothstep(.24,2.93,p.y))*(1.-abs(n.y))/(1.+.18*dot(threshold,threshold));

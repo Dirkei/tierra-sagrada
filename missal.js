@@ -41,13 +41,13 @@ function showWarmth(t,k,hidden){
  }
  const [sx,sy,w,h]=canvas.safeArea,pc=!pointer.touch&&canvas.width>=600
  const scale=pc?Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))):1
- const value=Math.round(100*k.roomHeat),key=[value,sx,sy,scale,pc].join(':')
+ const value=Math.round(100*k.roomHeat),key=['amber',value,sx,sy,scale,pc].join(':')
  if(key===warmthKey)return
  warmthKey=key
  warmthMeter??=box('display:none')
  const left=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:106)
  warmthMeter.text='Home Warmth   '+value+'%'
- warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:169px;height:36px;padding:4px 0 9px;text-align:center;font:bold 14px Georgia;color:${pale};border:1px solid #c39a61;border-radius:4px;box-shadow:0 2px 5px #170b0799;background:linear-gradient(to right,#e78437,#ffd57e ${value}%,#100d0b ${value}%) center bottom 4px / 151px 5px no-repeat,#2d1b14ed;`
+ warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:174px;height:29px;display:flex;align-items:center;justify-content:center;font:bold 14px Georgia;color:#fff5db;text-shadow:0 1px 2px #1d0902,0 0 4px #1d0902;border:2px solid #d4ab6c;border-radius:5px;box-shadow:0 0 0 1px #29160b,0 2px 5px #170b0799,inset 0 1px 4px #160900b3;background:linear-gradient(to bottom,#ffdc932e,transparent 45%,#210e064d),linear-gradient(to right,#ac4319 0%,#e99b30 ${value}%,#2b1c15 ${value}%);`
 }
 export function hud(c){
  showWarmth(c.t,c.k,c.open||c.t.registerOpen)

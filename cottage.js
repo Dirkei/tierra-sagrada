@@ -38,6 +38,12 @@ export function mesh(m){build(m,g=>{
  wall();box(0,0,2.29,5.2,.63,.42);lime();box(0,.63,2.29,5.2,2,.37)
  oak(.65);box(0,2.17,-2.29,2.65,.25,.419,.018);lime();box(0,2.42,-2.29,1.94,.21,.34)
  for(let s of S){oak();box(0,2.44,s*2.09,5.22,.17,.18,.009);box(s*1.62,2.59,0,.18,.19,4.29,.01)}
+ // Rebated stops behind the outward swing. Leave the inner battens
+ // clear (back face z=13.075) and overlap both jambs and the lintel.
+ oak(.62)
+ for(const side of S)box(.939*side,.052,-2.326,.123,2.066,.153,.006)
+ box(0,2.118,-2.326,1.994,.094,.153,.006)
+ wall();box(0,.044,-2.287,1.86,.058,.38,.008)
  // Bed, turned posts and piled linen
  g.save();g.translate(-1.95,0,1)
  for(let s of S){oak();box(.47*s,.29,0,.089,.19,2,.011);box(0,.3,s*.97,1,.2,.075,.01)
