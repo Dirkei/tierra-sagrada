@@ -41,6 +41,20 @@ for(const [id,yard] of Object.entries(yards)){
    assert(bank(X,Z)>.8,name+" bank "+quarter)
   }
  }
+ if(id==="0"){
+  const [west,mid]=yard.stops[3]
+  for(const stop of [[west,mid-1.08],[west,mid+1.08],[west-1.08,mid]]){
+   path(x,z,stop,yard.stops[3],"Las Eras queue")
+   path(x,z,yard.stops[3],stop,"Las Eras return")
+  }
+  const [,u,v]=yard.pieces.find(([kind])=>kind===38)
+  for(const side of [0,-.93,.93,-1.78,1.78])for(const row of [1.24,1.83,2.31]){
+   assert(Math.abs(side)+.075<1.93&&Math.abs(row-.7)+.075<1.85)
+   const stop=[u+side,v+row]
+   path(x,z,stop,yard.center,"Las Eras shelter exit")
+   path(x,z,yard.center,stop,"Las Eras shelter approach")
+  }
+ }
  for(const a of yard.stops){
   assert(clear(x+a[0],z+a[1]))
   for(const b of yard.stops)if(a!==b)path(x,z,a,b,name+" worker")

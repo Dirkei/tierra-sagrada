@@ -68,7 +68,7 @@
 | [litter.js](../litter.js) | attributes, impact, local, mesh, pointerEvents, schema, shader, step | [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [weather.js](../weather.js) |
 | [look.js](../look.js) | detailRange, shader, textures | [weather.js](../weather.js) |
 | [mere.js](../mere.js) | attributes, bounds, buffers, local, mesh, pipeline, pointerEvents, schema, shader, under | [wade.js](../wade.js), [waters.js](../waters.js) |
-| [missal.js](../missal.js) | hud, readBook | [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [field.js](../field.js), [illumination.js](../illumination.js), [parishLeaves.js](../parishLeaves.js), [simples.js](../simples.js), [timber.js](../timber.js), [wool.js](../wool.js) |
+| [missal.js](../missal.js) | bedtime, hud, readBook | [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [field.js](../field.js), [illumination.js](../illumination.js), [parishLeaves.js](../parishLeaves.js), [simples.js](../simples.js), [timber.js](../timber.js), [wool.js](../wool.js) |
 | [oakSign.js](../oakSign.js) | attributes, bounds, cutHeight, local, mesh, schema, shader | — |
 | [outlying.js](../outlying.js) | schema, step | [circuit.js](../circuit.js), [land/ground.js](../land/ground.js), [planting.js](../planting.js), [roots.js](../roots.js) |
 | [pad.js](../pad.js) | pressed | — |
@@ -99,7 +99,7 @@
 | [spatter.js](../spatter.js) | attributes, local, mesh, pointerEvents, schema, shader, spray, step | [land/ground.js](../land/ground.js) |
 | [stations.js](../stations.js) | schema, step | [circuit.js](../circuit.js), [land/ground.js](../land/ground.js), [planting.js](../planting.js), [roots.js](../roots.js), [waters.js](../waters.js), [weather.js](../weather.js) |
 | [stillroom.js](../stillroom.js) | attributes, bounds, mesh, schema, shader, surfaces | [grove.js](../grove.js) |
-| [stride.js](../stride.js) | stride | [belt.js](../belt.js), [register.js](../register.js), [siesta.js](../siesta.js), [simples.js](../simples.js) |
+| [stride.js](../stride.js) | stowForBed, stride | [belt.js](../belt.js), [register.js](../register.js), [siesta.js](../siesta.js), [simples.js](../simples.js) |
 | [stroke.js](../stroke.js) | stroke | [land/ground.js](../land/ground.js) |
 | [sun.yml](../sun.yml) | — | — |
 | [thread.js](../thread.js) | attributes, mesh, schema, shader | — |

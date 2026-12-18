@@ -76,20 +76,48 @@ function animate(p){if(!episode)return;let {x,z,a,dx,dz,kind,start,n,objs}=episo
 export function roadside(p,k,say){
  const e=episode;if(!e||!e.heard||e.aided||e.kind!==4||k.freight||k.phaseRoad||k.stage||k.assigned===2)return null
  const o=e.objs[1],x=o.at.x,z=o.at.z,d=Math.hypot(p.x-x,p.z-z);if(d>3.6)return null
- return {at:[x,z],label:'Help',title:'A woodcutter’s spill',tip:'Optional · lift the fallen bundle',dist:d,reach:2.4,targetY:o.at.y+.3,duration:1.65,sound:'cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3',fn(){if(episode!==e||e.aided)return;e.aided=time.now;destroy(o);e.objs.pop();if(!rescued.has(e.i)&&parcels.has(e.i)){let [,a,b]=roads[e.i];parcels.get(e.i).push(make(a+2.6,b+2.5,{quarter:28}))}rescued.add(e.i);say('Wood bound for '+roads[e.i][0],3)}}
+ return {at:[x,z],label:'Help',title:'A woodcutterÃ¢â‚¬â„¢s spill',tip:'Optional Ã‚Â· lift the fallen bundle',dist:d,reach:2.4,targetY:o.at.y+.3,duration:1.65,sound:'cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3',fn(){if(episode!==e||e.aided)return;e.aided=time.now;destroy(o);e.objs.pop();if(!rescued.has(e.i)&&parcels.has(e.i)){let [,a,b]=roads[e.i];parcels.get(e.i).push(make(a+2.6,b+2.5,{quarter:28}))}rescued.add(e.i);say('Wood bound for '+roads[e.i][0],3)}}
+}
+// Las Eras has room for alternate stops between the solid bay and the drip edge.
+function freeStop(l,goal,h,people){
+ if(!goal)return false
+ const [x,z]=goal
+ if(l.i===0&&people.some(p=>Math.hypot(x-p.x,z-p.z)<.9))return false
+ for(const m of actors)if(m!==l&&m.i===l.i){
+  if(m.exit&&h<m.release&&Math.hypot(m.exit[0]-x,m.exit[1]-z)<.9)return false
+  const stop=m.dest||m.stand
+  if(stop&&Math.hypot(stop[0]-x,stop[1]-z)<.78)return false
+ }
+ return bank(x,z)>.48
 }
 export function step(dt){let p=mainCamera?.at;if(!p)return
  animate(p)
+ const people=[]
+ for(const t of having("keeper","at"))if(t.at.space===1)people.push(t.at)
  for(let l of actors){let o=l.o;if(!o.at)continue;let x=o.at.x,z=o.at.z,d=Math.hypot(x-p.x,z-p.z);if(d>43)continue
  if(!roads[l.i]){let i=0;for(let j=1;j<roads.length;j++)if(Math.hypot(l.x-roads[j][1],l.z-roads[j][2])<Math.hypot(l.x-roads[i][1],l.z-roads[i][2]))i=j;l.i=i;l.j=actors.indexOf(l);l.cx=roads[i][1]+4;l.cz=roads[i][2]-4}
  let h=time.now,[,X,Z]=roads[l.i]
  const yard=yards[l.i]
  if(yard&&!l.apron){
   const [,u,v,yaw]=yard.pieces.find(([kind])=>kind===38||kind===33)
+  if(l.i===0){
+   l.cover=[]
+   for(const row of [1.83,1.24,2.31])for(const side of [0,-.93,.93,-1.78,1.78])
+    l.cover.push([X+u+side,Z+v+row,'shelter'])
+  }
   l.shelter=[X+u+(l.j-(districts[l.i][2]-1)/2)*.98,Z+v+1.83*Math.cos(yaw),'shelter'];l.apron=true
  }
  if(!l.shelter){let side=(l.j%2?1:-1);l.shelter=[X+side*.94,Z-.76,'shelter']}
  if(h>=(l.weatherAt||0)){let w=climate(X,Z,!!yard);l.wet=w.rain+w.flurry>.18;l.weatherAt=h+2}
+ if(l.i===0){
+  const target=l.dest||l.stand
+  if(target&&people.some(p=>Math.hypot(target[0]-p.x,target[1]-p.z)<.9)||
+     l.dest&&l.wet!==(l.dest[2]==='shelter')){
+   if(l.dest&&l.dest[2]==='collect')l.order=1
+   if(l.dest&&l.dest[2]==='trade')l.order=0
+   l.dest=null;l.sheltered=false;l.wait=0;l.probe=0
+  }
+ }
  if(h>=(l.wait||0)&&!l.dest){
  let j=l.j,work=Math.atan2(X-l.cx,Z-l.cz)+.48*(j%3-1),job=(l.order??j)%4
  let places=yard?yard.stops.map(([u,v],n)=>[X+u,Z+v,workLabels[n]]):[[l.cx+1.85*Math.sin(work),l.cz+1.85*Math.cos(work),'trade'],[X+1.72*(j%2?1:-1),Z+1.2,'collect'],[X+(j%3-1)*1.4,Z+5.9,'deliver'],[l.x,l.z,'home']]
@@ -99,14 +127,40 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  let style=Math.floor(Math.abs(X)*.39+Math.abs(Z)*.71)%5;let hide=(yard||style!==0&&style!==3)&&l.wet&&!l.sheltered&&depthAt(l.shelter[0],l.shelter[1])<=0
  let goal=hide?l.shelter:places[job];if(yard&&l.wet&&l.sheltered){l.wait=h+1;continue}
  if(!hide){l.order=job+1;l.sheltered=false}
- if(!actors.some(m=>m!==l&&m.i===l.i&&m.exit&&h<m.release&&Math.hypot(m.exit[0]-goal[0],m.exit[1]-goal[1])<.9)&&!actors.some(m=>m!==l&&m.i===l.i&&(m.dest||m.stand)&&Math.hypot((m.dest||m.stand)[0]-goal[0],(m.dest||m.stand)[1]-goal[1])<.78)&&bank(goal[0],goal[1])>.48){l.exit=l.stand;l.release=h+1.6;l.stand=null;l.dest=goal;o.errand=goal[2];l.until=h+20}else {l.wait=h+1+l.speed;if(hide&&!yard)l.sheltered=true}
+ if(hide&&l.cover){
+  let best=Infinity
+  goal=null
+  for(const stop of l.cover){
+   const cost=Math.hypot(stop[0]-x,stop[1]-z)+Math.abs(stop[1]-l.shelter[1])*2
+   if(cost<best&&freeStop(l,stop,h,people)&&depthAt(stop[0],stop[1])<=0&&!blocked(o,stop[0],stop[1])){
+    best=cost;goal=stop
+   }
+  }
+ }
+ // Keep the delivery bay clear while a bench or collection stop is busy.
+ if(l.i===0&&!hide&&!freeStop(l,goal,h,people)){
+  l.order=job
+  const [a,b]=places[3]
+  const queue=[[a,b-1.08,'queue'],[a,b+1.08,'queue'],[a-1.08,b,'queue']]
+  goal=queue.find(stop=>freeStop(l,stop,h,people)&&!blocked(o,stop[0],stop[1]))
+  if(goal&&Math.hypot(x-goal[0],z-goal[1])<.1)goal=null
+ }
+ if(freeStop(l,goal,h,people)){l.exit=l.stand;l.release=h+1.6;l.stand=null;l.dest=goal;o.errand=goal[2];l.until=h+20}else {l.wait=h+1+l.speed;if(hide&&!yard)l.sheltered=true}
  }
  let step=0,b=o.rotation.y
- if(d<1.7)b=Math.atan2(x-p.x,z-p.z)
+ if(d<1.7&&(!l.dest||l.i!==0))b=Math.atan2(x-p.x,z-p.z)
  else if(l.dest){let dx=l.dest[0]-x,dz=l.dest[1]-z,L=Math.hypot(dx,dz)
- if(h>l.until&&L>=.21){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<.21){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(L<.21){if(l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'}else{
- for(let m of actors)if(m!==l&&m.i===l.i&&m.o.at){let u=x-m.o.at.x,v=z-m.o.at.z,r=Math.hypot(u,v);if(r<.79){dx+=L*u*1.55;dz+=L*v*1.55}}
+ const reach=l.i===0 ? .075 : .21
+ if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'}else{
+ for(let m of actors)if(m!==l&&m.i===l.i&&m.o.at){let u=x-m.o.at.x,v=z-m.o.at.z,r=Math.hypot(u,v);if(r<(l.i===0 ? .72 : .79)){dx+=L*u*1.55;dz+=L*v*1.55}}
  if(Math.abs(x-X)<1.91&&Math.abs(z-Z)<1.62&&(l.dest[2]!=='shelter'||z>Z)){if(Math.abs(dx)>Math.abs(dz))dz+=L*(z>Z?2:-2);else dx+=L*(x>X?2:-2)}
+ if(l.i===0)for(const person of people){
+  const u=x-person.x,v=z-person.z,r=Math.hypot(u,v)
+  if(r<.84&&r>.001&&u*dx+v*dz<0){
+   const side=u*dz-v*dx>=0?1:-1
+   dx+=L*(u-side*v)*.95/r;dz+=L*(v+side*u)*.95/r
+  }
+ }
  b=Math.atan2(-dx,-dz);step=l.speed*dt;let u=x-step*Math.sin(b),v=z-step*Math.cos(b);if(h>=(l.probe||0)){l.probe=h+.21;l.turn=0;for(let off of [0,.86,-.86,1.59,-1.59,2.36,-2.36]){let A=b+off;if(!blocked(o,x-.49*Math.sin(A),z-.49*Math.cos(A))){l.turn=off;break}l.turn=3.14}}
  b+=l.turn||0;u=x-step*Math.sin(b);v=z-step*Math.cos(b);if(actors.some(m=>m!==l&&m.i===l.i&&m.o.at&&Math.abs(u-m.o.at.x)<.61&&Math.abs(v-m.o.at.z)<.61&&Math.hypot(u-m.o.at.x,v-m.o.at.z)<Math.min(.61,Math.hypot(x-m.o.at.x,z-m.o.at.z)))){step=0;l.until+=dt*.4}else if(bank(u,v)>.2){o.at=[1,u,column(u,v),v];l.phaseWalk=(l.phaseWalk||0)+step*5.9}else{l.dest=null;l.wait=h+1}
  }}
