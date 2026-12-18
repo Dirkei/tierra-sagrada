@@ -8,7 +8,7 @@ W01 completed. Remaining jobs follow the master queue. W jobs are major features
 | --- | --- | --- | --- |
 | W01 | **Done** · Reconcile source drift · compare private runtime and Spawn, especially register, forest, timber, snow and voice changes | — | Record both heads and runtime diff, select intended baseline, regenerate affected tables and pass audit. Preserve newer saves. |
 | W02 | [Approach survey](SURVEY.md) · Survey the district · circuit, ground, waters, roots | W01, Q06 | Map three desk footprints, channels, slope, protected graves, sightlines and all existing approaches. Mark unconfirmed historical assumptions. |
-| W03 | Walkable blockout · life, cantons, quarter | W02, Q01 | Gray geometry supports the three work zones, an unobstructed clerk, loaded reversal, wet path and a distinct homeward view. |
+| W03 | [Private preview passed](W03.md) · Walkable blockout · life, cantons, quarter | W02, Q01 | Gray geometry supports the three work zones, an unobstructed clerk, loaded reversal, wet path and a distinct homeward view. |
 | W04 | Wall and yard materials · parish, quarter, verge | W03 | Show dry, rain and snow versions of one working frontage. From three distances distinguish old wall, intervention and active wear. Measure added cost. |
 | W05 | Work objects · life, stations, bearer | W03, S11 site trial | One basket goes from source to bench to shelf. Test competing actors, interruption and unload at each step. Never duplicate the object or touch inventory. |
 | W06 | Shelter and handoff · life, weather | W05 | Reproduce dry → rain → dry. Observe changed placement, pose and sound. Start halfway through rain and verify the same plausible result. |

@@ -1,6 +1,6 @@
 # Production queue
 
-**W02 surveyed · P01–04 in private preview.** [Field notes and limits](docs/life/COURTS.md). Q01–06 remain partially verified. [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
+**[W03 blockout tested](docs/life/W03.md) · W04 next · P01–04 in private preview.** [Field notes and limits](docs/life/COURTS.md). Q01–06 remain partially verified. [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
 
 ## Find the work
 
