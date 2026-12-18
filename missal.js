@@ -27,9 +27,9 @@ function setup(){
 
 export function readBook(t,k){if(!route||!root||cardRevision!==1){if(root)for(const b of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,brake,endingBox])if(b)destroy(b);setup()}return opening(t,k,book.press.pressed,route.press.pressed)}
 function warning(k){
- const a=k.ail;if(a[0]>0&&a[0]<=55)return 'Cut: infection in '+Math.max(1,Math.ceil((55-a[0])/.36))+'s · '+(k.rolls?'Use a bandage':k.dose[0]?'Use Pilgrim wash':'Get a bandage or Pilgrim wash');const cold=k.warmth<-.52,hot=k.warmth>.53
- const w=[k.warmth<=-.79?'Hypothermia · seek warmth':cold?'Cold · seek warmth':hot?'Hot · step back':null,a[0]>55?'Infected cut · Use Pilgrim wash':null,a[1]>55?'Fever · Use Vigil syrup':null,a[2]?'Burn · Use Bell salve':null,a[3]?'Wrist strain · Use Road cordial':null,a[0]&&a[0]<=55?k.rolls?'Cut · bandage':'Cut · wash':null,a[1]&&a[1]<=55?'Chills · Use Vigil syrup':null,k.wetness>.12?'Wet · dry off':null,k.powder>.12?'Snow · seek cover':null].filter(Boolean)
- return w.length?w[0]+(w.length>1?' · '+(w.length-1)+' other '+(w.length===2?'condition':'conditions'):''):''
+ const a=k.ail
+ const wound=a[0]>55?'Infected cut':a[0]>0?'Cut: infection in '+Math.max(1,Math.ceil((55-a[0])/.36))+'s':''
+ return [wound,k.warmth<=-.79?'Hypothermia':k.warmth<-.52?'Cold':k.warmth>.53?'Hot':'',a[1]>55?'Fever':a[1]?'Chills':'',a[2]?'Burn':'',a[3]?'Wrist strain':'',k.wetness>.12?'Wet':'',k.powder>.12?'Snowy':''].filter(Boolean).join(' · ')
 }
 const arrow=v=>['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(v*4/Math.PI)%8)+8)%8]
 
@@ -70,7 +70,7 @@ export function hud(c){
  if(t.stallPin&&(t.vendor||t.herbPin!=null||t.visitingPlot!==undefined))t.stallPin=null
  const guide=herbGuide(t,k)||graveGuide(t,k)||t.stallPin,dx=guide?guide.at[0]-t.at.x:0,dz=guide?guide.at[1]-t.at.z:0
  const pin=guide?guide.label+' '+arrow(Math.atan2(-dx,-dz)-t.rotation.y)+' '+Math.ceil(Math.hypot(dx,dz))+' m':''
- const risk=warning(k)||(t.rejoin&&j.road?'Rejoining route':woolTip)
+ const conditions=warning(k),risk=conditions||(t.rejoin&&j.road?'Rejoining route':woolTip)
  const inter=j.label==='Inter'&&near&&j.road&&k.route!==undefined
  const brakeText=inter&&j.tip.includes('Release')?(k.rite===1?'Brake set · hold again':k.sink>.28&&k.sink<.88?'Release now to brake':j.tip):k.stage===10&&near&&j.label==='Lower'?(k.v>.77?'Release to brake':k.v===0&&progress?'Stopped · hold to resume':j.tip):''
  if(pointer.touch||canvas.width>=600){
@@ -86,7 +86,7 @@ export function hud(c){
  tap(alt,sx+w-162,bottomM-210,106,help,!!help)
  bar.style=progress?`position:absolute;left:${sx+w-152}px;top:${bottomM-164}px;height:6px;width:${138*Math.min(1,progress)}px;background:#ffd977;`:'display:none'
  }
- field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[risk,fire,pointer.touch&&near?j.blocked:null].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+(pointer.touch?' m':' m · L resume'):'',end);return controls
+ field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[risk,fire,pointer.touch&&near?j.blocked:null].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+(pointer.touch?' m':' m · L resume'):'',end,!!conditions);return controls
  }
  const fields=[j.title,j.tip,j.label,home,done,near,notice,help,Math.ceil(progress*100),k.stage,k.day,k.wood,Math.ceil(k.heat),k.heat>300,k.coins,k.rested>0,weather,pointer.touch,ending>time.now,brakeText,risk,pin,canvas.width,canvas.height]
  if(j.brew)fields.push(Math.ceil(k.coal))

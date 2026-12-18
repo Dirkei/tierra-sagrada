@@ -5,11 +5,11 @@ function item(x,y,w,h,s,v=''){
  const b=pool[pos]??(pool[pos]=spawn({style:'display:none',text:''}));pos++
  b.style=`position:absolute;pointer-events:none;left:${x}px;top:${y}px;width:${w}px;height:${h}px;color:${cream};${s}`;b.text=v;return b
 }
-export function field(c,active,detail='',brake='',help='',pin='',resume='',end=false){
+export function field(c,active,detail='',brake='',help='',pin='',resume='',end=false,conditions=false){
  if(!active){if(stamp){for(const b of pool)b.style='display:none';stamp=''}return}
  const {j,k,t,near,delta,progress,notice,weather}=c,[sx,sy,w,h]=canvas.safeArea,mobile=pointer.touch,portrait=mobile&&w<610,S=mobile?.87:Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))),cx=sx+w/2,Y=sy+Math.round(18*S),W=mobile&&!portrait?Math.min(w-478,240):Math.round(280*S),H=Math.round(34*S),fs=Math.round(16*S),right=sx+w-62,F=`font:bold ${fs}px Georgia,serif;`,label=F+shadow,aligned=label+'text-align:right;',short=w<940
  const lower=near&&j.label==='Lower'&&k.stage===10,inter=near&&j.label==='Inter'&&j.tip.includes('Release')
- const sig=[5,mobile,resume,end,lower?Math.round(k.v*100):0,3,sx,sy,w,h,detail,brake,help,pin,j.title,j.tip,j.label,near,Math.ceil(j.dist),notice,weather,Math.floor(progress*100),k.coins,k.rite].join('|')
+ const sig=[6,conditions,mobile,resume,end,lower?Math.round(k.v*100):0,3,sx,sy,w,h,detail,brake,help,pin,j.title,j.tip,j.label,near,Math.ceil(j.dist),notice,weather,Math.floor(progress*100),k.coins,k.rite].join('|')
  if(sig!==stamp){stamp=sig;pos=0;lastAngle=999
  item(cx-W/2,Y,W,H,`background:url('cdn/value.3e79a00dd8676cba3b83cb52ab28c36fd2651ad6405f6b2a5e7cd1cb7e201aa9.webp') center/100% 100%;`)
  for(let n=0;n<8;n++)rose[n]=item(cx,Y,36,H,mid+`font:bold ${fs*.85}px Georgia;color:${ink};`,['N','NE','E','SE','S','SW','W','NW'][n])
@@ -38,8 +38,11 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  // Leave the clerk and the timing bar clear. Keep room for the compass tip.
  const lineY=mobile?sy+(portrait?254:106):Math.max(B+108*S,Y+H+fs*3.25)
  item(cx-w*(mobile&&!portrait?.155:.31),lineY,w*(mobile&&!portrait?.31:.62),fs*2.55,mid+label,notice)
- const wounded=k.ail[0]>0, span=mobile?Math.min(w-50,portrait?310:258):Math.min(w*.72,Math.max(370,detail.length*fs*.56+40))
- item(cx-span/2-(portrait?17:0),mobile?lineY+36:sy+h-110*S-28,span,mobile?39:28*S,mid+label+(wounded?`background:linear-gradient(90deg,#401316ed,#62201df5,#401316ed);border:3px double #ce9a65;border-radius:5px;color:#ffe8c5;font-size:${mobile?13:fs}px;`:''),detail)
+ const alertSize=mobile?(detail.length>64?11:13):fs
+ const span=Math.min(mobile?Math.min(w-50,portrait?310:258):w*.72,Math.max(120,detail.length*alertSize*.56+32))
+ const tall=conditions&&detail.length*alertSize*.55>span-16
+ const stripH=mobile?(tall?detail.length>64?50:39:29):S*(tall?49:28)
+ item(cx-span/2-(portrait?17:0),mobile?lineY+36:sy+h-82*S-28-stripH,span,stripH,mid+label+(conditions?`background:linear-gradient(90deg,#401316ed,#62201df5,#401316ed);border:3px double #ce9a65;border-radius:5px;color:#ffe8c5;font-size:${alertSize}px;`:''),detail)
  for(let a=pos;a<pool.length;a++)pool[a].style='display:none'
  }
  const yaw=t.rotation.y,ang=Math.round(yaw*W),d=Math.atan2(Math.sin(delta),Math.cos(delta)),dx=Math.round(Math.max(-1,Math.min(1,-d/1.05))*W*.42)
