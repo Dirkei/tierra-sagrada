@@ -1,3 +1,4 @@
+import {workBounds} from './cantons.js'
 // Keeper radius .30. Resolve only nearby footprints, leaving crowns and leaves free.
 function stonePattern(){
 const rocks=[]
@@ -39,7 +40,10 @@ export function footing(t,oldX,oldZ){
  disc(1.37,6.46,.53)
  for(let o of near(t,2,"procession","at"))if(o.procession>=6&&o.procession<=10)disc(o.at.x-.9,o.at.z,.39)
  for(let o of near(t,5,"stations","procession","at")){let a=o.at.x,b=o.at.z,i=o.procession;if(i===25)disc(a,b,.42);else if(i>=19)box(a,b,.92,.41);else if(i<4)box(a,b,1.4,.38);else box(a,b,1.67,1.64)}
- for(let o of near(t,7,'quarter','at')){let k=o.quarter,q=o.rotation.y;if(k>=20&&k<=26)box(o.at.x,o.at.z,[2.68,2.68,2,2.68,1.8,2.5,1.45][k-20]*o.size.x,[2.32,2.32,2,3.85,.375,.6,.08][k-20]*o.size.x,Math.cos(q),Math.sin(q))}
+ for(let o of near(t,7,'quarter','at')){let k=o.quarter,q=o.rotation.y
+ const bounds=workBounds[k-32]
+ if(bounds)box(o.at.x,o.at.z,bounds[0]*o.size.x,bounds[1]*o.size.x,Math.cos(q),Math.sin(q))
+ if(k>=20&&k<=26)box(o.at.x,o.at.z,[2.68,2.68,2,2.68,1.8,2.5,1.45][k-20]*o.size.x,[2.32,2.32,2,3.85,.375,.6,.08][k-20]*o.size.x,Math.cos(q),Math.sin(q))}
  for(let o of near(t,6,"upland","at")){let q=o.rotation.y,r=o.upland?2.55:2;box(o.at.x,o.at.z,r,r,Math.cos(q),Math.sin(q))}
  for(let o of near(t,7,'grove','at')){let k=o.grove.kind,f=o.size.x,a=o.at.x,b=o.at.z
  if(k===7){let q=o.rotation.y;box(a,b,3*f,2.5*f,Math.cos(q),Math.sin(q))}

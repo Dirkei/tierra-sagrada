@@ -17,7 +17,7 @@
 | [botica.yml](../botica.yml) | — | — |
 | [boticaLeaves.js](../boticaLeaves.js) | boticaBook, herbGuide | [distil.js](../distil.js), [simples.js](../simples.js), [timber.js](../timber.js), [weather.js](../weather.js) |
 | [canopy.js](../canopy.js) | attributes, bounds, lods, mesh, schema, shader, step, surfaces, textures | [woodland.js](../woodland.js) |
-| [cantons.js](../cantons.js) | districts | — |
+| [cantons.js](../cantons.js) | districts, workBounds, yardEdge, yards | — |
 | [cells.js](../cells.js) | frontTime, inflow, lightning, local, replayContact, skyAt, skyWatch, stretch, windAngle | — |
 | [checks/contact.md](../checks/contact.md) | — | — |
 | [checks/court.md](../checks/court.md) | — | — |
@@ -44,11 +44,11 @@
 | [fireside.js](../fireside.js) | drawFire, hearthJob, prepareFire | [timber.js](../timber.js), [weather.js](../weather.js) |
 | [flock.js](../flock.js) | attributes, bounds, mesh, schema, shader | [anatomy.js](../anatomy.js) |
 | [follow.js](../follow.js) | — | — |
-| [footing.js](../footing.js) | footing | — |
+| [footing.js](../footing.js) | footing | [cantons.js](../cantons.js) |
 | [footingWeather.js](../footingWeather.js) | contact, dressing, immersion, response, stones, underfoot, wheelPace | [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [weather.js](../weather.js) |
 | [forest.js](../forest.js) | forestTime, safeYaw, treeJob | [land/ground.js](../land/ground.js), [litter.js](../litter.js), [timber.js](../timber.js) |
 | [geometry/look.js](../geometry/look.js) | listed, shader | — |
-| [geometry/scatter.js](../geometry/scatter.js) | forestSite, sandy, scatter, site, stand, surfaces, textures | [circuit.js](../circuit.js), [land/ground.js](../land/ground.js), [roots.js](../roots.js), [waters.js](../waters.js), [woodland.js](../woodland.js) |
+| [geometry/scatter.js](../geometry/scatter.js) | forestSite, sandy, scatter, site, stand, surfaces, textures | [cantons.js](../cantons.js), [circuit.js](../circuit.js), [land/ground.js](../land/ground.js), [roots.js](../roots.js), [waters.js](../waters.js), [woodland.js](../woodland.js) |
 | [grove.js](../grove.js) | attributes, lods, mesh, schema, shader, surfaces | — |
 | [grove.yml](../grove.yml) | — | — |
 | [historyNotes.js](../historyNotes.js) | notes | — |

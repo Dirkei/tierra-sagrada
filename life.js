@@ -1,15 +1,16 @@
 import {legs,roads,fork,road,clearing,hubs} from './circuit.js'
-import {districts} from './cantons.js'
+import {districts,yards,workBounds} from './cantons.js'
 import {depthAt} from './hydro.js'
 import {bank} from './waters.js'
 import {column} from './land/ground.js'
 import {climate} from './weather.js'
 import {sound} from 'lib/sound'
 export const schema='bool',local=true
+const workLabels=['trade','collect','deliver','home']
 const errands=new Map(),history=new Map(),rescued=new Set()
-function blocked(o,x,z){for(let b of near(o,7,'at')){let k=b.quarter,U=b.upland!==undefined?2.55:k>=20&&k<=26?[2.68,2.68,2,2.68,1.8,2.5,1.45][k-20]:0
+function blocked(o,x,z){for(let b of near(o,7,'at')){let k=b.quarter,U=workBounds[k-32]?.[0]??(b.upland!==undefined?2.55:k>=20&&k<=26?[2.68,2.68,2,2.68,1.8,2.5,1.45][k-20]:0)
  if(!U&&b.canopy===undefined)continue;let dx=x-b.at.x,dz=z-b.at.z;if(!U){if(Math.hypot(dx,dz)<.53) return true;continue}
- let V=b.upland!==undefined?U:[2.32,2.32,2,3.85,.375,.6,.08][k-20],a=b.rotation?.y||0,c=Math.cos(a),s=Math.sin(a);if(Math.abs(c*dx-s*dz)<U*b.size.x+.25&&Math.abs(s*dx+c*dz)<V*b.size.x+.25)return true}return false}
+ let V=workBounds[k-32]?.[1]??(b.upland!==undefined?U:[2.32,2.32,2,3.85,.375,.6,.08][k-20]),a=b.rotation?.y||0,c=Math.cos(a),s=Math.sin(a);if(Math.abs(c*dx-s*dz)<U*b.size.x+.25&&Math.abs(s*dx+c*dz)<V*b.size.x+.25)return true}return false}
 let parcels=new Map(),actors=[],scan=0,rollAt=0,episode,previous=-1,voices=0
 function make(x,z,q,a=0,f=1){return spawn({life:true,passable:true,at:[1,x,column(x,z),z],size:[f,f,f],rotation:[0,a,0],...q})}
 function person(x,z,i,a){return make(x,z,{bearer:12+i%6},a,.93+.032*(i%5))}
@@ -32,11 +33,18 @@ function court(i){let [,x,z]=roads[i],d=districts[i],arr=[],seed=829+i*4513,R=()
  if(i===6||i===1){cx=5.9;cz=-4.1}
  if(i===14||i===15){cx=4.6;cz=-4.5}
  if(i===4){cx=3;cz=4}
+ const yard=yards[i]
+ if(yard){
+  for(const [kind,u,v,a] of yard.pieces)arr.push(make(x+u,z+v,{quarter:kind},a))
+  if(i===4)put(cx,cz,craft,Math.atan2(cx,cz),.93)
+ }else{
  let focal=put(cx,cz,craft,Math.atan2(cx,cz),.93);if(focal){cx=focal.at.x-x;cz=focal.at.z-z}
  if(focal&&(craft===1||craft===14))put(cx,cz,{'fx/emit':{smoke:.23,push:[.4,.7,.05],lasts:3}},0).at.y+=2.48
  for(let j=0;j<5;j++){let a=j*1.37+i,u=cx+Math.sin(a)*2.53,v=cz+Math.cos(a)*2.53;if(Math.abs(u)>2&&Math.abs(v)>2.45)put(u,v,[30,28,29,29,30,26,28,29,30,27,29,29,30,28,27,30,28,27,27,27,28,28,27,28][i],a,.45+R()*.48)}
  for(let j=0;j<(i===5?6:3);j++){let a=i*.87+.1*R(),u=Math.sin(a)*10+Math.cos(a)*(j-1)*2.77,v=Math.cos(a)*10-Math.sin(a)*(j-1)*2.77;if(road(x+u,z+v)>3.9&&Math.abs(v)>2&&Math.abs(u)>4.6&&i!==3)put(u,v,i===5||i===0||i===23?26:24,a,.78+R()*.24)}
+ }
  for(let j=0;j<d[2];j++){let lane=j%3,u=lane===0?-2.1-(j%5)*.48:lane===1?2.22+(j%4)*.71:0,v=lane===2?4.25:-2.45-1.71*Math.floor(j/3);if(lane===2)u=-4+Math.floor(j/3)*2.6
+ if(yard)[u,v]=yard.stops[[3,0,2][j]??3]
  let o=person(x+u,z+v,i+j,0);arr.push(o);actors.push({o,i,j,cx:x+cx,cz:z+cz,x:x+u,z:z+v,a:lane===2?1.57:0,phase:R()*6.28,speed:.59+R()*.41})}
  for(let l of actors)if(l.i===i){let saved=errands.get(i*32+l.j);if(saved){let [u,v,order,goal,bundle,until]=saved;l.o.at=[1,u,column(u,v),v];l.order=order;l.dest=goal;l.until=time.now+until;if(bundle)l.bundle=make(u,v,{verge:2},0,.85);errands.delete(i*32+l.j)}}
  if(rescued.has(i))arr.push(make(x+2.6,z+2.5,{quarter:28}))
@@ -75,11 +83,13 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  for(let l of actors){let o=l.o;if(!o.at)continue;let x=o.at.x,z=o.at.z,d=Math.hypot(x-p.x,z-p.z);if(d>43)continue
  if(!roads[l.i]){let i=0;for(let j=1;j<roads.length;j++)if(Math.hypot(l.x-roads[j][1],l.z-roads[j][2])<Math.hypot(l.x-roads[i][1],l.z-roads[i][2]))i=j;l.i=i;l.j=actors.indexOf(l);l.cx=roads[i][1]+4;l.cz=roads[i][2]-4}
  let h=time.now,[,X,Z]=roads[l.i]
+ const yard=yards[l.i]
+ if(yard&&!l.shelter)l.shelter=[X+yard.stops[2][0]+(l.j-(districts[l.i][2]-1)/2)*.93,Z+yard.stops[2][1],'shelter']
  if(!l.shelter){let side=(l.j%2?1:-1);l.shelter=[X+side*.94,Z-.76,'shelter']}
  if(h>=(l.weatherAt||0)){let w=climate(X,Z);l.wet=w.rain+w.flurry>.18;l.weatherAt=h+2}
  if(h>=(l.wait||0)&&!l.dest){
  let j=l.j,work=Math.atan2(X-l.cx,Z-l.cz)+.48*(j%3-1),job=(l.order??j)%4
- let places=[[l.cx+1.85*Math.sin(work),l.cz+1.85*Math.cos(work),'trade'],[X+1.72*(j%2?1:-1),Z+1.2,'collect'],[X+(j%3-1)*1.4,Z+5.9,'deliver'],[l.x,l.z,'home']]
+ let places=yard?yard.stops.map(([u,v],n)=>[X+u,Z+v,workLabels[n]]):[[l.cx+1.85*Math.sin(work),l.cz+1.85*Math.cos(work),'trade'],[X+1.72*(j%2?1:-1),Z+1.2,'collect'],[X+(j%3-1)*1.4,Z+5.9,'deliver'],[l.x,l.z,'home']]
  if(l.i===3)places[2]=[X+3.3,Z+2.6,'deliver']
  if(l.bundle)job=2
  else if(job===2)job=1
@@ -105,8 +115,9 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  if(dist<(i===3?230:138))keep(i,()=>court(i))
  if(dist<19&&!districts[i][2]&&!episode&&time.now>=rollAt){sound(cries[1],[1,x,12,z+6],{gain:.31});let birds=[];for(let n=0;n<7;n++)birds.push(make(x,z+6,{flock:1}));episode={i,objs:birds,x,z:z+6,a:0,dx:0,dz:1,kind:1,start:time.now,heard:true,n:7};rollAt=time.now+86}
  if(dist<23&&!episode&&time.now>=rollAt&&dist>9){
- let a=i*2.4;let U=x+Math.sin(a)*6,V=z+Math.cos(a)*6
- if(bank(x,z-6)>2)encounter(p,i,x,z-6,0,1)
+ // Leave room for the whole walking party beyond the cart apron.
+ const approach=yards[i]?22:6
+ if(bank(x,z-approach)>2)encounter(p,i,x,z-approach,0,1)
  }
  if(dist<24&&districts[i][2]>=3&&time.now>voices){voices=time.now+16;sound(cries[2],[1,x,column(x,z)+1.53,z],{gain:.19})}
  for(let m=0;m<legs[i].length;m++){let [u,w,dx,dz,len]=legs[i][m],l=(p.x-u)*dx+(p.z-w)*dz,b=Math.abs((p.x-u)*dz-(p.z-w)*dx)

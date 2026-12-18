@@ -1,5 +1,5 @@
 import {bank,inlet} from "../waters.js"
-import {districts} from "../cantons.js"
+import {districts,yardEdge} from "../cantons.js"
 import {clearing,road,roads} from "../circuit.js"
 import {noise2} from 'lib/noise'
 export const surfaces={loam:'cdn/texture-realistic-rustic-castilian-dark-chestnut-soil-clods-pebbles-sparse-straw.png.pbr.json',grass:'cdn/texture-realistic-dry-olive-grass-bare-soil-thin-dead-leaves.png.pbr.json',cut:'cdn/texture-realistic-earth-bank-cut-red-ochre-clay-and-small-rocks-damp-soil.png.pbr.json',shingle:'cdn/texture-wet-riverbed-rounded-light-tan-and-slate-smooth-river-pebbles-gravel-sand.png.pbr.json'}
@@ -54,6 +54,7 @@ export function lies(x,y,z,up,deep){
  const crowd=districts[i][2],w=1.65+.33*crowd
  way=Math.min(way,Math.hypot(u,v*1.13)-w+.38*noise2(x*.43,z*.43),Math.max(Math.abs(v+.83+.16*Math.sin(u))-.66,Math.abs(u)-4.6))
  if(crowd>=3)way=Math.min(way,Math.max(Math.abs(u+.46*Math.sin(v*.5))-1.05,Math.abs(v)-8.1),Math.max(Math.abs(v-3.4)-.77,Math.abs(u)-7))
+ way=Math.min(way,yardEdge(i,u,v))
  if(i===3)way=Math.min(way,Math.max(Math.abs(u)-2.23,Math.abs(v)-15.5),Math.max(Math.abs(v+6.8)-1.12,Math.abs(u)-14))
  break}}
  if(a>190&&a<3300&&z>59&&z<185&&road(x,z)>5)way=Math.min(way,Math.abs((z-59)%18-1)-.52,Math.abs((a-190)%30-1.9)-.61)

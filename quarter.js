@@ -3,8 +3,84 @@ import {surfaces} from './grove.js'
 export {attributes} from 'lib/mesh'
 export {surfaces}
 export const schema='u8',bounds=34,lods=[85],shader=material(surfaces)
-export function mesh(m,lod,t){const k=t.quarter;build(m,g=>{
+export function mesh(m,lod,t){const k=t.quarter===35?0:t.quarter;build(m,g=>{
 const mat=(s,v=.9)=>{g.surface(s,1.85);g.color(v)},box=(x,y,z,w,h,d,b=.016)=>g.box([x-w/2,y-h/2,z-d/2],[x+w/2,y+h/2,z+d/2],lod>1?0:b),rod=(a,b,r)=>g.cylinder(a,b,r,r,8),dye=(l,h)=>{g.surface(null);g.color(l,.108,h)}
+// W03 work surfaces. The front of the bay faces local +Z.
+if(k===37){
+ // A sack hoist at the mill pull-in. Keep the suspended hook inside the frame.
+ mat('oak',.68)
+ for(const side of [-1,1]){
+  box(side*1.07,1.46,0,.19,3.22,.2)
+  box(side*1.07,.16,0,.3,.49,.71)
+  rod([side*1.07,2.06,0],[side*.37,2.92,0],.078)
+ }
+ box(0,2.99,0,2.46,.22,.24)
+ mat(null,.34)
+ g.torus([0,2.58,0],[0,0,1],.32,.052,18)
+ rod([0,2.58,0],[0,2.99,0],.065)
+ for(const x of [-.32,.32])rod([x,2.58,0],[x,1.21,0],.022)
+ g.torus([-.32,1.1,0],[0,0,1],.12,.03,12)
+ return
+}
+if(k===36){
+ // Low sorting rack leaves the shepherd visible from the lane.
+ mat('oak',.7)
+ for(const x of [-1.4,1.4])for(const z of [-.29,.29])box(x,.11,z,.105,.52,.105)
+ for(const z of [-.26,0,.26])box(0,.35,z,3.29,.092,.24)
+ for(let j=-2;j<=2;j++){
+  g.surface(null);g.color(.78+(j%2)*.07,.028,78)
+  g.sphere([j*.62,.56,0],[.34,.23,.34],10)
+  mat('oak',.6);g.torus([j*.62,.56,0],[1,0,0],.31,.024,12)
+ }
+ return
+}
+if(k===31){
+ mat('stone',.72)
+ for(let i=0;i<32;i++){
+  if(i%8===0||i%8===7)continue
+  const a=i*Math.PI/16
+  g.save();g.rotate(0,a,0);box(0,-.036,2.29,.435,.135,.23,.023);g.restore()
+ }
+ return
+}
+if(k===33){
+ mat('stone',.68)
+ for(const x of [-1.48,1.48])for(const z of [-.59,.59])box(x,.09,z,.42,.55,.43,.036)
+ mat('oak',.78)
+ for(const x of [-1.48,1.48]){
+  box(x,1.51,-.59,.16,2.51,.16)
+  box(x,1.32,.59,.16,2.12,.16)
+  box(x,.42,0,.19,.19,1.63)
+  rod([x,1.64,-.59],[x,2.39,.43],.073)
+ }
+ for(let n=-3;n<=3;n++)box(0,.57,n*.227,3.52,.112,.218)
+ for(let n=0;n<5;n++)box(0,.78+n*.26,-.72,3.48,.235,.094)
+ for(const z of [-.59,.59])box(0,2.49-.32*z,z,3.54,.17,.17)
+ g.save();g.translate(0,2.62,0);g.rotate(.31,0,0)
+ for(let n=-4;n<=4;n++)box(n*.43,0,0,.421,.105,2.42)
+ g.restore();return
+}
+if(k===32||k===34){
+ mat('oak',.76)
+ for(const x of [-.91,.91]){
+  for(const v of [-1,1])rod([x,-.12,v*.36],[x,.81,v*.19],.075)
+  box(x,.77,0,.14,.11,.85)
+ }
+ box(0,.31,0,2.06,.12,.12)
+ for(let n=-1;n<=1;n++)box(0,.87,n*.28,k===32?2.44:2.28,.09,.27)
+ if(k===34){
+  box(0,1.55,-.16,.13,1.33,.13)
+  mat(null,.41)
+  rod([-.96,1.98,0],[.96,2.12,0],.048)
+  rod([0,2.05,-.19],[0,2.05,.09],.074)
+  for(const v of [-1,1]){
+   const y=1.31+.06*v
+   for(let n=0;n<3;n++)rod([.81*v,y+.74,0],[.81*v+.31*Math.cos(n*2.094),y,.31*Math.sin(n*2.094)],.014)
+   g.cylinder([.81*v,y-.1,0],[.81*v,y,0],.15,.34,16)
+  }
+ }
+ return
+}
 if(k>=20&&k<=23){const tower=k===22,church=k===23,H=[3,5.8,10,5][k-20],w=tower?2:2.68,d=church?3.85:2.32
  mat('stone');box(0,.05,0,2*w,3.4,2*d,.06);mat(tower?'stone':'wall',k===20?.78:.98);box(0,(H+1.4)/2,0,2*w+.06,H-1.4,2*d+.05,.04)
  for(let s of [-1,1]){mat('stone');if(tower){for(let i=-2;i<=2;i++){box(i*.85,H+.45,s*1.85,.55,.95,.43);if(Math.abs(i)<2)box(s*1.85,H+.45,i*.85,.43,.95,.55)}}else{mat('wall');g.tri([-w,H,s*d],[w,H,s*d],[0,H+1.65,s*d]);mat('roof');g.quad([0,H+1.79,-d-.4],[0,H+1.79,d+.4],[s*(w+.42),H-.08,d+.4],[s*(w+.42),H-.08,-d-.4]);mat('oak');box(s*(w+.27),H-.16,0,.17,.22,2*d+.76);box(s*(w-.09),H*.5,-d-.07,.15,H,.16)}

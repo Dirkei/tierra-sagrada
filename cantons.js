@@ -24,3 +24,39 @@ export const districts=[
 ['Snow gate','Pine shelter, a long narrow ridge',3,.83,4,17,'v 0 9 0;h -8 2 1.16;t 7 5 -.92'],
 ['Abandoned watch','Game trails through thick oak, nearly unmarked',0,.35,0,18,'r -6 4 .6'],
 ['Oak cutters','Sheltered charcoal trace, soft on both sides',1,.64,3,13,'h -6 -2 1.95;t 7 6 -.6']]
+
+// Desk-relative metres. Keep the clerk and the northern cart apron free.
+// Pieces are [quarter, x, z, yaw]. Stops run trade, collect, deliver, home.
+export const yards={
+ 0:{
+  center:[6,-5],radius:2.46,
+  pieces:[[31,6,-5,0],[32,8.57,-5,1.571],[33,6,-9,0],[35,5.95,-2.12,0]],
+  stops:[[7.54,-5],[6,-3.47],[6,-7.46],[4.55,-5]]
+ },
+ 4:{
+  center:[-6,-2],radius:2.55,
+  pieces:[[34,-8,-2,-1.571],[33,-6,-5.36,0],[32,-6,.46,0],[37,6.85,-8,-.91]],
+  stops:[[-6.9,-2],[-5.76,-.55],[-6,-3.94],[-4.54,-2]]
+ },
+ 5:{
+  center:[-7,0],radius:2.5,
+  pieces:[[32,-9,0,-1.571],[33,-7,3.35,3.142],[36,-5.07,.65,1.571],
+          [26,-8.88,-3.11,-1.28],[26,-5.48,-3.11,1.28],[26,-5.47,-5.88,1.86],[26,-9.63,-5.92,-1.34],[26,-6.42,-8.56,2.0]],
+  stops:[[-7.96,0],[-6.18,.43],[-7,1.95],[-7,-1.65]]
+ }
+}
+// Half extents for solids 32-37. The threshing rim is flush enough to walk across.
+export const workBounds=[[1.22,.43],[1.77,.82],[1.14,.48],[1.65,.39],[1.65,.39],[1.23,.36]]
+
+// Negative inside the worn area. The same edge controls soil and vegetation.
+export function yardEdge(i,u,v){
+ const yard=yards[i]
+ if(!yard)return 99
+ const [a,b]=yard.center
+ let edge=Math.min(Math.hypot(u-a,v-b)-yard.radius,
+  Math.max(Math.abs(v-b)-.91,Math.abs(u-a*.5)-Math.abs(a*.5)),
+  Math.max(Math.abs(u-a)-1.14,Math.abs(v-b)-3.74))
+ if(i===4)edge=Math.min(edge,Math.max(Math.abs(v-.34*u)-.72,-u,u-6.6))
+ if(i===5)edge=Math.min(edge,Math.max(Math.abs(u+7+.28*Math.max(0,-6-v))-.97,Math.abs(v+5.5)-5.25))
+ return edge
+}

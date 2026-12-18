@@ -1,6 +1,15 @@
 import {spaceFor} from '../roots.js'
 import {bank} from "../waters.js"
-import {road} from "../circuit.js"
+import {road,roads} from "../circuit.js"
+import {yardEdge} from "../cantons.js"
+function inYard(x,z){
+ if(z<98||z>185||x< -64||x>47)return false
+ for(const i of [0,4,5]){
+  const u=x-roads[i][1],v=z-roads[i][2]
+  if(Math.abs(u)<12&&Math.abs(v)<12&&yardEdge(i,u,v)<.18)return true
+ }
+ return false
+}
 import {noise2} from 'lib/noise'
 function grass(g){for(let i=0;i<15;i++){
  const r=()=>Math.random(),x=.27*(r()-.5),z=.27*(r()-.5),h=.078+r()*.181,a=i*2.4,d=.012*Math.sin(a),f=.012*Math.cos(a),t=h*r()
@@ -8,7 +17,7 @@ function grass(g){for(let i=0;i<15;i++){
 // Scatter is baked; use the terrain height provided at the actual root
 // with freeboard for changing levels. Only the bank strip can flood.
 function flooded(x,y,z){return y<10.3&&bank(x,z)<1.3}
-function where(x,y,z,up,lies){if(lies&&lies[1]<.45||x>10&&x<22&&z>-10.5&&z<9.5||flooded(x,y,z)||x>9&&z>37&&z<54||road(x,z,true)<1.24)return 0;const a=Math.abs(x)
+function where(x,y,z,up,lies){if(inYard(x,z)||lies&&lies[1]<.45||x>10&&x<22&&z>-10.5&&z<9.5||flooded(x,y,z)||x>9&&z>37&&z<54||road(x,z,true)<1.24)return 0;const a=Math.abs(x)
  if(a>34||Math.abs(z)>35){if(up<.67||z>36&&drove(x,z)<.87)return 0;const v=noise2(x*.29,z*.29);return {density:.39+.38*v,size:1.29+.56*v}}
  if(z>25&&(Math.abs(z-32.48-.42*Math.sin(x*.47))<.74&&a<29||Math.abs(x-12.45-.24*(z-31))<.86&&z<42||Math.abs(x+19)<.7&&z<33))return 0
  if(x>-7.6&&x< -2.4&&z>18.9&&z<23)return 0
@@ -17,7 +26,7 @@ function where(x,y,z,up,lies){if(lies&&lies[1]<.45||x>10&&x<22&&z>-10.5&&z<9.5||
 import {drove} from '../land/ground.js'
 function blooms(g){for(let i=0;i<7;i++){let a=i*2.4,x=.19*Math.sin(a),z=.19*Math.cos(a),h=.16+.152*Math.random();g.color(.48,.09,108);g.tri([x-.013,0,z],[x+.013,0,z],[x,h,z+.05]);g.color(i%3?.85:.62,.132,i%3?83:325);g.quad([x-.035,h,z+.05],[x,h+.023,z+.085],[x+.035,h,z+.05],[x,h+.021,z+.015])}}
 function brush(g){for(let i=0;i<34;i++){let a=i*2.4,x=.38*Math.sin(a),z=.38*Math.cos(a),h=.16+.43*Math.random();g.color(.39+.17*Math.random(),.075,74+Math.random()*49);g.tri([x*.45-.038,0,z*.45],[x*.45+.038,0,z*.45],[x,h,z]);g.tri([x*.45,0,z*.45-.027],[x*.45,0,z*.45+.027],[x,h,z])}}
-function verge(x,y,z){return !flooded(x,y,z)&&!(x>9&&z>37&&z<54)&&road(x,z)>1.24&&(Math.abs(x)>27||Math.abs(z)>30||x< -8.6&&z>10&&z<19||x> -2.3&&x< -1&&z>14&&z<18)&&!(z>36&&drove(x,z)<1.18)}
+function verge(x,y,z){return !inYard(x,z)&&!flooded(x,y,z)&&!(x>9&&z>37&&z<54)&&road(x,z)>1.24&&(Math.abs(x)>27||Math.abs(z)>30||x< -8.6&&z>10&&z<19||x> -2.3&&x< -1&&z>14&&z<18)&&!(z>36&&drove(x,z)<1.18)}
 export const scatter={grass:{mesh:grass,spacing:.34,light:[.83,1.12],sway:.21,where,passable:true},meadow:{mesh:blooms,spacing:.62,where:(x,y,z,u)=>u>.78&&verge(x,y,z)&&noise2(x*.36,z*.36)>.15?.38:0,sway:.12,passable:true},broom:{mesh:brush,spacing:1.15,where:(x,y,z,u)=>u>.65&&verge(x,y,z)?Math.max(0,.16+noise2(x*.19,z*.19)*.63):0,sway:.14,passable:true}}
 import {tree,surfaces,textures} from '../woodland.js'
 export {surfaces,textures}
