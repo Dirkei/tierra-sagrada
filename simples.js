@@ -4,9 +4,10 @@ export const fields={waterUsed:"u8",wildCount:"u8",wildSites:"vec2f[128]",wildCu
 // Infection and deep cold drive illness. Established chills need dry wool
 // and warmth before they ease, but never require a dose to recover.
 // Match the rounded Home Warmth display. Zero is unheated shelter, not a fifth bonus.
+export function warmthTier(k){return Math.floor(Math.round(k.roomHeat*100)/25)}
 export function homeTier(t,k){
  if(!t||t.at.space!==1||Math.abs(t.at.x+5.5)>3||Math.abs(t.at.z-15.5)>2.5)return -1
- return Math.floor(Math.round(k.roomHeat*100)/25)
+ return warmthTier(k)
 }
 export function recovery(tier){return tier<0?.5:1/(2-tier*.25)}
 export function fitToRecover(k){return k.ail[0]<=55&&k.warmth>-.26&&k.wetness<.12&&k.powder<.12}

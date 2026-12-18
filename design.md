@@ -109,3 +109,5 @@ Terrace order is frozen independently from later road changes. Exclude parcels w
 2026-12-18 · Sleep dreams revisit up to three live views from the last ten play minutes, not painted plates or recorded footage. Only the camera travels.
 
 2026-12-18 · My bed timing: 3.1–7 seconds to sit and lie down, 4.3–5.8 to drift off. Awake play, each body loaded and current fatigue add weight. Wake resets the counters.
+
+2026-12-18 · Cottage tiles: replace continuous flame brightness with Home Warmth tiers, including stored warmth and sleep. My full puddle times without new water at 0/25/50/75/100%: 400/200/100/50/25 seconds. Snow thaws to liquid first. Sleep holds local precipitation steady as the hearth cools.

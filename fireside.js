@@ -1,5 +1,5 @@
 import {woods,nextWood,duration,fireTime,embers} from './timber.js'
-import {airLoss,climate,roomLight} from './weather.js'
+import {airLoss,climate,roomLight,settleTiles} from './weather.js'
 import {sound} from 'lib/sound'
 const lift='cdn/sfx-pick-up-single-oak-billet-from-woodpile-wood-scrape.mp3',knock='cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3',catchFire='cdn/sfx-dry-tinder-starts-crackling-quiet-fire-ignites.mp3',strike='cdn/sfx-single-medieval-fire-steel-hits-flint-short-metal-scritch.mp3',blow='cdn/sfx-short-slow-mouth-blowing-air-to-revive-fire.mp3'
 const spits=['cdn/sfx-fire-sharp-resin-pop-short-sizzle.mp3','cdn/sfx-quiet-dry-single-coal-pop-and-tick.mp3','cdn/sfx-short-wood-fire-snaps-with-double-pop.mp3']
@@ -111,7 +111,7 @@ export function drawFire(t,k,dt,put,clear,j,progress,working){
 }
 export function sleepFire(k,seconds){
  const vent=airLoss(),tau=1/(1/1200+vent/26)
- for(let s=0;s<seconds;s+=15){let goal=clamp((k.heat-s-7.5)/embers)*(1-vent);k.roomHeat=mix(k.roomHeat,goal,1-Math.exp(-15/(goal>k.roomHeat?7:tau)))}
+ for(let s=0;s<seconds;s+=15){let goal=clamp((k.heat-s-7.5)/embers)*(1-vent);k.roomHeat=mix(k.roomHeat,goal,1-Math.exp(-15/(goal>k.roomHeat?7:tau)));settleTiles(k,15)}
  if(!k.firing)return
  k.heat=Math.max(0,k.heat-seconds);ageWood(k)
  if(!k.heat){k.firing=false;k.laid=0;k.ash=1;k.flameAge=0;k.spent[0]=k.spent[1]=k.spent[2]=0}
