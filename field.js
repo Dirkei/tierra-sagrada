@@ -34,7 +34,9 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  item(cx-W/2,sy+h*.65,W,13,'border:2px solid #edc687;background:linear-gradient(to right,'+(lower?'#54885a 52.5%,#982f21 52.5%':'#822e21 28%,#54885a 28%,#54885a 88%,#822e21 88%')+');')
  item(cx-W/2+v*W-2,sy+h*.65-3,4,19,'background:white;')}
  if(end)item(cx-W,sy+h*.29,W*2,40,mid+label+'color:#ffdc94;font-size:22px;','The watch is kept')
- item(cx-w*.26,sy+h*.42,w*.52,43,mid+label,notice)
+ // Leave the clerk and the timing bar clear. Keep room for the compass tip.
+ const lineY=Math.max(B+108*S,Y+H+fs*3.25)
+ item(cx-w*.31,lineY,w*.62,fs*2.55,mid+label,notice)
  item(cx-w*.3,sy+h-110*S-22,w*.6,26*S,mid+label,detail)
  for(let a=pos;a<pool.length;a++)pool[a].style='display:none'
  }

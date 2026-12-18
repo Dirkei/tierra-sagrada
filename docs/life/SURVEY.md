@@ -1,10 +1,10 @@
-# W02 · Approach survey (partial)
+# W02 Â· Approach survey
 
-Plan view, north up. Existing authoring offsets precede life.js relocation. One cell per metre. C is the desk, R is within 2.5 m of a road centreline, ~ is bank clearance below 0.8. Dots need collision, grade and foliage checks. Never infer a working waterwheel from a district name.
+[In-game measurements and limits](COURTS.md). Plan view, north up. Existing authoring offsets precede life.js relocation. One cell per metre. C is the desk, R is within 2.5 m of a road centreline, ~ is bank clearance below 0.8. Dots need collision, grade and foliage checks. Never infer a working waterwheel from a district name.
 
 ## Las Eras
 
-Desk (0, 110). Final direction X 0.070, Z 0.998. Closest new parcel centre 193.6 m. Check legacy plots separately. Planned footprints (type, X, Z, yaw) h -8 3 1.4 / c 5 7 -.4.
+Desk (0, 110). Final direction X 0.070, Z 0.998. Closest new parcel centre 193.6 m. Closest legacy centre 58.9 m. Road segments within 12 m and nearest distances — Las Eras (0.0 m), Valhondo (9.9 m), Vega · inn (2.7 m). Planned footprints (type, X, Z, yaw) h -8 3 1.4 / c 5 7 -.4.
 
 ```text
 RRRRR..RRRRRRR.........RR
@@ -36,7 +36,7 @@ RRRRR...RRRRR............
 
 ## Eras · mill
 
-Desk (-52, 132). Final direction X -0.386, Z 0.923. Closest new parcel centre 147.0 m. Check legacy plots separately. Planned footprints (type, X, Z, yaw) b -3 6 .23.
+Desk (-52, 132). Final direction X -0.386, Z 0.923. Closest new parcel centre 147.0 m. Closest legacy centre 102.2 m. Road segments within 12 m and nearest distances — Eras · mill (0.0 m). Planned footprints (type, X, Z, yaw) b -3 6 .23.
 
 ```text
 RRRRRRRR.......RRRRR.....
@@ -68,7 +68,7 @@ R.........RRRRRR.........
 
 ## Eras · fold
 
-Desk (35, 173). Final direction X 0.181, Z 0.983. Closest new parcel centre 164.7 m. Check legacy plots separately. Planned footprints (type, X, Z, yaw) h 6 5 -.68.
+Desk (35, 173). Final direction X 0.181, Z 0.983. Closest new parcel centre 164.7 m. Closest legacy centre 120.7 m. Road segments within 12 m and nearest distances — Eras · fold (0.0 m), San Blas (1.6 m). Planned footprints (type, X, Z, yaw) h 6 5 -.68.
 
 ```text
 .....RRRRRRRR......RRRRR.

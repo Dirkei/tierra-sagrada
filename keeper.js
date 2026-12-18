@@ -278,7 +278,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  }}:null
  const gateJob=home?.title==='South gate',local=other&&(other.auto!==undefined||other.dist<other.reach)?other:home&&home.dist<home.reach&&home.fn&&home.reach<4?home:null
  const help=crossing(t,k,p,put,clear,say)
- const j=linenWork||(!repair&&!local&&roadside(p,k,say))||(help&&!(road&&road.reach>0&&road.dist<road.reach)&&!local?help:null)|| (gateJob&&!k.gateOpen?home:!repair&&road&&(road.dist<road.reach||k.freight)?road:local&&(!gateJob||!road&&!s)?local:repair?chapelWay(p,primary):road||(!s&&n>=4&&!home?.hint?home:null)||(s||k.assigned===2?chapelWay(p,primary):primary))
+ const j=linenWork||(!repair&&!local&&roadside(p,k,say))||(help&&!(road&&road.reach>0&&road.dist<road.reach)&&!local?help:null)|| (gateJob&&!k.gateOpen?home:!repair&&road&&(road.dist<road.reach||k.freight)?road:local&&(!gateJob||!road&&!s||!s&&!k.phaseRoad&&p.z>10.54&&Math.cos(t.rotation.y)>.7)?local:repair?chapelWay(p,primary):road||(!s&&n>=4&&!home?.hint?home:null)||(s||k.assigned===2?chapelWay(p,primary):primary))
  const near=j.dist<j.reach,lower=s===10,graveWork=j.at[0]===x&&j.at[1]===z
  const pit=n<4&&Math.abs(p.x-x)<1.42&&Math.abs(p.z-z)<.83&&s>=3&&s<=12
  const climb=p.x> -10.5&&p.x<21.5&&p.z> -9&&p.z<8&&p.y<.64,service=(k.edge<99||k.pick<99)&&!k.freight,atBench=Math.hypot(p.x+8,p.z-4.6)<2.25
@@ -295,7 +295,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  if(escort&&t.hintRoad!==k.route){t.hintRoad=k.route;t.hintUntil=time.now+7}
  if(!escort&&k.phaseRoad)t.hintRoad=-1
  const hint=resting?(k.day<4?'Optional · Parish → '+name+' · '+wish:'Roads · choose another writ'):escort&&time.now<t.hintUntil?(preparation(k)||(!k.burials?'Gate pays on delivery · chapel wills optional':'')):''
- let buttons=hud({t,cases,say,open:bookOpen,j,k,name,wish,mass,cooling:time.now-lastLight>2,progress,near,delta,climb,pit,service:service&&atBench&&j.at!==shop&&!lower&&s!==9&&!k.clean,weather:forecast()+(t.inFord?(t.soil?.depth>.14?' · Wading':' · Shallows')+(c.snow>.05?' · Icy water':''):t.rims&&t.fordPace<.999?' · Wheels in water':''),notice:resting&&until>time.now&&msg.startsWith(t.resting)?hint:until>time.now?msg:hint?hint:!near&&!k.freight&&!repair&&home?.hint?home.hint:'',done:n>=4&&!road,home:j===home||j===other||repair,primary})
+ let buttons=hud({t,cases,say,open:bookOpen,j,k,name,wish,mass,cooling:time.now-lastLight>2,progress,near,delta,climb,pit,service:service&&atBench&&j.at!==shop&&!lower&&s!==9&&!k.clean,weather:forecast()+(t.inFord?(t.soil?.depth>.14?' · Wading':' · Shallows')+(c.snow>.05?' · Icy water':''):t.rims&&t.fordPace<.999?' · Wheels in water':''),notice:resting&&until>time.now&&msg.startsWith(t.resting)?hint:until>time.now?msg:t.gateGuide&&k.gateOpen&&k.hinge===1&&Math.hypot(p.x,p.z-9.15)<4?'Through the gate · hut right, oaks left · straight to Las Eras':hint?hint:!near&&!k.freight&&!repair&&home?.hint?home.hint:'',done:n>=4&&!road,home:j===home||j===other||repair,primary})
  bookOpen=buttons.open
  const menu=bookOpen||t.registerOpen
  if((menu||wasMenu)&&(lower||k.phaseRoad===5))waitRelease=true
@@ -407,7 +407,11 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
    if(j.road){const soil=climate(...j.at);k.edge=Math.max(0,k.edge-strokeWear(cut,soil.wet,soil.snow))}
   }
   if(j===primary&&graveWork&&(s===3||s===12)){const tip=pieces.get('scoopLoad')?.at;throwEarth(tip?.x??x,tip?.y??.56,tip?.z??z,s===12,c.wet)}
-  t.struck=false;progress=0;if(!j.tool){fx(j.sound,.52,.95+.1*Math.random());haptic('soft')}
+  t.struck=false;progress=0;if(!j.tool){
+   const rate=.95+.1*Math.random()
+   if(j===home&&gateJob)sound(j.sound,[1,0,1.38,9.15],{gain:.52,rate})
+   else fx(j.sound,.52,rate)
+   haptic('soft')}
  if(j.label==='Open'||j.label==='Close'){let gate=j.title==='South gate',win=j.title.includes('shutters'),index=j.at[0]< -5.5?0:1;t.handle={gate,win,index,j,start:gate?k.hinge:win?k.swing[index]:k.hutHinge,until:time.now+2}}
  if(j.label==='Gather'&&s!==4)t.haul=60
  if(j.label==='Tamp')t.haul=0

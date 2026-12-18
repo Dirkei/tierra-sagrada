@@ -37,6 +37,12 @@ export function land(x,y,z,column){return column-y}
 export function lies(x,y,z,up,deep){
  const a=Math.abs(x),r=noise2(x*1.3,z*1.3)*.33
  let way=z>9?Math.min(Math.max(a-.88,z-12),Math.max(-x-6.2,x,Math.abs(z-10.7+x*.24)-.72),Math.max(x-4,-x,Math.abs(z-11-x*.48)-.69)):Math.min(a-1.16,Math.abs(z+4)-.64,Math.abs(z-2)-.6,Math.max(a-5.7,Math.abs(z+1)-3.9)+.55)
+ // Two worn wheel lines narrow toward the gate and fan into the close.
+ if(z>2&&z<15&&a<1.6){
+  const track=.52+.045*Math.abs(z-9.15),wear=Math.max(Math.abs(a-track)-.12,2.7-z,z-14.4)
+  way=Math.min(way,wear-.63)
+  if(wear+r*.36+.085*noise2(x*4,z*3)<-.024)return [1,0,0,1]
+ }
  if(a>11.5||z< -10.6||z>24)way=Math.min(Math.abs(Math.max(a,Math.abs(z-1))-26+1.32*Math.sin((x+z)*.36))-.84,Math.max(a-.93,24-z))
  else if(z>12)way=Math.min(way,a-.87,Math.max(Math.abs(z-19.1+x*.14)-.68,x,-6-x))
  if(x>8&&x<21.5&&z>-10&&z<9)way=Math.min(way,Math.abs(z+.5)-.81,x>11?Math.abs(x-16)-.64:99,x>11?Math.abs(Math.abs(z+.5)-3.25)-.4:99)

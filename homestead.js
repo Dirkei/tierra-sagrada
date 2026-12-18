@@ -17,8 +17,17 @@ export function homestead(t,k,dt,put,clear,say){
  if(t.gateDraw!==k.hinge||k.hinge!==(k.gateOpen?1:0)){
  k.hinge=Math.min(1,Math.max(0,k.hinge+dt*(k.gateOpen?1.12:-1.12)))
  for(const s of [-1,1]){const leaf=put('door'+s,{croft:s<0?1:2},s*.955,0,9.15);leaf.rotation.y=s*1.68*(k.hinge*k.hinge*(3-2*k.hinge))}
+ // Lift before the leaves separate. Reverse the same arc on closing.
+ const a=-1.68*k.hinge*k.hinge*(3-2*k.hinge),c=Math.cos(a),s=Math.sin(a)
+ const latch=put('gateLatch',{croft:4},0,1.38,9.05)
+ latch.at.x=-.955+.78*c-.099*s
+ latch.at.z=9.15-.78*s-.099*c
+ latch.rotation.y=a
+ latch.rotation.z=1.22*Math.min(1,k.hinge*7)
+ if(t.gateDraw!==undefined&&!k.gateOpen&&k.hinge===0)say('Latch fastened',1.3)
  t.gateDraw=k.hinge
  }
+ if(t.gateGuide&&t.at.z>10.54){t.gateSeen=true;t.gateGuide=false}
  if(k.rested>0)k.rested=Math.max(0,k.rested-dt)
  if(k.felled)for(let i=0;i<12;i++)if(k.felled&(1<<i)){k.sprout[i]=Math.max(0,k.sprout[i]-dt);if(k.sprout[i]<=120){k.taken|=1<<i;k.oakLeft[i]=0}if(!k.sprout[i]){k.felled&=~(1<<i);k.taken&=~(1<<i)}}
 }
@@ -30,7 +39,11 @@ export function chores(t,k,primary,say){
  const job=(at,label,title,tip,duration,sound,fn,targetY=.68,tool=0,repeat=false,reach=2.15)=>({at,label,title,tip,duration,sound,fn,targetY,tool,repeat,reach,dist:dist(...at)})
  const home=[-4,17.25],cot=[-7.45,16.5],doors=[0,9.15]
  if(dist(...doors)<2.14&&(!k.gateOpen||p.z<8.27||p.z>10.54)&&k.hinge===(k.gateOpen?1:0)){
-   return job(doors,k.gateOpen?'Close':'Open','South gate',k.gateOpen?'Hut to the west · oaks east':'Your hut and the oak close',.45,creak,()=>{k.gateOpen=!k.gateOpen;say(k.gateOpen?'Left as you enter · oaks. Right · home':'Latch fastened')},1.25)
+   return job(doors,k.gateOpen?'Close':'Open','South gate',k.gateOpen?'Fasten the latch':t.gateSeen?'Lift the latch':'Follow the worn tracks to Las Eras',.45,creak,()=>{
+     k.gateOpen=!k.gateOpen
+     t.gateGuide=k.gateOpen&&!t.gateSeen&&!k.freight&&!k.phaseRoad
+     say(k.gateOpen?'Latch lifted':'Closing gate',.78)
+   },1.25)
  }
  if(!k.freight&&s!==5&&s!==7&&s!==18){let wood=treeJob(t,k,job,say,cut,tumble,twine);if(wood)return wood}
  if(p.z<8.54||p.z>32||Math.abs(p.x)>18)return null

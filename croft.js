@@ -13,7 +13,15 @@ export function mesh(m,lod,t){const k=t.croft;build(m,g=>{
  for(let j of [.38,1.83]){paint('oak',.71);box(.47*s,j,.086,.94,.131,.07,.01);paint(null,.31,.81);g.cylinder([0,j-.114,0],[0,j+.11,0],.05,.05,8)
  for(let v of [-1,1]){box(s*.393,j,v<0?-.068:.13,.81,.073,.021,.007);for(let i=0;i<4;i++)g.sphere([(.09+i*.208)*s,j,v<0?-.081:.143],.025,7);g.sphere([s*.803,j,v<0?-.068:.13],[.07,.059,.016],8)}}
  paint('oak',.81);g.save();g.translate(.48*s,1.1,.086);g.rotate(0,0,-s*.48);box(0,0,0,.116,1.49,.065,.008);g.restore()
+ if(k===2){paint(null,.32,.8);box(-.81,1.331,-.098,.046,.04,.096,.006);box(-.81,1.367,-.144,.046,.103,.019,.005)}
  for(let v of [-1,1]){paint(null,.28,.7);box(s*.777,1.16,v*.066,.164,.22,.022,.018);paint(null,.6,.7);g.sphere([.777*s,1.19,v*.095],.043,9);g.torus([.777*s,1.09,.129*v],[0,0,1],.102,.016,16)}return}
+ // Pivot at the left leaf. The polished end rests in the opposite staple.
+ if(k===4){
+  paint(null,.29,.82);box(.165,0,0,.39,.052,.035,.009)
+  g.cylinder([0,0,-.044],[0,0,.028],.043,.04,12)
+  paint(null,.66,.67);box(.293,0,-.025,.092,.067,.036,.012)
+  return
+ }
  if(k===3){let seed=365;const r=()=> (seed=seed*16807%2147483647)/2147483647
  function wall(x,z,a,len){g.save();g.translate(x,0,z);g.rotate(0,a,0);paint('stone',.67);box(len/2,.37,0,len,.85,.46)
  for(let i=0;i<len;i++){let h=.71+r()*.23;paint('stone',.72+r()*.26);box(i+.5,h/2-.02,r()*.05-.025,.992,h,.53+r()*.13,.038);paint('stone',.85);box(i+.49,h-.011,0,1,.109,.66,.026)
