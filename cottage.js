@@ -41,7 +41,12 @@ export function mesh(m){build(m,g=>{
  // Rebated stops behind the outward swing. Leave the inner battens
  // clear (back face z=13.075) and overlap both jambs and the lintel.
  oak(.62)
- for(const side of S)box(.939*side,.052,-2.326,.123,2.066,.153,.006)
+ for(const side of S){
+  box(.939*side,.052,-2.326,.123,2.066,.153,.006)
+  // Rebated oak returns meet the closed leaf behind its edges.
+  box(.936*side,.048,-2.457,.114,2.112,.114,.003)
+ }
+ box(0,2.095,-2.457,1.976,.117,.114,.003)
  box(0,2.118,-2.326,1.994,.094,.153,.006)
  wall();box(0,.044,-2.287,1.86,.058,.38,.008)
  // Bed, turned posts and piled linen

@@ -4,7 +4,7 @@
 
 | Field | Type | Declaration | Other possible users |
 | --- | --- | --- | --- |
-| roomHeat | f32 | [timber.js](../timber.js) | [boticaLeaves.js](../boticaLeaves.js), [fireside.js](../fireside.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [missal.js](../missal.js), [simples.js](../simples.js), [weather.js](../weather.js), [wool.js](../wool.js) |
+| roomHeat | f32 | [timber.js](../timber.js) | [boticaLeaves.js](../boticaLeaves.js), [fireside.js](../fireside.js), [keeper.js](../keeper.js), [missal.js](../missal.js), [simples.js](../simples.js), [weather.js](../weather.js), [wool.js](../wool.js) |
 | longFire | bool | [timber.js](../timber.js) | [fireside.js](../fireside.js) |
 | potStart | f32 | [timber.js](../timber.js) | [distil.js](../distil.js) |
 | pileKind | u8[8] | [timber.js](../timber.js) | [distil.js](../distil.js), [fireside.js](../fireside.js) |
@@ -66,7 +66,7 @@
 | sink | f32 | [register.js](../register.js) | [field.js](../field.js), [keeper.js](../keeper.js), [missal.js](../missal.js) |
 | met | bool | [register.js](../register.js) | [bankwork.js](../bankwork.js), [bearer.js](../bearer.js), [croft.js](../croft.js), [grove.js](../grove.js), [hutdoor.js](../hutdoor.js), [keeper.js](../keeper.js), [look.js](../look.js), [parish.js](../parish.js), [parishLeaves.js](../parishLeaves.js), [relics.js](../relics.js), [roadLeaves.js](../roadLeaves.js), [sierra.js](../sierra.js), [stillroom.js](../stillroom.js), [tinder.js](../tinder.js), [tread.js](../tread.js), [wares.js](../wares.js), [woodland.js](../woodland.js), [yard.js](../yard.js) |
 | fitted | bool | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
-| route | u8 | [register.js](../register.js) | [codex.js](../codex.js), [keeper.js](../keeper.js), [missal.js](../missal.js), [roadLeaves.js](../roadLeaves.js), [walk.js](../walk.js) |
+| route | u8 | [register.js](../register.js) | [codex.js](../codex.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [missal.js](../missal.js), [roadLeaves.js](../roadLeaves.js), [walk.js](../walk.js) |
 | phaseRoad | u8 | [register.js](../register.js) | [codex.js](../codex.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [life.js](../life.js), [parishLeaves.js](../parishLeaves.js), [roadLeaves.js](../roadLeaves.js), [stride.js](../stride.js), [stroke.js](../stroke.js), [verge.js](../verge.js), [walk.js](../walk.js) |
 | freight | u8 | [register.js](../register.js) | [belt.js](../belt.js), [footingWeather.js](../footingWeather.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [keeperLeaves.js](../keeperLeaves.js), [life.js](../life.js), [roadLeaves.js](../roadLeaves.js), [stride.js](../stride.js), [stroke.js](../stroke.js), [tread.js](../tread.js), [underlay.js](../underlay.js), [verge.js](../verge.js), [visitor.js](../visitor.js), [wade.js](../wade.js) |
 | received | u8 | [register.js](../register.js) | [keeper.js](../keeper.js), [roadLeaves.js](../roadLeaves.js) |
@@ -77,7 +77,7 @@
 | stock | u32[4] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
 | records | u8[65536] | [register.js](../register.js) | [parishLeaves.js](../parishLeaves.js) |
 | duty | f32 | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
-| assigned | u8 | [register.js](../register.js) | [keeper.js](../keeper.js), [life.js](../life.js), [parishLeaves.js](../parishLeaves.js), [roadLeaves.js](../roadLeaves.js), [verge.js](../verge.js) |
+| assigned | u8 | [register.js](../register.js) | [homestead.js](../homestead.js), [keeper.js](../keeper.js), [life.js](../life.js), [parishLeaves.js](../parishLeaves.js), [roadLeaves.js](../roadLeaves.js), [verge.js](../verge.js) |
 | manifest | u8 | [register.js](../register.js) | [keeper.js](../keeper.js), [roadLeaves.js](../roadLeaves.js) |
 | slips | u32[96] | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
 | slipCount | u8 | [register.js](../register.js) | [roadLeaves.js](../roadLeaves.js) |
@@ -172,7 +172,7 @@
 | sill | f32[6] | [keeper.js](../keeper.js) | [cottage.js](../cottage.js), [weather.js](../weather.js) |
 | hutHinge | f32 | [keeper.js](../keeper.js) | [fireside.js](../fireside.js), [hutdoor.js](../hutdoor.js), [stroke.js](../stroke.js), [walk.js](../walk.js), [weather.js](../weather.js) |
 | laid | u8 | [keeper.js](../keeper.js) | [boticaLeaves.js](../boticaLeaves.js), [fireside.js](../fireside.js), [homestead.js](../homestead.js), [register.js](../register.js) |
-| firing | bool | [keeper.js](../keeper.js) | [fireside.js](../fireside.js) |
+| firing | bool | [keeper.js](../keeper.js) | [fireside.js](../fireside.js), [missal.js](../missal.js) |
 | fuelKnown | bool | [keeper.js](../keeper.js) | [fireside.js](../fireside.js) |
 | spent | f32[3] | [keeper.js](../keeper.js) | [fireside.js](../fireside.js) |
 | ash | f32 | [keeper.js](../keeper.js) | [fireside.js](../fireside.js) |

@@ -33,23 +33,27 @@ function warning(k){
 }
 const arrow=v=>['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(v*4/Math.PI)%8)+8)%8]
 
-let warmthMeter,warmthKey=''
+let warmthMeter,fireClock,warmthKey=''
 function showWarmth(t,k,hidden){
  const {x,z}=t.at
  const tier=homeTier(t,k)
  if(hidden||tier<0){
+  if(fireClock)fireClock.style='display:none'
   if(warmthKey){warmthMeter.style='display:none';warmthKey=''}
   return
  }
  const [sx,sy,w,h]=canvas.safeArea,pc=!pointer.touch&&canvas.width>=600
  const scale=pc?Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))):1
- const value=Math.round(100*k.roomHeat),key=['tiers',value,sx,sy,scale,pc].join(':')
+ const value=Math.round(100*k.roomHeat),clock=k.firing&&k.heat>0?(k.heat<=300?'Embers ':'Fire ')+fireTime(k.heat):'',key=['room',clock,value,sx,sy,scale,pc].join(':')
  if(key===warmthKey)return
  warmthKey=key
  warmthMeter??=box('display:none')
  const left=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:106)
- warmthMeter.text='Home Warmth '+value+'%   '+['–','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][tier]
- warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:176px;height:29px;display:flex;align-items:center;justify-content:center;font:bold 14px Georgia;color:#fff5db;text-shadow:0 1px 2px #1d0902,0 0 4px #1d0902;border:2px solid #d4ab6c;border-radius:5px;box-shadow:0 0 0 1px #29160b,0 2px 5px #170b0799,inset 0 1px 4px #160900b3;background:linear-gradient(to bottom,#ffdc932e,transparent 45%,#210e064d),linear-gradient(to right,#ac4319 0%,#e99b30 ${value}%,#2b1c15 ${value}%);`
+ warmthMeter.text='Home Warmth '+value+'%  '+['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][tier]+(tier<4?' → '+(tier+1)*25+'%':'')
+ fireClock??=box('display:none')
+ fireClock.text=clock
+ fireClock.style=clock?`position:absolute;pointer-events:none;left:${left+(pc?224:0)}px;top:${y+(pc?0:31)}px;background:#271910ed;color:#ffdf9a;border:1px solid #ac8656;border-radius:4px;padding:4px 8px;font:bold 13px Georgia;`:'display:none'
+ warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:218px;height:29px;display:flex;align-items:center;justify-content:center;font:bold 14px Georgia;color:#fff5db;text-shadow:0 1px 2px #1d0902,0 0 4px #1d0902;border:2px solid #d4ab6c;border-radius:5px;box-shadow:0 0 0 1px #29160b,0 2px 5px #170b0799,inset 0 1px 4px #160900b3;background:linear-gradient(to bottom,#ffdc932e,transparent 45%,#210e064d),linear-gradient(to right,#ac4319 0%,#e99b30 ${value}%,#2b1c15 ${value}%);`
 }
 export function hud(c){
  showWarmth(c.t,c.k,c.open||c.t.registerOpen)
@@ -94,14 +98,14 @@ export function hud(c){
  bar.style=progress>0&&!open?`position:absolute;left:18px;top:calc(${top} + 83px);height:8px;width:calc(min(66vw,360px) * ${Math.min(.98,progress)});background:repeating-linear-gradient(to right,${gold} 0px,${gold} 7px,#933926 7px,#933926 11px);pointer-events:none`:'display:none'
  if(pointer.touch&&!near&&j.road){tip.text=arrow(delta)+' '+Math.ceil(j.dist)+' m · '+(t.rejoin?'Rejoining route':j.label);sub.style+=';max-width:'+onPaper+'px;white-space:nowrap;font-size:'+Math.max(10,Math.min(20,onPaper/(.64*wording.length)))+'px'}
  const base='position:absolute;pointer-events:none;'+center+'background:rgba(27,19,19,.84);border-radius:18px;color:'+pale+';'
- nav.style=!open&&(!near&&!(pointer.touch&&j.road)||pin)?base+`top:calc(${top} + 90px);left:13px;width:175px;height:34px;font:bold 16px sans-serif`:'display:none';nav.text=pin||['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(delta*4/Math.PI)%8)+8)%8]+'  '+Math.ceil(j.dist)+' m'
+ nav.style=!open&&(!near&&!(pointer.touch&&j.road)||pin)?base+`top:calc(${top} + ${homeTier(t,k)>=0?191:90}px);left:13px;width:175px;height:34px;font:bold 16px sans-serif`:'display:none';nav.text=pin||['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(delta*4/Math.PI)%8)+8)%8]+'  '+Math.ceil(j.dist)+' m'
 
  const compact=canvas.safeArea[3]<460
  const label=(!pointer.touch&&risk?risk+'  ·  '+weather:risk||weather)+(pin?'   ·   Work '+arrow(delta)+' '+Math.ceil(j.dist)+' m':'')
  info.style=base+`bottom:calc(env(safe-area-inset-bottom) + 6px);left:50%;transform:translateX(-50%);width:min(96vw,445px);min-height:29px;color:${risk?'#ffbe91':gold};font:min(3.7vw,14px) Georgia,serif;`
  info.text=label
  const text=(pointer.touch&&notice&&/infection|fever|cut ·/i.test(notice)&&risk?null:notice)||(j.brew?k.wood+' billets · '+(k.coal?Math.ceil(k.coal)+' s fire':'Cold pot'):'')
- desk.style=text?base+`left:calc(50% - min(41vw,178px) - env(safe-area-inset-right) * .5);width:min(82vw,356px,calc(100vw - env(safe-area-inset-right) - 26px));min-height:32px;padding:3px 8px;top:calc(env(safe-area-inset-top) + ${compact?112:140}px);font:14px Georgia,serif;`:'display:none';desk.text=text
+ desk.style=text?base+`left:calc(50% - min(41vw,178px) - env(safe-area-inset-right) * .5);width:min(82vw,356px,calc(100vw - env(safe-area-inset-right) - 26px));min-height:32px;padding:3px 8px;top:calc(env(safe-area-inset-top) + ${homeTier(t,k)>=0?169:compact?112:140}px);font:14px Georgia,serif;`:'display:none';desk.text=text
  endingBox.style=!notice&&time.now<ending?base+`left:10%;width:80%;top:29%;height:60px;border:${edge};color:${gold};font:22px Georgia,serif`:'display:none';endingBox.text='The watch is kept'
  return controls
 }

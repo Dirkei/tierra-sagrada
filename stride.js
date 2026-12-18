@@ -50,10 +50,10 @@ export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
  else if(k.fatigue&&!t.motion.move.airborne&&!(time.now<t.jumpRest)){k.fatigue=Math.max(0,k.fatigue-dt*(t.roadStep?3:7)*(k.boons[0]?2:1));}
  if(road&&k.boons[3])k.speed*=1.2
  if(road&&k.freight&&k.boons[2])k.speed*=1.17
- let val=Math.ceil(100-k.fatigue),key=["pcbelt",t.jumpCost,t.jumpSide,ready,k.rolls,show,opened,confirm,pointer.touch,canvas.safeArea[3],canvas.height,canvas.width,k.rushing,val,t.shortOfBreath,...labels.map((_,i)=>k.dose[i]+':'+Math.ceil(k.boons[i]/(opened?1:60)))].join('|');if(key===last)return;last=key
+ let val=Math.ceil(100-k.fatigue),key=["pcbelt",t.jumpCost,ready,k.rolls,show,opened,confirm,pointer.touch,canvas.safeArea[3],canvas.height,canvas.width,k.rushing,val,t.shortOfBreath,...labels.map((_,i)=>k.dose[i]+':'+Math.ceil(k.boons[i]/(opened?1:60)))].join('|');if(key===last)return;last=key
  if(pointer.touch&&!leap)leap=spawn({text:'Jump',style:'display:none',press:{}})
  if(leap){
-  leap.style=pointer.touch&&canJump?base+`right:calc(env(safe-area-inset-right) + ${t.jumpSide?'min(30vw,124px) + 21px':'14px'});bottom:calc(env(safe-area-inset-bottom) + min(12vmin,50px));width:62px;height:52px;`:'display:none'
+  leap.style=pointer.touch&&canJump?base+`right:calc(env(safe-area-inset-right) + min(30vw,124px) + 21px);bottom:calc(env(safe-area-inset-bottom) + min(12vmin,50px));width:62px;height:52px;`:'display:none'
   leap.text=t.shortOfBreath||100-k.fatigue<t.jumpCost?'Rest':'Jump'
  }
  if(pc){for(const b of [dressing,run,gauge,pouch,...flasks])if(b.style!=='display:none')b.style='display:none';return}

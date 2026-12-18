@@ -31,8 +31,10 @@ export function prepareFire(t,k,dt,put,clear,say){
  const retention=.60*1560+.24*900+.16*300
  const vent=airLoss(),source=clamp(k.heat/embers),goal=source*(1-vent)
  const tau=goal>k.roomHeat?7:1/(1/retention+vent/26)
- k.roomHeat=mix(k.roomHeat,goal,1-Math.exp(-dt/tau))
- if(Math.abs(goal-k.roomHeat)<.001)k.roomHeat=goal
+ const stored=mix(k.roomHeat,goal,1-Math.exp(-dt/tau))+(t.wallRemainder||0)
+ k.roomHeat=clamp(stored)
+ t.wallRemainder=stored-k.roomHeat
+ if((source===0||source===1)&&Math.abs(goal-k.roomHeat)<.0001){k.roomHeat=goal;t.wallRemainder=0}
  const nearby=Math.hypot(t.at.x+5.5,t.at.z-13)<17
  const snow=nearby&&vent?climate(-5.5,12.86,true).flurry:0
  for(let i=0;i<3;i++){

@@ -84,18 +84,22 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  if(!roads[l.i]){let i=0;for(let j=1;j<roads.length;j++)if(Math.hypot(l.x-roads[j][1],l.z-roads[j][2])<Math.hypot(l.x-roads[i][1],l.z-roads[i][2]))i=j;l.i=i;l.j=actors.indexOf(l);l.cx=roads[i][1]+4;l.cz=roads[i][2]-4}
  let h=time.now,[,X,Z]=roads[l.i]
  const yard=yards[l.i]
- if(yard&&!l.shelter)l.shelter=[X+yard.stops[2][0]+(l.j-(districts[l.i][2]-1)/2)*.93,Z+yard.stops[2][1],'shelter']
+ if(yard&&!l.apron){
+  const [,u,v,yaw]=yard.pieces.find(([kind])=>kind===38||kind===33)
+  l.shelter=[X+u+(l.j-(districts[l.i][2]-1)/2)*.98,Z+v+1.83*Math.cos(yaw),'shelter'];l.apron=true
+ }
  if(!l.shelter){let side=(l.j%2?1:-1);l.shelter=[X+side*.94,Z-.76,'shelter']}
- if(h>=(l.weatherAt||0)){let w=climate(X,Z);l.wet=w.rain+w.flurry>.18;l.weatherAt=h+2}
+ if(h>=(l.weatherAt||0)){let w=climate(X,Z,!!yard);l.wet=w.rain+w.flurry>.18;l.weatherAt=h+2}
  if(h>=(l.wait||0)&&!l.dest){
  let j=l.j,work=Math.atan2(X-l.cx,Z-l.cz)+.48*(j%3-1),job=(l.order??j)%4
  let places=yard?yard.stops.map(([u,v],n)=>[X+u,Z+v,workLabels[n]]):[[l.cx+1.85*Math.sin(work),l.cz+1.85*Math.cos(work),'trade'],[X+1.72*(j%2?1:-1),Z+1.2,'collect'],[X+(j%3-1)*1.4,Z+5.9,'deliver'],[l.x,l.z,'home']]
  if(l.i===3)places[2]=[X+3.3,Z+2.6,'deliver']
  if(l.bundle)job=2
  else if(job===2)job=1
- let style=Math.floor(Math.abs(X)*.39+Math.abs(Z)*.71)%5;let hide=style!==0&&style!==3&&l.wet&&!l.sheltered&&depthAt(l.shelter[0],l.shelter[1])<=0
- let goal=hide?l.shelter:places[job];if(!hide){l.order=job+1;l.sheltered=false}
- if(!actors.some(m=>m!==l&&m.i===l.i&&m.exit&&h<m.release&&Math.hypot(m.exit[0]-goal[0],m.exit[1]-goal[1])<.9)&&!actors.some(m=>m!==l&&m.i===l.i&&(m.dest||m.stand)&&Math.hypot((m.dest||m.stand)[0]-goal[0],(m.dest||m.stand)[1]-goal[1])<.78)&&bank(goal[0],goal[1])>.48){l.exit=l.stand;l.release=h+1.6;l.stand=null;l.dest=goal;o.errand=goal[2];l.until=h+20}else {l.wait=h+1+l.speed;if(hide)l.sheltered=true}
+ let style=Math.floor(Math.abs(X)*.39+Math.abs(Z)*.71)%5;let hide=(yard||style!==0&&style!==3)&&l.wet&&!l.sheltered&&depthAt(l.shelter[0],l.shelter[1])<=0
+ let goal=hide?l.shelter:places[job];if(yard&&l.wet&&l.sheltered){l.wait=h+1;continue}
+ if(!hide){l.order=job+1;l.sheltered=false}
+ if(!actors.some(m=>m!==l&&m.i===l.i&&m.exit&&h<m.release&&Math.hypot(m.exit[0]-goal[0],m.exit[1]-goal[1])<.9)&&!actors.some(m=>m!==l&&m.i===l.i&&(m.dest||m.stand)&&Math.hypot((m.dest||m.stand)[0]-goal[0],(m.dest||m.stand)[1]-goal[1])<.78)&&bank(goal[0],goal[1])>.48){l.exit=l.stand;l.release=h+1.6;l.stand=null;l.dest=goal;o.errand=goal[2];l.until=h+20}else {l.wait=h+1+l.speed;if(hide&&!yard)l.sheltered=true}
  }
  let step=0,b=o.rotation.y
  if(d<1.7)b=Math.atan2(x-p.x,z-p.z)

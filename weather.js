@@ -6,18 +6,19 @@ import {skyAt,skyWatch,lightning,windAngle} from './cells.js'
 // Nearby awnings and pitched roofs, in their own rotated frames. The same
 // planes are used for clothing, particle clipping, ground finish and haze.
 const roofs=new Float32Array(12*8)
-let count=0,rx=Infinity,rz=Infinity
+let refreshAt=0,count=0,rx=Infinity,rz=Infinity
 function refresh(x,z){
- if(Math.abs(x-rx)<3&&Math.abs(z-rz)<3)return
+ if(Math.abs(x-rx)<3&&Math.abs(z-rz)<3&&time.now<refreshAt)return
+ refreshAt=time.now+1
  rx=x;rz=z;count=0
- function add(o,w,d,y,slope){
+ function add(o,w,d,y,slope,front=0){
   if(count>=12)return
   const a=o.rotation?.y||0,f=o.size.x
-  roofs.set([o.at.x,o.at.z,Math.cos(a),Math.sin(a),w*f,d*f,o.at.y+y*f,slope],8*count++)
+  roofs.set([o.at.x+front*f*Math.sin(a),o.at.z+front*f*Math.cos(a),Math.cos(a),Math.sin(a),w*f,d*f,o.at.y+y*f,slope],8*count++)
  }
  const at=[1,x,column(x,z),z]
  // Negative slope denotes a single pitch falling toward local +Z.
- for(const o of near(at,23,'quarter'))if(o.quarter===38)add(o,1.93,1.15,2.62,-.32)
+ for(const o of near(at,23,'quarter'))if(o.quarter===38||o.quarter===33)add(o,1.93,1.85,2.63,-.172,.7)
  for(const o of near(at,23,'stations','procession')){
   const k=o.procession
   if(k<4)add(o,1.56,1,2.52,0)

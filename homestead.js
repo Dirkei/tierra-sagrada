@@ -2,7 +2,10 @@ import {forestTime,treeJob} from './forest.js'
 import {store,restTime} from './timber.js'
 import {cutHeight} from './oakSign.js'
 import {windows,windowJob} from './postigo.js'
-import {setApertures,airLoss} from './weather.js'
+import {homeTier} from "./simples.js"
+import {roads,clerks} from "./circuit.js"
+export function gateWay(k){return k.assigned===2||k.stage?"Cottage right · oaks left":clerks[k.route]+" · "+roads[k.route][0]}
+import {setApertures} from './weather.js'
 import {doorStep,doorJob} from './hutdoor.js'
 import {prepareFire,hearthJob} from './fireside.js'
 import {sound} from 'lib/sound'
@@ -39,7 +42,7 @@ export function chores(t,k,primary,say){
  const job=(at,label,title,tip,duration,sound,fn,targetY=.68,tool=0,repeat=false,reach=2.15)=>({at,label,title,tip,duration,sound,fn,targetY,tool,repeat,reach,dist:dist(...at)})
  const home=[-4,17.25],cot=[-7.45,16.5],doors=[0,9.15]
  if(dist(...doors)<2.14&&(!k.gateOpen||p.z<8.27||p.z>10.54)&&k.hinge===(k.gateOpen?1:0)){
-   return job(doors,k.gateOpen?'Close':'Open','South gate',k.gateOpen?'Fasten the latch':t.gateSeen?'Lift the latch':'Follow the worn tracks to Las Eras',.45,creak,()=>{
+   return job(doors,k.gateOpen?'Close':'Open','South gate',k.gateOpen?'Fasten the latch':'Lift latch · '+gateWay(k),.45,creak,()=>{
      k.gateOpen=!k.gateOpen
      t.gateGuide=k.gateOpen&&!t.gateSeen&&!k.freight&&!k.phaseRoad
      say(k.gateOpen?'Latch lifted':'Closing gate',.78)
@@ -55,13 +58,14 @@ export function chores(t,k,primary,say){
  const a=dist(tr.at.x,tr.at.z);if(a<range){nearest=tr;range=a}const facing=((p.x-tr.at.x)*Math.sin(t.rotation.y)+(p.z-tr.at.z)*Math.cos(t.rotation.y))/Math.max(.01,a)
  const rank=a<2.15&&facing>.82?(t.cutting===i?-1:a*.1+1-facing):Infinity
  if(rank<score){closest=tr;d=a;score=rank}if(k.felled&(1<<i)&&a<dr&&facing>.82){ready=tr;dr=a}}
- const sleep=()=>restTime(k)
+ const restTip=()=>restTime(k)+' s rested · '+(['No warmth bonus','Tier I','Tier II','Tier III','Tier IV'][homeTier(t,k)]||'No warmth bonus')
+ const sleep=()=>{k.rested=restTime(k);k.heat=Math.max(0,k.heat-15);say(restTip())}
  if(inside&&dist(...cot)<2.08&&dist(...cot)<dist(...home)){
-   return job(cot,'Rest','Straw bed',k.roomHeat>.1?airLoss()>.1?'Drafty · shut door and shutters':'Warm sleep · faster work':'Cold rest · light the fire for more',2.6,hush,()=>{const warm=k.roomHeat>.1;k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(warm?k.rested<140?'Cool room · shorter rest':'Well rested · quicker strokes':'A brief rest · cold hearth')},.6)
+   return job(cot,'Rest','Straw bed',restTip(),2.6,hush,sleep,.6)
  }
  if(inside){const tending=hearthJob(k,say)
    if(tending)return {...tending,at:home,dist:dist(...home),tool:0,repeat:false,reach:2.33}
-   if(k.laid===3)return job(cot,'Rest','The hearth is full','Rest on your straw bed',2.6,hush,()=>{k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(k.rested<140?'Cool room · shorter rest':'Well rested · quicker strokes')},.55,0,false,2.08)
+   if(k.laid===3)return job(cot,'Rest','The hearth is full','Bed · '+restTip(),2.6,hush,sleep,.55,0,false,2.08)
  }
  if(!inside&&room&&(closest||dr<1.85)&&(d<2.15||!k.wood||p.x>2||p.z>18.3)){
    const tr=ready&&dr<1.85?ready:closest,i=tr.coppice.id-1,bit=1<<i,at=[tr.at.x,tr.at.z]

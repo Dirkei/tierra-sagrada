@@ -12,7 +12,7 @@ import {fields} from './simples.js'
 import {stroke} from './stroke.js'
 import {wool} from './wool.js'
 import {drawFire} from './fireside.js'
-import {homestead,chores} from './homestead.js'
+import {homestead,chores,gateWay} from './homestead.js'
 import {change} from 'lib/land'
 import {sound} from 'lib/sound'
 import {hand} from 'lib/hands'
@@ -295,7 +295,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  if(escort&&t.hintRoad!==k.route){t.hintRoad=k.route;t.hintUntil=time.now+7}
  if(!escort&&k.phaseRoad)t.hintRoad=-1
  const hint=resting?(k.day<4?'Optional · Parish → '+name+' · '+wish:'Roads · choose another writ'):escort&&time.now<t.hintUntil?(preparation(k)||(!k.burials?'Gate pays on delivery · chapel wills optional':'')):''
- let buttons=hud({t,cases,say,open:bookOpen,j,k,name,wish,mass,cooling:time.now-lastLight>2,progress,near,delta,climb,pit,service:service&&atBench&&j.at!==shop&&!lower&&s!==9&&!k.clean,weather:forecast()+(t.inFord?(t.soil?.depth>.14?' · Wading':' · Shallows')+(c.snow>.05?' · Icy water':''):t.rims&&t.fordPace<.999?' · Wheels in water':''),notice:resting&&until>time.now&&msg.startsWith(t.resting)?hint:until>time.now?msg:t.gateGuide&&k.gateOpen&&k.hinge===1&&Math.hypot(p.x,p.z-9.15)<4?'Through the gate · hut right, oaks left · straight to Las Eras':hint?hint:!near&&!k.freight&&!repair&&home?.hint?home.hint:'',done:n>=4&&!road,home:j===home||j===other||repair,primary})
+ let buttons=hud({t,cases,say,open:bookOpen,j,k,name,wish,mass,cooling:time.now-lastLight>2,progress,near,delta,climb,pit,service:service&&atBench&&j.at!==shop&&!lower&&s!==9&&!k.clean,weather:forecast()+(t.inFord?(t.soil?.depth>.14?' · Wading':' · Shallows')+(c.snow>.05?' · Icy water':''):t.rims&&t.fordPace<.999?' · Wheels in water':''),notice:resting&&until>time.now&&msg.startsWith(t.resting)?hint:until>time.now?msg:t.gateGuide&&k.gateOpen&&k.hinge===1&&Math.hypot(p.x,p.z-9.15)<4?'Through the gate · '+gateWay(k):hint?hint:!near&&!k.freight&&!repair&&home?.hint?home.hint:'',done:n>=4&&!road,home:j===home||j===other||repair,primary})
  bookOpen=buttons.open
  const menu=bookOpen||t.registerOpen
  if((menu||wasMenu)&&(lower||k.phaseRoad===5))waitRelease=true
@@ -312,7 +312,8 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  if(t.registerOpen)k.speed=0
  if(road){k.speed*=(k.gear&2?1.14:1)*(k.freight?[(k.gear&1?.72:.54)-.0024*(pounds(k.burials)-150),.86,.79,1.48][k.cart]:1);if(k.gear&4&&j.road)j.duration*=.8}
  if(menu||wasMenu)t.workLock=true;else if(!buttons.work&&!k.work.held&&!pointer.down)t.workLock=false
- const work=!t.workLock&&!wasMenu&&!bookOpen&&!t.registerOpen&&(buttons.work||k.work.held),care=!wasMenu&&!bookOpen&&!t.registerOpen&&(buttons.care||k.care.pressed)
+ const grounded=!t.motion.move.airborne&&t.motion.move.vy<=.1
+ const work=grounded&&!t.workLock&&!wasMenu&&!bookOpen&&!t.registerOpen&&(buttons.work||k.work.held),care=grounded&&!wasMenu&&!bookOpen&&!t.registerOpen&&(buttons.care||k.care.pressed)
  if(care&&(climb||pit)){t.at=[1,x,.92,z+1.08];t.motion.move.vy=0;fx(dig);return}
  if(care&&atBench&&service&&!lower&&j.at!==shop&&s!==9&&!k.clean){k.clean=true;say('Cleaned · hone to finish');fx(steel)}
  const interval=wading?.87:1.42
@@ -364,7 +365,6 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
   if(working)lastLight=time.now
   else if(time.now-lastLight>2)progress=Math.max(0,progress-.02*dt)
  }
- t.jumpSide=near||climb||pit||false
  stride(t,k,dt,bookOpen||t.registerOpen,working,say,mass,wasMenu)
  drawFire(t,k,dt,put,clear,j,progress,working)
  if(working){
@@ -388,7 +388,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
    for(let cam of having('eye')){const look=cam.eye.look;look.turn=look.turn+angle*ease;look.tilt=look.tilt+(pitch-look.tilt)*ease}
   }
  }
- const lowering=lower&&j===primary&&j.label==='Lower'&&near&&!pit&&!menu&&!wasMenu
+ const lowering=grounded&&lower&&j===primary&&j.label==='Lower'&&near&&!pit&&!menu&&!wasMenu
  if(lower&&!lowering&&k.v)k.v=0
  if(lowering){let v=k.v
  if(working&&time.now-lastPull>1.2){lastPull=time.now;fx(rope,.54,.85)}

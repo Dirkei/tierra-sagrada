@@ -49,7 +49,7 @@ if(k===33||k===38){
  mat('oak',.78)
  for(const x of [-1.48,1.48]){
   box(x,1.51,-.59,.16,2.51,.16)
-  box(x,1.32,.59,.16,2.12,.16)
+  box(x,1.38,.59,.16,2.24,.16)
   box(x,.42,0,.19,.19,1.63)
   rod([x,1.64,-.59],[x,2.39,.43],.073)
  }
@@ -108,9 +108,14 @@ if(k===33||k===38){
   }
   mat('oak',.78)
  }
- for(const z of [-.59,.59])box(0,2.49-.32*z,z,3.54,.17,.17)
- g.save();g.translate(0,2.62,0);g.rotate(.31,0,0)
- for(let n=-4;n<=4;n++)box(n*.43,0,0,.421,.105,2.42)
+ for(const z of [-.59,.59])box(0,2.57-.172*z,z,3.54,.17,.17)
+ // Project the eave over the loading apron, not just the raised deck.
+ for(const x of [-1.48,1.48]){
+  rod([x,1.78,.61],[x,2.19,1.97],.066)
+  rod([x,2.7,-.94],[x,2.13,2.42],.074)
+ }
+ g.save();g.translate(0,2.63,.7);g.rotate(.17,0,0)
+ for(let n=-4;n<=4;n++)box(n*.43,0,0,.421,.105,3.76)
  g.restore();return
 }
 if(k===32||k===34){
