@@ -38,7 +38,8 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  // Leave the clerk and the timing bar clear. Keep room for the compass tip.
  const lineY=mobile?sy+(portrait?254:106):Math.max(B+108*S,Y+H+fs*3.25)
  item(cx-w*(mobile&&!portrait?.155:.31),lineY,w*(mobile&&!portrait?.31:.62),fs*2.55,mid+label,notice)
- item(cx-w*(mobile&&!portrait?.16:.3),mobile?lineY+36:sy+h-110*S-22,w*(mobile&&!portrait?.32:.6),26*S,mid+label,detail)
+ const wounded=k.ail[0]>0, span=mobile?Math.min(w-50,portrait?310:258):Math.min(w*.72,Math.max(370,detail.length*fs*.56+40))
+ item(cx-span/2-(portrait?17:0),mobile?lineY+36:sy+h-110*S-28,span,mobile?39:28*S,mid+label+(wounded?`background:linear-gradient(90deg,#401316ed,#62201df5,#401316ed);border:3px double #ce9a65;border-radius:5px;color:#ffe8c5;font-size:${mobile?13:fs}px;`:''),detail)
  for(let a=pos;a<pool.length;a++)pool[a].style='display:none'
  }
  const yaw=t.rotation.y,ang=Math.round(yaw*W),d=Math.atan2(Math.sin(delta),Math.cos(delta)),dx=Math.round(Math.max(-1,Math.min(1,-d/1.05))*W*.42)

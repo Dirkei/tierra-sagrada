@@ -27,9 +27,9 @@ function setup(){
 
 export function readBook(t,k){if(!route||!root||cardRevision!==1){if(root)for(const b of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,brake,endingBox])if(b)destroy(b);setup()}return opening(t,k,book.press.pressed,route.press.pressed)}
 function warning(k){
- const a=k.ail;if(a[0]>0&&a[0]<=55)return 'Cut · '+Math.ceil((55-a[0])/.36)+' s · '+(k.rolls?'bandage':'wash');const cold=k.warmth<-.52,hot=k.warmth>.53
- const w=[k.warmth<=-.79?'Hypothermia · seek warmth':cold?'Cold · seek warmth':hot?'Hot · step back':null,a[0]>55?'Infection · wash':null,a[1]>55?'Fever · syrup':null,a[2]?'Burn · salve':null,a[3]?'Strain · cordial':null,a[0]&&a[0]<=55?k.rolls?'Cut · bandage':'Cut · wash':null,a[1]&&a[1]<=55?'Chills · syrup':null,k.wetness>.12?'Wet · dry off':null,k.powder>.12?'Snow · seek cover':null].filter(Boolean)
- return w.length?w[0]+(w.length>1?'  +'+(w.length-1):''):''
+ const a=k.ail;if(a[0]>0&&a[0]<=55)return 'Cut: infection in '+Math.max(1,Math.ceil((55-a[0])/.36))+'s · '+(k.rolls?'Use a bandage':k.dose[0]?'Use Pilgrim wash':'Get a bandage or Pilgrim wash');const cold=k.warmth<-.52,hot=k.warmth>.53
+ const w=[k.warmth<=-.79?'Hypothermia · seek warmth':cold?'Cold · seek warmth':hot?'Hot · step back':null,a[0]>55?'Infected cut · Use Pilgrim wash':null,a[1]>55?'Fever · Use Vigil syrup':null,a[2]?'Burn · Use Bell salve':null,a[3]?'Wrist strain · Use Road cordial':null,a[0]&&a[0]<=55?k.rolls?'Cut · bandage':'Cut · wash':null,a[1]&&a[1]<=55?'Chills · Use Vigil syrup':null,k.wetness>.12?'Wet · dry off':null,k.powder>.12?'Snow · seek cover':null].filter(Boolean)
+ return w.length?w[0]+(w.length>1?' · '+(w.length-1)+' other '+(w.length===2?'condition':'conditions'):''):''
 }
 const arrow=v=>['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(v*4/Math.PI)%8)+8)%8]
 

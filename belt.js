@@ -1,3 +1,4 @@
+import {restName} from './siesta.js'
 import {health,linenReason} from './simples.js'
 import {pounds} from './register.js'
 import {hand} from './illumination.js'
@@ -10,14 +11,14 @@ function icon(n,x,y,d){const width=[144,178,150,192,120,198][n],cx=[72,237,410,5
 export function belt(t,k,on,mass,run,confirm){
  if(hints&&!on)hints.style="display:none"
  if(!on){if(last){last='';for(const b of parts)b.style='display:none'}return -1}
- const [sx,sy,w,h]=canvas.safeArea,small=w<970,scale=Math.max(.48,Math.min(1.44,w/1190,h/650)),d=Math.max(53,Math.round(73*scale)),x=sx+Math.round((w-d*5)/2),bottom=sy+h-(h<495?162:42),y=bottom-d-16,fs=Math.max(12,Math.round(d*.19)),font=`font:bold ${fs}px Georgia,serif;`,script=`font:${Math.round(d*.225)}px "${hand}",serif;`,hp=Math.max(0,health(k)),st=Math.ceil(100-k.fatigue),load=k.freight?(k.cart?k.freight+' aboard':pounds(k.burials)+' lb'):k.stage===9?mass+' kg':'No load',state=t.shortOfBreath?'Recovering':pointer.touch?k.rushing?'Sprinting':'Walking':run?k.rushing?'T   Walk':'Shift   Sprint':'Walking',desc=[k.ail[0]>55?'Infection':k.ail[0]?'Cut':'',k.ail[1]>55?'Fever':k.ail[1]?'Chills':'',k.ail[2]?'Burn':'',k.ail[3]?'Strain':''].filter(Boolean).join(' · ')
+ const [sx,sy,w,h]=canvas.safeArea,small=w<970,scale=Math.max(.48,Math.min(1.44,w/1190,h/650)),d=Math.max(53,Math.round(73*scale)),x=sx+Math.round((w-d*5)/2),bottom=sy+h-(h<495?162:42),y=bottom-d-16,fs=Math.max(12,Math.round(d*.19)),font=`font:bold ${fs}px Georgia,serif;`,script=`font:${Math.round(d*.225)}px "${hand}",serif;`,hp=Math.max(0,health(k)),st=Math.ceil(100-k.fatigue),load=k.freight?(k.cart?k.freight+' aboard':pounds(k.burials)+' lb'):k.stage===9?mass+' kg':'Empty hands',state=t.shortOfBreath?'Recovering':pointer.touch?k.rushing?'Sprinting':'Walking':run?k.rushing?'T   Walk':'Shift   Sprint':'Walking',desc=[k.ail[0]>55?'Infected cut':k.ail[0]?'Open cut':'',k.ail[1]>55?'Fever':k.ail[1]?'Chills':'',k.ail[2]?'Burn':'',k.ail[3]?'Strain':''].filter(Boolean).join(' · ')
  if(pointer.touch){
  hints??=spawn({style:'display:none',text:'',press:{}})
  if(hints.press.pressed)t.beltHelp=!t.beltHelp
  const st=`position:absolute;left:${sx+(w<610?5:(w-209)/2)}px;top:${sy+h-35}px;width:${Math.min(209,w*.54)}px;height:35px;z-index:3;`
  if(hints.style!==st)hints.style=st
  }else if(hints)hints.style='display:none'
- const key=['touchbelt3',pointer.touch,linenReason(k),sx,sy,w,h,k.rolls,hp,st,load,state,desc,k.coins,t.beltHelp,confirm,Math.ceil(k.rested),...names.slice(1).map((_,j)=>k.dose[j]+':'+Math.ceil(k.boons[j]))].join('|')
+ const key=['namedRest',k.sleepRank,pointer.touch,linenReason(k),sx,sy,w,h,k.rolls,hp,st,load,state,desc,k.coins,t.beltHelp,confirm,Math.ceil(k.rested),...names.slice(1).map((_,j)=>k.dose[j]+':'+Math.ceil(k.boons[j]))].join('|')
  let hit=-1;for(let j=0;j<5;j++)if(parts[j*5]?.press?.pressed)hit=j
  if(key===last)return hit;last=key;i=0
  for(let j=31;j<parts.length;j++)if(parts[j].style!=='display:none')parts[j].style='display:none'
@@ -38,7 +39,13 @@ export function belt(t,k,on,mass,run,confirm){
  put(X+W*.138,Y+H*(j?.56:.21),W*.724,H*(j?.21:.35),`background:linear-gradient(to right,${j?'#e9b944':'#ae2723'} ${v}%,#271816 ${v}%);box-shadow:inset 0 1px 3px #210f08;`)
  put(X+(j?.87:0)*W,Y,W*.13,H,mid+shade+F,String(v))
  }
- put(X+W+12,Y,touch?w<610?w-W-22:(w-W)/2-15:Math.min(260*scale,X-25),H,shade+F+'white-space:pre-line;',(desc||state)+'\n'+load+' · '+k.coins+' coins'+(k.rested?' · '+Math.ceil(k.rested)+'s':''))
+ const remaining=Math.ceil(k.rested), stamp=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
+ const sideWidth=touch?w<610?w-W-16:(w-W)/2-15:Math.min(260*scale,X-25)
+ put(X+W+9,Y,sideWidth,H,shade+F+'white-space:pre-line;display:flex;align-items:center;', (touch&&remaining?'\n':(desc||state)+'\n')+load+' · '+k.coins+' coins')
+ if(remaining){
+ const bw=touch?Math.min(sideWidth,172):Math.max(172,177*scale),bh=touch?16:Math.round(25*Math.max(1,scale))
+ put(X+W+8,touch?Y:Y-bh-4,bw,bh,mid+shade+`background:linear-gradient(90deg,#372119f5,#22151efa);border:1px solid #d6ac63;border-radius:5px;color:#ffe2a0;font:bold ${touch?11:Math.max(13,14*scale)}px Georgia;`,restName(k)+' · '+stamp+' left')
+ }
  if(t.beltHelp&&touch)put(sx+w/2-132,sy+h-(w<610?302:193),264,62,mid+frame+F+'white-space:pre-line;text-align:center;', 'Bandage · cuts    Wash · infection\nSyrup · fever    Salve · burns    Cordial · strain')
  if(t.beltHelp&&!touch)put(sx,sy+h-19,w,16,mid+F+shade+'white-space:nowrap;',names.map((v,j)=>(j+1)+' '+v+' · '+(j?tips[j]:linenReason(k)||tips[j])).join('     |     '))
  return hit
