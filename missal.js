@@ -109,3 +109,9 @@ export function hud(c){
  endingBox.style=!notice&&time.now<ending?base+`left:10%;width:80%;top:29%;height:60px;border:${edge};color:${gold};font:22px Georgia,serif`:'display:none';endingBox.text='The watch is kept'
  return controls
 }
+
+export function bedtime(){
+ field(null,false)
+ for(const i of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake,resume,warmthMeter,fireClock])if(i)i.style='display:none'
+ lastHud='off';warmthKey=''
+}

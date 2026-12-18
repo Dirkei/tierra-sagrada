@@ -68,7 +68,7 @@ export function slumber(t,k,say){if(!t.sleeping)return false
  if(choice!==old){select();sound('cdn/sfx-small-brass-tick.mp3',undefined,{gain:.3})}
  if(go.press.pressed||k.selectLeaf.pressed)dream(t,k);return true}
  let elapsed=time.now-start,u=elapsed-climb-drift+2.2,end=5+story.length*3.6
- if(u>end||skip.press.pressed||k.selectLeaf.pressed||k.closeKey.pressed){clear();track?.stop(.6);t.sleeping=false;for(let e of having('eye'))e.eye.look.locked=true;t.doze=0;t.reverie=null;k.sleepRank=choice?choice+1:0;k.rested=minutes[choice]*60;k.fatigue=0;t.shortOfBreath=false;injury(k,'Rest',say,t);sleepFire(k,hours[choice]*3600);say(names[choice]+(choice?' · '+minutes[choice]+' min':' · No bonus'),4);return true}
+ if(u>end||skip.press.pressed||k.selectLeaf.pressed||k.closeKey.pressed){clear();track?.stop(.6);t.sleeping=false;for(let e of having('eye'))e.eye.look.locked=true;t.doze=0;t.reverie=null;t.sink=0;t.tired=0;k.awakeTime=0;k.dayLoads=0;k.sleepRank=choice?choice+1:0;k.rested=minutes[choice]*60;k.fatigue=0;t.shortOfBreath=false;injury(k,'Rest',say,t);sleepFire(k,hours[choice]*3600);say(names[choice]+(choice?' · '+minutes[choice]+' min':' · No bonus'),4);return true}
  const sit=clamp(elapsed/climb),blink=clamp((elapsed-climb)/drift),wake=ease((u-end+1.6)/1.6)
  t.sink=sit*(1-wake);t.doze=ease(t.sink);t.tired=wear
  if(!exhaled&&sit>.34){exhaled=true;sound('cdn/sfx-cot-straw-bedding-rustle-soft-breath.mp3',undefined,{gain:.48,rate:1-.24*wear})}
@@ -82,6 +82,6 @@ export function slumber(t,k,say){if(!t.sleeping)return false
  if(show){
  // At the bed use a reverse angle on the same hearth rather than stare into the mattress.
  const a=me.reduceMotion?.5:ease(v),h=m.home&&(!m.weight||m.x===undefined)
- t.reverie={x:h?-6.92+.78*a:m.x,y:h?1.17+.26*a:m.y,z:h?14.55-.28*a:m.z,yaw:(h?-2.05:m.yaw)+.18*(a-.5),pitch:(h?-.23:m.pitch)+.14*(a-.5),a,glow:1-alpha}
+ t.reverie={x:h?-6.92+.78*a:m.x,y:h?1.17+.26*a:m.y,z:h?14.55-.28*a:m.z,yaw:(h?-2.23:m.yaw)+.18*(a-.5),pitch:(h?-.23:m.pitch)+.14*(a-.5),a,glow:1-alpha}
  caption.style='position:absolute;bottom:19%;width:100%;text-align:center;color:#fff3c6;font:italic bold min(5vw,30px) Georgia;text-shadow:0 2px 5px black,0 0 15px #140727;opacity:'+(1-alpha);caption.text=m.line
  }else{caption.style='display:none'}return true}

@@ -1,3 +1,4 @@
+import {stowForBed} from './stride.js'
 import {remember,strength,slumber} from './siesta.js'
 import {roadside} from './life.js'
 import {replayContact} from './cells.js'
@@ -18,7 +19,7 @@ import {change} from 'lib/land'
 import {sound} from 'lib/sound'
 import {hand} from 'lib/hands'
 import {climate,forecast} from './weather.js'
-import {hud,readBook} from './missal.js'
+import {bedtime,hud,readBook} from './missal.js'
 room.solo=true
 import {timberFields} from './timber.js'
 export const schema={...timberFields,awakeTime:"f32",dayLoads:"u16",sleepRank:"u8",traceKey:'button',eastYard:"bool",readKey:'button',fontKey:'button',sizeKey:'button',parishKey:'button',boticaKey:'button',flipKey:'button',guideKey:'button',linenSpent:'u8',rolls:'u8',linenStep:'u8',dryTime:'f32',sheetKey:'button',inventoryKey:'button',backLeaf:'button',upLeaf:'button',downLeaf:'button',selectLeaf:'button',routes:'button',pouchKey:'button',toggleRun:'button',before:'button',after:'button',treatKey:'button',closeKey:'button',row0:'button',row1:'button',row2:'button',row3:'button',row4:'button',row5:'button',row6:'button',row7:'button',row8:'button',flask0:'button',flask1:'button',flask2:'button',flask3:'button',pot0:'button',pot1:'button',pot2:'button',pot3:'button',pot4:'button',dash:'button',fatigue:'f32',boons:'f32[4]',rushing:'bool',...fields,...account,visits:'u16',season:'u8',rigX:'f32',rigZ:'f32',guided:'bool',work:'button',care:'button',book:'button',day:'u8',stage:'u8',cut:'u8',fill:'u8',edge:'f32',pick:'f32',speed:'f32',clog:'bool',drop:'f32',v:'f32',bump:'bool',cloth:'bool',clean:'bool',carried:'thing',gateOpen:'bool',hinge:'f32',wood:'u8',heat:'f32',felled:'u32',taken:'u32',chopSide:'f32[12]',chops:'u8[12]',sprout:'f32[12]',rested:'f32',mended:'u8',warmth:'f32',wetness:'f32',powder:'f32',hutOpen:'bool',shutters:'u8',swing:'f32[2]',sill:'f32[6]',hutHinge:'f32',laid:'u8',firing:'bool',fuelKnown:'bool',spent:'f32[3]',ash:'f32',flameAge:'f32'}
@@ -252,7 +253,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  let n=k.day,s=k.stage,[name,x,z,mass,wish]=cases[Math.min(3,n)],c=climate(p.x,p.z)
  adopt()
  homestead(t,k,dt,put,clear,say)
- if(slumber(t,k,say)){waitRelease=true;return}
+ if(slumber(t,k,say)){if(t.sleeping&&!t.bedQuiet){bedtime();stowForBed();t.bedQuiet=true}if(!t.sleeping)t.bedQuiet=false;waitRelease=true;return}
  k.awakeTime=Math.min(7200,k.awakeTime+dt)
  remember(t)
  const wasMenu=bookOpen||t.registerOpen

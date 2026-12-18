@@ -75,3 +75,7 @@ export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
   f.text=labels[i]+' ×'+k.dose[i]+timer+'\n'+(confirm===i?'Tap to refresh': ['2× recovery','½ sprint cost','Lighter load','Refill · +20%'][i])
  }
 }
+export function stowForBed(){
+ belt(null,null,false);last='';opened=false
+ for(const b of [leap,dressing,run,gauge,pouch,...flasks])if(b)b.style='display:none'
+}
