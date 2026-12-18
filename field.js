@@ -1,3 +1,4 @@
+import {homeTier} from './simples.js'
 import {hand} from './illumination.js'
 const ink='#271b15',cream='#fff3ce',shadow='text-shadow:1px 1px 2px black,-1px -1px 3px black,0 1px 4px black;',mid='display:flex;align-items:center;justify-content:center;text-align:center;'
 let pool=[],pos=0,stamp='',rose=[],mark,old='',lastAngle=999
@@ -9,7 +10,8 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  if(!active){if(stamp){for(const b of pool)b.style='display:none';stamp=''}return}
  const {j,k,t,near,delta,progress,notice,weather}=c,[sx,sy,w,h]=canvas.safeArea,mobile=pointer.touch,portrait=mobile&&w<610,S=mobile?.87:Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))),cx=sx+w/2,Y=sy+Math.round(18*S),W=mobile&&!portrait?Math.min(w-478,240):Math.round(280*S),H=Math.round(34*S),fs=Math.round(16*S),right=sx+w-62,F=`font:bold ${fs}px Georgia,serif;`,label=F+shadow,aligned=label+'text-align:right;',short=w<940
  const lower=near&&j.label==='Lower'&&k.stage===10,inter=near&&j.label==='Inter'&&j.tip.includes('Release')
- const sig=[6,conditions,mobile,resume,end,lower?Math.round(k.v*100):0,3,sx,sy,w,h,detail,brake,help,pin,j.title,j.tip,j.label,near,Math.ceil(j.dist),notice,weather,Math.floor(progress*100),k.coins,k.rite].join('|')
+ const icons=seals(t,k)
+ const sig=[7,icons.join(':'),conditions,mobile,resume,end,lower?Math.round(k.v*100):0,3,sx,sy,w,h,detail,brake,help,pin,j.title,j.tip,j.label,near,Math.ceil(j.dist),notice,weather,Math.floor(progress*100),k.coins,k.rite].join('|')
  if(sig!==stamp){stamp=sig;pos=0;lastAngle=999
  item(cx-W/2,Y,W,H,`background:url('cdn/value.3e79a00dd8676cba3b83cb52ab28c36fd2651ad6405f6b2a5e7cd1cb7e201aa9.webp') center/100% 100%;`)
  for(let n=0;n<8;n++)rose[n]=item(cx,Y,36,H,mid+`font:bold ${fs*.85}px Georgia;color:${ink};`,['N','NE','E','SE','S','SW','W','NW'][n])
@@ -43,9 +45,38 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  const tall=conditions&&detail.length*alertSize*.55>span-16
  const stripH=mobile?(tall?detail.length>64?50:39:29):S*(tall?49:28)
  item(cx-span/2-(portrait?17:0),mobile?lineY+36:sy+h-82*S-28-stripH,span,stripH,mid+label+(conditions?`background:linear-gradient(90deg,#401316ed,#62201df5,#401316ed);border:3px double #ce9a65;border-radius:5px;color:#ffe8c5;font-size:${alertSize}px;`:''),detail)
+ const rowX=portrait?cx-17:cx
+ const rowY=mobile?(portrait?sy+248:sy+105):sy+h-82*S-34-stripH
+ showSeals(icons,rowX,rowY,mobile?portrait?w-60:Math.max(180,w-470):w*.58,mobile?portrait?34:28:Math.round(36*S))
  for(let a=pos;a<pool.length;a++)pool[a].style='display:none'
  }
  const yaw=t.rotation.y,ang=Math.round(yaw*W),d=Math.atan2(Math.sin(delta),Math.cos(delta)),dx=Math.round(Math.max(-1,Math.min(1,-d/1.05))*W*.42)
  if(lastAngle!==ang){lastAngle=ang;for(let n=0;n<8;n++){const a=n*Math.PI/4+yaw,r=Math.atan2(Math.sin(a),Math.cos(a));rose[n].style=Math.abs(r)>1.04?'display:none':`position:absolute;pointer-events:none;left:${cx-18+r*W*.33}px;top:${Y}px;width:36px;height:${H}px;${mid}font:bold ${fs*.85}px Georgia;color:${ink};`}}
  const style=`position:absolute;pointer-events:none;left:${cx+dx-12}px;top:${Y-13}px;width:24px;height:22px;${mid}${shadow}font:bold 21px Georgia;color:#ffd36b;`;if(mark.style!==style)mark.style=style;mark.text=d>1.05?'◀':d< -1.05?'▶':'◆'
+}
+// Gilt seals: red conditions first, followed by active benefits.
+function seals(t,k){
+ const a=k.ail,list=[]
+ if(a[0])list.push(a[0]>55?1:0)
+ if(a[1])list.push(a[1]>55?3:2)
+ if(a[2])list.push(4)
+ if(a[3])list.push(5)
+ if(k.warmth<=-.79)list.push(7)
+ else if(k.warmth<-.52)list.push(6)
+ else if(k.warmth>.53)list.push(8)
+ if(k.wetness>.12)list.push(9)
+ if(k.powder>.12)list.push(19)
+ if(k.rested>0)list.push(8+(k.sleepRank||4))
+ for(let i=0;i<4;i++)if(k.boons[i]>0)list.push(13+i)
+ if(homeTier(t,k)>0)list.push(17)
+ if(k.rushing)list.push(18)
+ return list
+}
+function showSeals(list,cx,y,span,size){
+ const n=list.length;if(!n)return
+ const step=Math.min(size+4,Math.floor(span/n)),d=step-4
+ for(let j=0;j<n;j++){
+  const i=list[j]
+  item(cx+(j-n/2)*step+2,y-d,d,d,`border-radius:50%;background:url('cdn/value.8948145ab016e63eae6bd4069bac5c030dbe6649f9926ea775193aa4c91223a9.webp') ${i%5*25}% ${Math.floor(i/5)*100/3}% / 500% 400% no-repeat;box-shadow:0 2px 4px #150c08,0 0 0 1px ${i<10||i===19?'#962620':'#338460'};`)
+ }
 }
