@@ -1,0 +1,9 @@
+# Tierra Sagrada · 60% handoff
+
+John wants ordered W01 onwards, Las Eras, mill and sheepfold brought to life, tested as we go, private GitHub kept current. No release. Check both origins before editing. GitHub source of truth in D:\Tierra Sagrada\source, playable clone in D:\Tierra Sagrada\tierra-sagrada. Follow AGENTS.md there, read spawn ref, use spawn doing and preview. Listener and private previews stopped. Restart the world chat listener if needed.
+
+- cd054c3 W01 reconciled 120 files to Spawn 800fa36. No gameplay edits or Spawn push this session.
+- c1f024c [Q01–06 evidence](docs/BASELINE.md). All 57 isolated checks passed including full keyed route and staged recovery/convoys. Eight headless browser pan samples. Actual reconnect not established. Spawn play room.rejoin kept the same sentinel, private preview reset on reload. Use a disposable persistent player if available. No dev state injection. Physical device, human Q07, full wills, edge migrations, complete convoy burial still open.
+- 1feaa9d [W02 survey](docs/life/SURVEY.md) 75 plan rows, 97 bank cells, footprint inputs only. Bun tools/audit.js passed. Rerun bun tools/survey.js. Scratch preview copies outside repos are disposable and include instrumentation, never push those. No previews running.
+
+**Next step** after fetching both heads, run an isolated Spawn play survey at (0,110), (-52,132), (35,173) logging actual court objects after life.js relocation, terrain heights, banks, entrance views and loaded turning clearance. Compare the [plan](docs/life/WORLD.md) and [D00/D04/D05](docs/life/PLACES.md). Close remaining baseline checks where feasible. Reproduce P01 notice over Mencía at large and normal type, fix first threshold P01–04, then W03 walkable blockout and W04–08 in roadmap order. Preserve ledger, gate and clerks. Never claim missing external verification. Keep committing evidence and source to private main. Consult JOBS.md and ROADMAP.md.

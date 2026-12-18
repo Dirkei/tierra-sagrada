@@ -7,7 +7,7 @@ import {districts} from "../cantons.js"
 import {woods} from "../timber.js"
 
 const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim()
-const files=git("ls-files").split("\n").filter(f=>!f.includes("/") || /^(land|geometry|checks)\//.test(f)).filter(f=>!["README.md","JOBS.md","ROADMAP.md"].includes(f))
+const files=git("ls-files").split("\n").filter(f=>!f.includes("/") || /^(land|geometry|checks)\//.test(f)).filter(f=>!["HANDOFF.md","README.md","JOBS.md","ROADMAP.md"].includes(f))
 const read=f=>readFileSync(f,"utf8")
 function save(f,s){
   if(process.argv.includes("--write"))writeFileSync(f,s)
