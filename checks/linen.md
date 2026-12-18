@@ -1,0 +1,7 @@
+# P07 · Spare writ linen · 2026-12-18
+
+Spawn d9260e71d5c0, public bfb94e37 WORK P07. S02 already put a roof over all clerks. Previously the clerk sampled the roofed point so rain read zero and the dry folding cycle continued. The resting height was relative to the clerk’s ground, not the desk. Now the clerk samples outside and settles the same stack on the actual desk or pad in rain or service; the twin red hems distinguish it from the writ. Torrealba’s short-lived outdoor delivery previously used the bare linen model; now tied oilskin. No extra inventory, service interaction, or weather buffer.
+
+Desktop copy: checks/linen.js sample(clock,check,look) staged each local S11 storm in turn. At 4.3 m then 1.45 m, minimum outside rain .587 and .589 rounded. 96/96 corners on the desk under shelter each pass, 24/24 same stack, seated within 5 mm of the correct level, released on departure. Views at Mencía and Sancho. Then Las Eras dry 18080, idle fold changing, rain 4480, fold returned to rest. Walked forward from 4.3 m and used E to speak, sign at 9, complete the gesture and hoist one passenger. Staged 75 burials; not payment or a whole journey. Works showed P08. Not a literal clerk-to-player linen transfer; spare stack remains on the desk. No changes to prior device or human limits.
+
+Separate Torrealba desktop copy, front 4340: watched the outdoor drop from (-1286.7,939.25). One tied oilskin packet, rain .761, released when leaving the district. This is visual protection, not a simulation of water absorption.

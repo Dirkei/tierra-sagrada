@@ -34,7 +34,7 @@ function index(c){
  if(!chapel&&!q&&k.burials<65536)current.push(row('Gate → plot','~'+fieldWalk(k.burials,1,k)+' m'),row('Pending duty',pendingTime(k)))
  if(!chapel&&k.burials<65536){current.push(request(r,k));if(!q){current.push(goalText(k));if(preparation(k))current.push(row('Condition','Care ›',()=>go('keeper')));if(k.day<4)current.push(row('Optional will',c.cases[k.day][0],()=>go('parish')))}}
  const job=chapel?'Chapel':q?'Signed writ':marked?'Marked road':k.burials?'Next offer':'First offer'
- return [leaf('Roads',list.length+' stops · stock, walk & pay','writ',[
+ return [leaf('Roads',list.length+' stops · fare for one','writ',[
   k.burials>=65536&&!chapel?full:row(job,chapel?k.day+' / 4':town(r),()=>chapel?go('parish'):go('roadsWrit',r),undefined,true),
   row('Workshop',coin(k.coins),()=>go('shop')),row('Filter',filters[f],()=>go('roadsFilter',f),5),...rows]),leaf(job,rig[a]+' · '+places(a),q?'seal':'cart',current)]
 }
@@ -71,6 +71,7 @@ function writ(c,i){
   right.splice(1,0,right.pop(),right.splice(6,1)[0],row('Duty',q?clock(k.duty):pendingTime(k)+' pending') );right.splice(4,0,row('Gate → field','~'+span(first,last)+' m'))
   if(!q)route.splice(2,0,row('At current pace','~'+span(seconds(first,true),seconds(last,true))+' s'),row('Dry baseline','~'+span(seconds(first),seconds(last))+' s'),'Gate → desk → gate → plot. Current footing, fitness and remedies held constant. No stops.'+(max>1?' One to full load.':''),marked?pendingTime(k)+' pending duty credited at signing.':k.approach&&!reason?'Switching clears '+pendingTime(k)+' pending duty.':'Follow a guided road to earn duty.')
  }
+ if(b<65536)right.push(row('Fictional writ','Parish notes ›',()=>go('historyNote',7)))
  return [leaf('Itinerary',lengths[band(i)]+' · '+miles[i]+' m out','map',route),leaf(town(i),q?'Signed · '+clerks[i]:marked?'Guided · unsigned':'Preview · unsigned',q?'seal':'writ',right)]
 }
 function load(c,i){
@@ -210,7 +211,7 @@ export function roadsBook(c){
  if(id==='roadsNotes'&&roads[n]){
   let shelter='',dist=Infinity
   for(const [title,x,z] of cover){const d=Math.hypot(x-t.at.x,z-t.at.z);if(d<dist){dist=d;shelter=title}}
-  return [leaf('On the road',town(n),'church',[c.weather||'Watch the sky.',row('Known cover',shelter),row('Direct',Math.ceil(dist)+' m'),row('Back to writ','',()=>go('roadsWrit',n),1)]),leaf('Provisions','Before setting out','cart',[row('Water',String(Math.max(0,4-k.waterUsed))),...['Wash','Syrup','Salve','Cordial'].map((v,i)=>row(v,String(k.dose[i]))),row('Transport',rig[k.cart],()=>go('shop'))])]
+  return [leaf('On the road',town(n),'church',[c.weather||'Watch the sky.',row('Known cover',shelter),row('To shelter',Math.ceil(dist)+' m direct'),row('Back to writ','',()=>go('roadsWrit',n),1), row('One way',miles[n]+' m by road'),row('Per rider',coin(writPrice(k,n,1)-writPrice(k,n,0))),row('Trip bonus',writPrice(k,n,0)?coin(writPrice(k,n,0))+' once':'None'),row('One rider total',coin(writPrice(k,n))), 'The gate pays coins. Mark each grave for two units of stock. Fitting is part of the Workshop price. Firewood is not axle stock.', 'Scroll Roads or use Filter to compare stops. Direct means straight from where you stand.']),leaf('Provisions','Before setting out','cart',[row('Water',String(Math.max(0,4-k.waterUsed))),...['Wash','Syrup','Salve','Cordial'].map((v,i)=>row(v,String(k.dose[i]))),row('Transport',rig[k.cart],()=>go('shop'))])]
  }
  if(id==='shopStalls')return market(c)
  if(id.startsWith('shop'))return workshop(c)

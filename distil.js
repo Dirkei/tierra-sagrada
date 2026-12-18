@@ -76,10 +76,14 @@ export function botica(t,k,dt,put,clear,say,book){const p=t.at,x=p.x,z=p.z,r=k.r
    else{sound(i===2?air:clank);t.lever={action:i,u:0,duration:i===1?2.16:1.65,finish:()=>{if(i===1)k.raised=!k.raised;else if(i===2&&k.coal)k.blast=15;else if(i===3&&k.wood&&k.coal){k.potStart=(k.potStart||k.coal)+nextWood(k)[2];k.coal+=nextWood(k)[2];k.wood--}else return;sound(i===2?air:clank)}}}
   }
  }else for(const b of buttons)if(b.style!=='display:none')b.style='display:none'
- let pick=null,d=1.55
+ let pick=null,bestSprig=Infinity
  regrow(k,dt)
  for(let i=0;i<spots.length;i++){let [X,Z]=spots[i],h=i%6,cuts=i<24?k.cuttings:k.southCuts,slot=i<24?i:i-24;if(cuts[slot]){cuts[slot]=Math.max(0,cuts[slot]-dt);if(cuts[slot])continue}
- const id='herb'+i;put(id,{sierra:h},X,i>=24?column(X,Z):0,Z);let dist=Math.hypot(X-x,Z-z);if(dist<d&&available){d=dist;pick={at:[X,Z],targetY:.31,dist,reach:1.56,title:herbs[h],tip:'Medicinal sprig · '+k.plants[h]+' held',label:'Pick',plant:h,duration:1.1,sound:pluck,fn:()=>{if(k.plants[h]>=255)return say(herbs[h]+' full');k.plants[h]++;clear(id);cuts[slot]=135;say(herbs[h]+' · '+k.plants[h]);}}}}
+ const id='herb'+i;put(id,{sierra:h},X,i>=24?column(X,Z):0,Z);let dist=Math.hypot(X-x,Z-z);if(dist<1.55&&available){
+ const facing=Math.cos(Math.atan2(x-X,z-Z)-t.rotation.y)
+ const score=dist-.83*facing
+ if(score>=bestSprig)continue
+ bestSprig=score;pick={at:[X,Z],targetY:.31+(i>=24?column(X,Z):0),dist,reach:1.56,title:herbs[h],tip:'Medicinal sprig · '+k.plants[h]+' held',label:'Pick',plant:h,duration:1.1,sound:pluck,fn:()=>{if(k.plants[h]>=255)return say(herbs[h]+' full');k.plants[h]++;clear(id);cuts[slot]=135;say(herbs[h]+' · '+k.plants[h]);}}}}
  if(x*x+z*z>3600&&available){const f=sprig(x,z,k);if(f){
  const o=f.o,kind=o.sierra,h=kind>10?kind-5:kind,stock=h<6?k.plants:k.wildStock,idx=h<6?h:h-6,measure=h===6?4:2
  return {at:[o.at.x,o.at.z],targetY:o.at.y+.36,dist:Math.hypot(o.at.x-x,o.at.z-z),reach:1.56,title:herbs[h],tip:'Wild sprig · '+stock[idx]+' held',label:'Pick',plant:kind,duration:1.1,sound:pluck,fn:()=>{

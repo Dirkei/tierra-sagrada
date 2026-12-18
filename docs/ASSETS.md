@@ -1,6 +1,6 @@
 # Hosted art and sound
 
-128 literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
+128 literal CDN references in game and check scripts and YAML. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
 
 | Reference | Used by |
 | --- | --- |
@@ -27,7 +27,7 @@
 | cdn/sfx-heavy-log-splashes-into-water.mp3 | [litter.js](../litter.js) |
 | cdn/sfx-heavy-rain-on-gravel-and-trees-loop.mp3 | [weather.js](../weather.js) |
 | cdn/sfx-heavy-shovelful-dirt-stones-tumbling-dull-thump.mp3 | [keeper.js](../keeper.js), [register.js](../register.js) |
-| cdn/sfx-honeybee-soft-flying-past-flowers.mp3 | [pollinator.js](../pollinator.js) |
+| cdn/sfx-honeybee-soft-flying-past-flowers.mp3 | [checks/spaces.js](../checks/spaces.js), [pollinator.js](../pollinator.js) |
 | cdn/sfx-hundreds-crows-crying-and-flapping-wings-passing-overhead.mp3 | [arrival.js](../arrival.js) |
 | cdn/sfx-iron-spade-chopping-gritty-earth-crunch-gravel-short-thump.mp3 | [keeper.js](../keeper.js) |
 | cdn/sfx-iron-thumb-latch-clink-short-wooden-door-hinge-creak.mp3 | [hutdoor.js](../hutdoor.js), [postigo.js](../postigo.js) |
@@ -61,9 +61,9 @@
 | cdn/sfx-short-wooden-wagon-axle-creak-and-rattle.mp3 | [tread.js](../tread.js) |
 | cdn/sfx-single-boot-footstep-dirt-gravel.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-single-boot-step-in-crunchy-snow.mp3 | [register.js](../register.js) |
-| cdn/sfx-single-bootstep-in-shallow-stream-quick-splash-river-stones.mp3 | [underlay.js](../underlay.js), [wade.js](../wade.js) |
+| cdn/sfx-single-bootstep-in-shallow-stream-quick-splash-river-stones.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-single-footstep-on-loose-river-pebbles.mp3 | [underlay.js](../underlay.js) |
-| cdn/sfx-single-heavy-leg-wade-deep-water-slosh-splash-short.mp3 | [wade.js](../wade.js) |
+| cdn/sfx-single-heavy-leg-wade-deep-water-slosh-splash-short.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-single-horse-hoof-thud-on-soft-earth.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-single-medieval-fire-steel-hits-flint-short-metal-scritch.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-single-shod-horse-hoof-clop-on-stone.mp3 | [underlay.js](../underlay.js) |

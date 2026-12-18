@@ -1,3 +1,4 @@
+import {rimHeight} from './cantons.js'
 // One contact per sole, rim or hoof. The path edge comes from the same blend
 // as the visible soil. No world tiles, cut records or clock writes here.
 import {lies} from './land/ground.js'
@@ -7,6 +8,7 @@ const sat=n=>Math.max(0,Math.min(1,n))
 const mix=(a,b,u)=>a+(b-a)*u
 function rise(u){u=sat(u);return u*u*(3-2*u)}
 export function stones(x,z){
+ if(rimHeight(x,z))return 'Stone'
  if(Math.abs(x+5.5)<3&&Math.abs(z-15.5)<2.5)return 'Tile'
  if(Math.abs(x+5.5)<.992&&Math.abs(z-12.38)<.566||Math.abs(x+5)<2.44&&Math.abs(z-21)<2.11||Math.abs(x)<2.59&&z>=-10.65&&z< -8.13)return 'Stone'
  return ''

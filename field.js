@@ -19,7 +19,7 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  item(cx-5,Y+H*.74,10,14,mid+'color:#4a2e18;font:15px Georgia;','▲')
  mark=item(cx,Y-10,24,22,mid+shadow+'font:bold 21px Georgia;color:#ffd36b;','◆')
  item(cx-Math.min(W,w*.47),Y+H+3,Math.min(W*2,w*.94),fs*1.6,mid+label,pin||(near?'':(j.way||j.title)+'   ·   '+Math.ceil(j.dist)+' m'))
- if(resume||j.promise&&near)item(cx-Math.min(W,w*.47),Y+H+fs*1.85,Math.min(W*2,w*.94),fs*1.3,mid+label+'color:#ffe097;',resume||j.tip)
+ if(resume||j.promise&&near&&!portrait)item(cx-Math.min(W,w*.47),Y+H+fs*1.85,Math.min(W*2,w*.94),fs*1.3,mid+label+'color:#ffe097;',resume||j.tip)
  const A=mobile?Math.min(226,w-171):Math.floor(Math.min(295*S,w*.275)),T=Math.round(15*S),B=sy+(portrait?75:20*S),L=sx+17*S
  item(L,B,A,103*S,`background:linear-gradient(95deg,#cab285,#fbefd3 23%,#ebdab7 85%,#cdb588);border:5px double #523419;box-shadow:0 0 0 2px #21150e,0 4px 8px #10080788;`)
  item(L+14*S,B+10*S,A-28*S,41*S,`font:bold ${Math.min(19*S,(A-26*S)/(j.title.length*.43))}px Georgia;color:#56271d;border-bottom:1px solid #a58450;display:flex;align-items:center;`,j.title)

@@ -1,6 +1,18 @@
 # Verification ledger
 
-## What is known
+## Current evidence through P12
+
+| Evidence | Observed | Still open |
+| --- | --- | --- |
+| [Q08](../checks/watch.md) | Four wills and a road burial in one isolated session | Travel was staged |
+| [S11 and Q02](../checks/roads.md) | 24 rainy responses and lifts, separate Juan rejoin checks | Rejoin coverage for every route |
+| [Q11](COVERAGE.md) | All 24 round trips with one passenger, a fare and a marker | Unlocks, packed convoys and uncoached navigation |
+| [Trade](../checks/trade.md), [care](../checks/care.md), [forestry](../checks/forestry.md) | Vendor boundaries, remedies, fuel and cut slots | Natural-length sessions and sustained pressure |
+| [Stability](../checks/stability.md), [sound](../checks/spaces.md), [assets](../checks/assets.md) | Desktop sweeps, simulated input, latch positions and hosted media | Physical phone, stationary listening and reuse rights |
+
+[Full handoff](../HANDOFF.md) · [Q07 and Q09 requirements](../JOBS.md). Release rehearsal remains open.
+
+## Earlier baseline
 
 | Evidence | Positive result | Limit |
 | --- | --- | --- |
@@ -11,7 +23,7 @@
 | [Road checks](../checks/roads.md) | Camera positions and suggested action checks exist | A written procedure is not a recorded pass. |
 | [Local audit](../tools/audit.js) | Syntax transforms, YAML parse, local import resolution, generated indexes, route tables, fare arithmetic and 65,536 distinct parcel coordinates with ward round trips | No Spawn execution, legacy conversion, physics, stock transfer or proof of terrain clearance. |
 
-## First run to record · Q01
+## Q01 replay procedure
 
 Use an isolated clean save. Record build, device, screen, starting coins, stock, route, phase and marker count. At each stop capture the visible prompt and ledger. Start at the chapel view. Turn south manually. Walk to Mencía via the gap. Speak, release, sign, release, bind, release and hoist. Return through the gate on foot. Deliver for nine. Attempt a second interaction. Cut from the long edge, inter, cover and mark. Confirm one grave, two stock and nine total coins. Leave, return and rejoin. Compare name, location, count and next offer. Attach evidence to [coverage](COVERAGE.md).
 

@@ -38,7 +38,7 @@ for(const f of files){
 }
 const arch=JSON.parse(src["architecture.txt"])
 save("docs/INDEX.md","# Source atlas\n\n"+files.length+" tracked game and evidence files. "+js.length+" scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.\n\n"+table(["Path","Exports","Local imports"],files.map(f=>[link(f),uses[f]?.[0].join(", ")||"—",uses[f]?.[1].map(link).join(", ")||"—"]))+"\n## Engine inventory from architecture spec "+arch.basedOnSpecVersion+"\n\n"+["roots","ownership","shared","behaviorFamilies","flows","migrationNotes","probableOrphans"].map(k=>"### "+k+"\n\n"+arch[k].map(v=>"- "+v).join("\n")).join("\n\n")+"\n")
-save("docs/ASSETS.md","# Hosted art and sound\n\n"+assets.size+" literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.\n\n"+table(["Reference","Used by"],[...assets].sort().map(([a,s])=>[a,[...s].map(link).join(", ")])))
+save("docs/ASSETS.md","# Hosted art and sound\n\n"+assets.size+" literal CDN references in game and check scripts and YAML. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.\n\n"+table(["Reference","Used by"],[...assets].sort().map(([a,s])=>[a,[...s].map(link).join(", ")])))
 const ids=Array.from({length:24},(_,i)=>i)
 assert.deepEqual([...c.order].sort((a,b)=>a-b),ids)
 for(const a of [c.roads,c.rank,c.clerks,districts])assert.equal(a.length,24)
@@ -53,13 +53,12 @@ for(let i=0;i<65536;i++){
  plots.add(p.join(","))
 }
 assert.equal(plots.size,65536)
-const wishes=src["register.js"].match(/const wishes=\[(.*?)\]/)[1].split(",").map(x=>x.slice(1,-1))
-assert.equal(wishes.length,24)
 const rows=c.order.map(i=>{
  const [town,x,z,rate,act,detail]=c.roads[i],h=c.hubs.indexOf(i)
+ assert(detail?.trim(),town+" request")
  for(let n=1;n<=4;n++)assert.equal(c.fare(i,n),rate*n+c.bonus(i))
  assert(c.band(i)===0?c.fare(i)===rate:c.fare(i)>=Math.ceil(4+.068*c.miles[i]))
- return [i,town,c.clerks[i],h<0?"—":c.vendors[h],districts[i][0],districts[i][1],act+" · "+detail,wishes[i],x+", "+z,c.lengths[c.band(i)],c.miles[i],[0,3,18,75][c.rank[i]],rate,c.bonus(i),c.fare(i)]
+ return [i,town,c.clerks[i],h<0?"—":c.vendors[h],districts[i][0],districts[i][1],act,detail,x+", "+z,c.lengths[c.band(i)],c.miles[i],[0,3,18,75][c.rank[i]],rate,c.bonus(i),c.fare(i)]
 })
 assert.equal(c.fare(0,4),36)
 save("docs/ROADS.md","# The 24 desks\n\nIn menu order. ID is the saved index. Coordinates are X and Z. Metres are nominal one-way road lengths, excluding the field walk. Gates count marked burials. Rate applies per person, trip money once per delivery. One is their sum. For live signed work check the locked quote.\n\n"+table(["ID","Desk","Clerk","Merchant","Trade","Approach","Preparation","Wish","Position","Band","m","Gate","Rate","Trip","One"],rows)+"\n## Fuel by species\n\n"+table(["Wood","Character","Seconds","Strikes"],woods.map(w=>w.slice(0,4))))
@@ -77,6 +76,20 @@ for(const [file,key] of [["timber.js","timberFields"],["simples.js","fields"],["
 }
 assert.equal(new Set(state.map(s=>s[0])).size,state.length)
 save("docs/STATE.md","# Keeper schema\n\n"+state.length+" declared fields including input bindings. Candidates are text matches for a dotted name, so they can include prefixes and unrelated objects. Check the owning code before migration. Schema membership alone does not prove durability across sessions.\n\n"+table(["Field","Type","Declaration","Other possible users"],state))
+// Check the dated Q11 runs separately from the earlier ledger.
+const journeyRows=read("docs/COVERAGE.md").split("## Q11 · full journeys")[1]
+ .split("\n").filter(line=>/^\|\s*\d+\s*\|/.test(line)).map(line=>line.split("|").slice(1,-1).map(field=>field.trim()))
+assert.deepEqual(journeyRows.map(r=>Number(r[0])).sort((a,b)=>a-b),ids)
+for(const [id,desk,journey,burial,weather,coins,goods,record] of journeyRows){
+ const i=Number(id)
+ assert.equal(desk.split(" · ")[0],c.clerks[i])
+ assert.equal(Number(coins),c.fare(i))
+ assert.equal(goods,"2 "+["axle","iron","silk","gold"][c.rank[i]])
+ assert(Number(record)>0&&weather)
+ const times=(journey+"/"+burial).split("/").filter(x=>x!=="–").map(Number)
+ assert(times.length>=10&&times.every((n,j)=>n>0&&(!j||n>=times[j-1])),desk)
+}
+console.log("Q11: 24 distinct journey IDs, clerks, fares, goods and timelines checked")
 const tracked=new Set(git("ls-files").split("\n"))
 for(const f of tracked){
  if(!f.endsWith(".md")||files.includes(f))continue

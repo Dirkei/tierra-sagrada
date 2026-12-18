@@ -3,7 +3,7 @@
 ## One complete working day
 
 1. Open Roads with **M**. Select Las Eras for a fresh start. A marked road guides you. Speaking and signing commit you. With the chapel ahead, turn around, open the double doors, follow the south lane through the stone gap, then continue to the threshing green at X 0, Z 110.
-2. Speak to Mencía. Check the person and price. Sign, release, then follow her preparation prompt. Bind the harvest linen, hoist and return north. If the next interaction stalls, let go and approach again. Each action needs its own start.
+2. Speak to Mencía. Check the person and price. Sign, release, then follow her preparation prompt. Tie the wheat braid, hoist and return north. If the next interaction stalls, let go and approach again. Each action needs its own start.
 3. Deliver to Fray Mateo just inside the gate at X 0, Z 6.46. A new single Las Eras delivery earns nine coins here. The grave remains outstanding.
 4. Follow the assigned plot. Approach along the long edge. Cut, inter, cover and mark. On higher ranks release Inter partway through descent to brake. If you land hard, check the ropes. Opening a menu never supplies the brake.
 5. Expect one marked grave and two axle stock, with no second coin payment. Repeat from the next offer, or go home to dry, rest and prepare. Three single Las Eras burials yield exactly 27 coins and six axle stock if nothing was spent. Fit the axle and complete the handcart.
@@ -53,7 +53,7 @@ A fitted part is already paid for. Recheck the workshop bill after spending at a
 ## Home, exposure and preparation
 
 - **Route choice.** Wet grass, wheel tracks, repairs, slope and immersion change pace. Pale ford stones indicate a crossing. Shore frost is no bridge. Snow loads clothing, thaw wets it and wind worsens chill. Compare the keeper’s condition under cover and outside.
-- **Hearth.** Twelve working oaks take four chops. Wait for the fall, leave three free spaces for a bundle, gather and stack up to eight. Wild trees use [species rules](ROADS.md), 512 cut slots, 150 seconds for unfinished notches and 600 for regrowth. Set the next billet from the pile. Strike steel through four strokes and blow on tinder. Feed live coals directly. Close the door and shutters. Rest near warmth and step back from excessive heat.
+- **Hearth.** Twelve working oaks take four chops. Wait for the fall, trim four limbs and section the trunk. Carry up to six billets. Stack up to ten by hand on the rack and place up to five fresh billets on the fire. Wild trees use [species rules](ROADS.md), 512 cut slots, 150 seconds for unfinished notches and 600 for regrowth. Set the next billet from the pile. Strike steel through four strokes and blow on tinder. Feed live coals directly. Close the door and shutters. Rest near warmth and step back from excessive heat.
 - **Linen.** Up to three sheets and four measures of water. Allow space for two rolls. Wash, hang for twelve dry seconds, tear and wind. Bad weather can delay drying. Refill at the blue jar. A completed burial restores one spent sheet up to the cap. Sleeping does not.
 - **Botica.** Harvest beds and wild plants. Wait 135 active seconds for cuttings. Choose a recipe, add fuel, light and control heat through pot height and bellows. Steeping progresses in range. Stirring is optional. Excess heat costs a dose. Free storage before collecting. See [brewing](../distil.js) and [plant notes](../simples.js).
 

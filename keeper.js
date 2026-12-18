@@ -5,7 +5,7 @@ import {remember,strength,slumber} from './siesta.js'
 import {roadside} from './life.js'
 import {replayContact} from './cells.js'
 import {crossing} from './verge.js'
-import {boots,press} from './tread.js'
+import {boots,turnEarth} from './tread.js'
 import {underfoot,wheelPace,immersion} from './footingWeather.js'
 import {ford,splash} from './wade.js'
 import {roads} from "./circuit.js"
@@ -29,7 +29,7 @@ import {inspect} from './inspect.js'
 export const schema={jobsKey:'button',inspectKey:'button',...timberFields,awakeTime:"f32",dayLoads:"u16",sleepRank:"u8",traceKey:'button',eastYard:"bool",readKey:'button',fontKey:'button',sizeKey:'button',parishKey:'button',boticaKey:'button',flipKey:'button',guideKey:'button',linenSpent:'u8',rolls:'u8',linenStep:'u8',dryTime:'f32',sheetKey:'button',inventoryKey:'button',backLeaf:'button',upLeaf:'button',downLeaf:'button',selectLeaf:'button',routes:'button',pouchKey:'button',toggleRun:'button',before:'button',after:'button',treatKey:'button',closeKey:'button',row0:'button',row1:'button',row2:'button',row3:'button',row4:'button',row5:'button',row6:'button',row7:'button',row8:'button',flask0:'button',flask1:'button',flask2:'button',flask3:'button',pot0:'button',pot1:'button',pot2:'button',pot3:'button',pot4:'button',dash:'button',fatigue:'f32',boons:'f32[4]',rushing:'bool',...fields,...account,visits:'u16',season:'u8',rigX:'f32',rigZ:'f32',guided:'bool',work:'button',care:'button',book:'button',day:'u8',stage:'u8',cut:'u8',fill:'u8',edge:'f32',pick:'f32',speed:'f32',clog:'bool',drop:'f32',v:'f32',bump:'bool',cloth:'bool',clean:'bool',carried:'thing',gateOpen:'bool',hinge:'f32',wood:'u8',heat:'f32',felled:'u32',taken:'u32',chopSide:'f32[12]',chops:'u8[12]',sprout:'f32[12]',rested:'f32',mended:'u8',warmth:'f32',wetness:'f32',powder:'f32',hutOpen:'bool',shutters:'u8',swing:'f32[2]',sill:'f32[6]',hutHinge:'f32',laid:'u8',firing:'bool',fuelKnown:'bool',spent:'f32[3]',ash:'f32',flameAge:'f32'}
 export const starts={jobsKey:'KeyO',inspectKey:'KeyN',traceKey:'KeyJ',readKey:'KeyA',fontKey:'KeyF',sizeKey:'Equal',parishKey:'KeyJ',boticaKey:'KeyH',flipKey:'BracketRight',guideKey:'KeyL',sheetKey:'KeyK',inventoryKey:'KeyI',backLeaf:['BracketLeft','PadB'],upLeaf:['ArrowUp','PadUp'],downLeaf:['ArrowDown','PadDown'],selectLeaf:['Enter','PadA'],routes:'KeyM',pouchKey:'KeyP',toggleRun:'KeyT',before:['PageUp','PadLB'],after:['PageDown','PadRB'],treatKey:'KeyU',closeKey:'Backspace',row0:'Digit1',row1:'Digit2',row2:'Digit3',row3:'Digit4',row4:'Digit5',row5:'Digit6',row6:'Digit7',row7:'Digit8',row8:'Digit9',flask0:'KeyZ',flask1:'KeyX',flask2:'KeyC',flask3:'KeyV',pot0:'KeyQ',pot1:'KeyF',pot2:'KeyG',pot3:'KeyH',pot4:'KeyJ',dash:'ShiftLeft',work:['KeyE','PadX','Mouse0'],care:['KeyR','PadB','Mouse2'],book:['KeyB','PadY'],edge:100,pick:100,speed:1,clog:true,wood:2}
 // Fictional wills. Compass uses -Z as north. Depth, mass and tool loads are design choices, not documented measurements.
-const cases=[['Inés Martín',14,-5.45,56,'A weaver. Leave a taper by her head.'],['Mateo Gil',18,-5.45,81,'Clear the east drain before opening ground.'],['Sancha Ruiz',14,4.45,64,'Her family has leave to reuse this plot.'],['Don Hernando',18,4.45,89,'A long vigil. Assist the visiting surgeon.']]
+export const cases=[['Inés Martín',14,-5.45,56,'A weaver. Leave a taper by her head.'],['Mateo Gil',18,-5.45,81,'Clear the east drain before opening ground.'],['Sancha Ruiz',14,4.45,64,'Her family has leave to reuse this plot.'],['Don Hernando',18,4.45,89,'A long vigil. Assist the visiting surgeon.']]
 const ruts=[[-.45,5.06],[.45,5.06],[-.45,6.61],[.45,6.61]]
 const desk=[1.85,-7.15],shop=[-8,4.6],chest=[-8,-4],gate=[0,-5.95],ditch=[7.9,-4]
 const dig='cdn/sfx-iron-spade-chopping-gritty-earth-crunch-gravel-short-thump.mp3',rope='cdn/sfx-taut-hemp-rope-straining-wood-creak-short.mp3',linen='cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3',steel='cdn/sfx-steel-blade-grinding-on-hone-two-scrapes.mp3',bell='cdn/sfx-resonant-heavy-medieval-single-church-bell-toll-long-outdoor-echo.mp3',fall='cdn/sfx-heavy-shovelful-dirt-stones-tumbling-dull-thump.mp3',fire='cdn/sfx-flint-steel-short-metallic-scrape-spark.mp3',paper='cdn/sfx-thick-paper-page-turned.mp3',chink='cdn/sfx-metal-pick-chips-rock-dull-clank.mp3',water='cdn/sfx-water-splashes-in-stone-gutter.mp3',frost='cdn/sfx-one-bootstep-in-crunchy-snow.mp3'
@@ -134,7 +134,7 @@ function plot(k,x,z,dt,t,careStroke){const n=k.day,s=k.stage,winter=n>=4&&climat
  if(s===9){if(!k.guided){cx=k.rigX=t.at.x-Math.sin(t.rotation.y);cz=k.rigZ=t.at.z-Math.cos(t.rotation.y);k.guided=true}else{cx=k.rigX;cz=k.rigZ}
  let mass=cases[n][3],w=92/mass;let dx=t.at.x-Math.sin(t.rotation.y)*1.08-cx,dz=t.at.z-Math.cos(t.rotation.y)*1.08-cz
  if(careStroke>0){dx=x-cx;dz=z-cz;w=1.5}
- let h=Math.min(.04,dt);cvx+=(dx*w*32-8*cvx)*h;cvz+=(dz*w*32-8*cvz)*h;cx=Math.max(-8.25,Math.min(19.45,cx+cvx*h));cz=Math.max(-7.85,Math.min(7.55,cz+cvz*h));k.rigX=cx;k.rigZ=cz;if(Math.hypot(cx-(t.trailX??99),cz-(t.trailZ??99))>.32){press(cx-.24,cz,2);press(cx+.24,cz,2);t.trailX=cx;t.trailZ=cz}t.strides=(t.strides||0)+Math.hypot(cvx,cvz)*h;y=.88+.013*Math.sin(t.strides*6);br.rotation.z=Math.min(.064,Math.max(-.064,-cvx*.021));bd.rotation.z=br.rotation.z
+ let h=Math.min(.04,dt);cvx+=(dx*w*32-8*cvx)*h;cvz+=(dz*w*32-8*cvz)*h;cx=Math.max(-8.25,Math.min(19.45,cx+cvx*h));cz=Math.max(-7.85,Math.min(7.55,cz+cvz*h));k.rigX=cx;k.rigZ=cz;t.strides=(t.strides||0)+Math.hypot(cvx,cvz)*h;y=.88+.013*Math.sin(t.strides*6);br.rotation.z=Math.min(.064,Math.max(-.064,-cvx*.021));bd.rotation.z=br.rotation.z
  }else{cvx=cvz=0;cx=0;cz=gate[1];br.rotation.z=bd.rotation.z=0}
  const rigging=s===9?rampWork((careStroke-.36)/.64):0
  br.at=[1,cx,y-.32*rigging,cz+1.36*rampWork((rigging-.16)/.64)];bd.at=[1,cx,y+.01+.12*Math.sin(Math.PI*rigging)-.41*rampWork((rigging-.62)/.38),cz]
@@ -174,13 +174,13 @@ function task(t,k,p,bench=false){let s=k.stage,n=k.day,[name,x,z,mass,wish]=case
  }
  if(s===0)return job('Read',desk,name+' · optional will',wish,.38,paper,()=>go(n===1?15:n===2?16:1,wish))
  if(s===15||s===3&&k.clog&&wet>.72&&n>0)return job('Clear',ditch,'Clear the drain','Pull branches off the east gutter',1.24,water,()=>{k.clog=false;if(s===15)go(1);say('Runoff diverted')})
- if(s===16)return job('Drape',[14,-5.45],'Return to Inés','Lay her daughter’s feast-day linen',.88,linen,()=>{k.cloth=true;go(1,'The weaver remembered')})
+ if(s===16)return job('Drape',[14,-5.45],'Return to Inés Martín','Lay her daughter’s feast-day linen',.88,linen,()=>{k.cloth=true;go(1,'The weaver remembered')})
  if(s===1)return job('Mark',grave,'Set out the plot','Stretch cord east to west',.79,rope,()=>go(2,'West end · head of grave'))
  const pickCost=10+6*cold
  if(s===2&&k.pick<pickCost||s===3&&k.edge<cutMinimum||s===12&&k.edge<fillMinimum)return polish()
  if(s===2)return job('Loosen',grave,'Break the crust',cold>.3?'Frozen soil · mattock':'Mattock · loosen the top layer',1.03+cold*.7,chink,()=>{if(k.pick<pickCost)return;k.pick=Math.max(0,k.pick-pickCost);go(3,'Crust broken')},7)
  if(s===3){let depth=Math.floor(k.cut/2)*.25,b=k.cut%2?1:-1,load=6+3.8*wet+2*cold
- return job('Dig',grave,'Open the grave  ·  '+k.cut+'/10',(b<0?'West':'East')+' half · '+load.toFixed(1)+' kg · several lifts',(.55+load*.037)*(1.31-k.edge*.0047),dig,()=>{change(1,x+b*.5625,-depth/2,z,[1.1875,depth+.5,1.125],null,false);k.edge=Math.max(0,k.edge-strokeWear(true,wet,cold));k.cut++;if(k.cut===4&&n===2)go(4,'Earlier remains · stop digging');else if(k.cut===10)go(n===3?6:8,'Both ends level · 1.25 m');else say((.25*Math.floor(k.cut/2)).toFixed(2)+' m deep · '+(k.cut%2?'west cut':'both ends'),.72)},4)}
+ return job('Dig',grave,'Open the grave  ·  '+k.cut+'/10',(b<0?'West':'East')+' half · '+load.toFixed(1)+' kg · several lifts',(.55+load*.037)*(1.31-k.edge*.0047),dig,()=>{turnEarth(x+b*.5625,z,1.1875,1.125);change(1,x+b*.5625,-depth/2,z,[1.1875,depth+.5,1.125],null,false);k.edge=Math.max(0,k.edge-strokeWear(true,wet,cold));k.cut++;if(k.cut===4&&n===2)go(4,'Earlier remains · stop digging');else if(k.cut===10)go(n===3?6:8,'Both ends level · 1.25 m');else say((.25*Math.floor(k.cut/2)).toFixed(2)+' m deep · '+(k.cut%2?'west cut':'both ends'),.72)},4)}
  if(s===4)return job('Gather',grave,'Gather the old bones','The priest has ordered their removal',1,linen,()=>go(5,'Carry them to the stone chest'))
  if(s===5)return job('Lay in',chest,'Return the bones','Ossuary · west wall',1.05,fall,()=>go(3,'Resume digging'))
  if(s===6)return job('Collect',shop,'Assist the surgeon','Fetch the pot of aromatics',.76,linen,()=>go(7,'For the long vigil only'))
@@ -189,11 +189,11 @@ function task(t,k,p,bench=false){let s=k.stage,n=k.day,[name,x,z,mass,wish]=case
  if(s===9)return job('Rig',grave,'Align the bier',mass+' kg · hold to guide and rig',1.42,rope,()=>{k.guided=false;go(10,'Release to brake · land gently',3);k.v=0;k.drop=0},0,2.47)
  if(s===10)return job('Lower',grave,'Ease the ropes',(k.v>.76?'Brake now':'Safe ≤ 0.84')+' · '+k.v.toFixed(2)+' m/s',1,rope,()=>{})
  if(s===11)return job('Check',grave,'A hard landing','Check both slings before withdrawing',1.35,rope,()=>go(12))
- if(s===12)return job('Fill',grave,'Return the earth  ·  '+k.fill+'/5','Pack the spoil in layers',.74+.22*wet+.22*cold,fall,()=>{let y=-1.25+k.fill*.25;change(1,x,y+.0625,z,[2.375,.375,1.25],'loam',false);k.fill++;k.edge=Math.max(0,k.edge-strokeWear(false,wet,cold));if(k.fill===5){change(1,x,-.03125,z,[2.25,.4375,1.0625],'loam',false);go(17,'Crown raised · basket by the cut')}} ,4)
+ if(s===12)return job('Fill',grave,'Return the earth  ·  '+k.fill+'/5','Pack the spoil in layers',.74+.22*wet+.22*cold,fall,()=>{let y=-1.25+k.fill*.25;turnEarth(x,z,2.375,1.25);change(1,x,y+.0625,z,[2.375,.375,1.25],'loam',false);k.fill++;k.edge=Math.max(0,k.edge-strokeWear(false,wet,cold));if(k.fill===5){change(1,x,-.03125,z,[2.25,.4375,1.0625],'loam',false);go(17,'Crown raised · basket by the cut')}} ,4)
  if(s===17)return job('Scoop',[x-.3,z-1.14],'Gather the surplus','Leave the crown to settle',1.12+wet*.32,dig,()=>go(18,'Take the earth to the rutted path'),4,2.55)
  if(s===18){const rut=ruts[n];return {...job('Tamp',rut,'Pack the path','Inside the gate · '+(13+4*wet).toFixed(1)+' kg',1.18+.21*wet,fall,()=>{
    k.mended|=1<<n
-   change(1,rut[0],-.11,rut[1],[.53,.3125,1.23],'loam',false)
+   turnEarth(rut[0],rut[1],.53,1.23);change(1,rut[0],-.11,rut[1],[.53,.3125,1.23],'loam',false)
    for(let i=0;i<6;i++)spawn({at:[1,rut[0],.22,rut[1]],size:[.112,.097,.117],relics:{kind:10},velocity:[Math.random()-.5,-.35,(Math.random()-.5)*2],'physics/body':{shape:'ball',mass:.41,mask:2147483647},ends:time.now+1.15})
    go(13,'Firmer in rain · return to the grave')
   },0,1.92),targetY:.06}}
@@ -304,7 +304,13 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  if(ls===2){k.rolls+=2;say('Two bandages rolled · '+k.rolls+' packed')}
  k.linenStep=(ls+1)%3
  }}:null
- const gateJob=home?.title==='South gate',local=other&&(other.auto!==undefined||other.dist<other.reach)?other:home&&home.dist<home.reach&&home.fn&&home.reach<4?home:null
+ const gateJob=home?.title==='South gate',nearHome=home&&home.dist<home.reach&&home.fn&&home.reach<4?home:null
+ // A jug or herb in reach must not steal a centred rack or axe stroke.
+ let local=other&&(other.auto!==undefined||other.dist<other.reach)?other:nearHome
+ if(nearHome&&local===other&&other.auto===undefined&&(home.oak!==undefined||home.label==='Gather'||home.label==='Stow')){
+  const facing=j=>Math.cos(Math.atan2(p.x-j.at[0],p.z-j.at[1])-t.rotation.y)
+  if(facing(home)>facing(other)&&facing(home)>.82)local=home
+ }
  const help=crossing(t,k,p,put,clear,say)
  const j=linenWork||(!repair&&!local&&roadside(p,k,say))||(help&&!(road&&road.reach>0&&road.dist<road.reach)&&!local?help:null)|| (gateJob&&!k.gateOpen?home:!repair&&road&&(road.dist<road.reach||k.freight)?road:local&&(!gateJob||!road&&!s||!s&&!k.phaseRoad&&p.z>10.54&&Math.cos(t.rotation.y)>.7)?local:repair?chapelWay(p,primary):road||(!s&&n>=4&&!home?.hint?home:null)||(s||k.assigned===2?chapelWay(p,primary):primary))
  const near=j.dist<j.reach,lower=s===10,graveWork=j.at[0]===x&&j.at[1]===z
@@ -347,16 +353,21 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  if(care&&(climb||pit)){t.at=[1,x,.92,z+1.08];t.motion.move.vy=0;fx(dig);return}
  if(care&&atBench&&service&&!lower&&j.at!==shop&&s!==9&&!k.clean){k.clean=true;say('Cleaned · hone to finish');fx(steel)}
  const interval=wading?.87:1.42
- if(t.entryStep||t.at.space!==1||t.trackHeading===undefined&&!t.roadStep){stepMeter=0;t.entryStep=false}
+ // One landing owns the stride. If we broke the water surface on the
+ // way down, the bed impact must not produce a second splash.
+ if(t.landing){
+  if(!wading&&!t.entryStep)boots(t)
+  t.landing=0;stepMeter=0;t.entryStep=false
+ }else if(t.entryStep||t.at.space!==1||t.trackHeading===undefined&&!t.roadStep){stepMeter=0;t.entryStep=false}
  else if(t.roadStep&&!menu&&!t.motion.move.airborne){
   stepMeter+=t.roadStep
-  if(stepMeter>=interval){stepMeter%=interval;if(wading)splash(t,wading);else boots(t)}
+  if(stepMeter>=interval&&time.now-(t.heelAt??-1)>=.14){stepMeter%=interval;if(wading)splash(t,wading);else boots(t)}
  }
  if(!menu&&c.rain>.3&&near&&(j.tool===4||j.tool===7)){if(j.tool===4)k.edge=Math.max(0,k.edge-dt*.018*c.rain);if(j.tool===7)k.pick=Math.max(0,k.pick-dt*.011*c.rain)}
  // An interrupted reach belongs to one workpiece, never to its neighbour.
  let u=[j.label,n,s,j.at[0],j.at[1],j.plant??'',j.road?k.route:''].join(':');if(key!==u){if(work&&progress>0&&t.reaching)waitRelease=true;t.sewn=false;t.threadHeld=false;progress=0;key=u;paused=false}
  if(!menu&&!work&&!pointer.down&&!k.work.held){paused=false;waitRelease=false}
- if(!near||pit&&graveWork){if(work&&until<time.now&&!home?.hint)say(j.label==='Stand'?'Step off the plot · follow the arrow':pit?'Step clear of the cut':'Move closer · follow the arrow',.76);progress=0}
+ if(!near||pit&&graveWork){if(work&&!waitRelease&&until<time.now&&!home?.hint)say(j.label==='Stand'?'Step off the plot · follow the arrow':pit?'Step clear of the cut':'Move closer · follow the arrow',.76);progress=0}
  if(!progress)t.struck=false
  if(!near||!j.promise){t.sewn=false;t.threadHeld=false}
  if(j.promise&&near&&t.threadHeld&&!menu&&!wasMenu&&!work&&(buttons.release||k.work.released)&&Math.abs(progress-j.center)<=.136&&!t.sewn){t.sewn=true;fx(j.sound,.47,1.12);haptic('soft');say(j.title+' · set',1.1)}
@@ -429,7 +440,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  let accel=working?9.81-476/mass-3.2*v:-6.6
  k.v=Math.max(0,Math.min(1.6,v+dt*accel));k.drop=Math.min(1.73,k.drop+k.v*dt);progress=k.drop/1.73
  if(k.drop>=1.729){waitRelease=true;returnLook=true;let rough=k.v>.84;k.stage=rough?11:12;k.bump=rough;fx(fall,rough?.85:.36);haptic(rough?'heavy':'soft');say(rough?'Too fast · check the cords':'Gently laid · slings free');if(!rough)page.moment('A gentle descent',5,3);k.v=0;progress=0}
- }else if(working&&j.auto===undefined&&!(lower&&j===primary)){progress+=dt*(j.tool?woolState.effort:1)*(j.tool?1+.2*strength(k):1)/j.duration;if(j.road&&j.label==='Inter')k.sink=Math.min(1,progress);if(j.tool&&progress>=.45&&!t.struck){t.struck=true;fx(j.sound,.52,.95+.1*Math.random());haptic('medium');if(j.tool===11){
+ }else if(working&&j.auto===undefined&&!(lower&&j===primary)){progress+=dt*(j.tool?woolState.effort:1)*(j.tool?1+.2*strength(k):1)/j.duration;if(j.road&&j.label==='Inter')k.sink=Math.min(1,progress);if(j.tool&&progress>=.45&&!t.struck){t.struck=true;sound(j.sound,[1,j.at[0],(j.targetY??(p.y-.76))+.1,j.at[1]],{gain:.58,rate:.95+.1*Math.random()});haptic('medium');if(j.tool===11){
    for(let i=0;i<4;i++){const angle=t.rotation.y+(i-1.5)*.49
     spawn({at:[1,j.at[0]+.33*Math.sin(angle),j.targetY+.26,j.at[1]+.33*Math.cos(angle)],size:[.014,.019,.066],rotation:[i,.5*i,1],wares:7,velocity:[Math.sin(angle)*1.24,.8+i*.31,Math.cos(angle)*1.24],matter:'wood','physics/body':{shape:'ball',mass:.04,friction:.71},ends:time.now+.58})}
   }
@@ -444,6 +455,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
   t.struck=false;progress=0;if(!j.tool){
    const rate=.95+.1*Math.random()
    if(j===home&&gateJob)sound(j.sound,[1,0,1.38,9.15],{gain:.52,rate})
+   else if((j.label==='Open'||j.label==='Close')&&(j.title==='Cottage door'||j.title.includes('shutters')))sound(j.sound,[1,j.at[0],j.targetY,j.at[1]],{gain:.52,rate})
    else fx(j.sound,.52,rate)
    haptic('soft')}
  if(j.label==='Open'||j.label==='Close'){let gate=j.title==='South gate',win=j.title.includes('shutters'),index=j.at[0]< -5.5?0:1;t.handle={gate,win,index,j,start:gate?k.hinge:win?k.swing[index]:k.hutHinge,until:time.now+2}}

@@ -21,8 +21,9 @@ export function shore(x,z){
  if(Math.abs(z-1000)<120)pond=Math.min(pond,Math.abs(z-riverZ(x))-9-2*Math.sin(x*.11))
  if(Math.abs(z+375)<120)pond=Math.min(pond,Math.abs(z-northZ(x))-6-2*Math.sin(x*.08))
  // The old feeder brooks end in wider livestock pools, below the tracks.
- if(z>293&&z<535&&x< -38&&x> -169){let t=z-37;let a=-133*t/498+9+2.4*Math.sin(t*.079);pond=Math.min(pond,Math.max(Math.abs(x-a)-2.25,310-z,z-501),Math.hypot(x+108,(z-475)*.75)-8.3)}
- if(x>410&&x<675&&z>290&&z<539){let a=37+x*475/681+10+3*Math.sin(x*.078);pond=Math.min(pond,Math.max(Math.abs(z-a)-2.6,429-x,x-649),Math.hypot((x-634)*.78,z-491)-9.5)}
+ // Include the full 32 m bank transition, not just the visible channel.
+ if(z>277&&z<535&&x< -15&&x> -172){let t=z-37;let a=-133*t/498+9+2.4*Math.sin(t*.079);pond=Math.min(pond,Math.max(Math.abs(x-a)-2.25,310-z,z-501),Math.hypot(x+108,(z-475)*.75)-8.3)}
+ if(x>396&&x<682&&z>280&&z<543){let a=37+x*475/681+10+3*Math.sin(x*.078);pond=Math.min(pond,Math.max(Math.abs(z-a)-2.6,429-x,x-649),Math.hypot((x-634)*.78,z-491)-9.5)}
  return pond
 }
 function reach(x,z,dx,dz,w){let f=Math.min(1,Math.max(0,(x*dx+z*dz)/(dx*dx+dz*dz)));return Math.hypot(x-f*dx,z-f*dz)-w}

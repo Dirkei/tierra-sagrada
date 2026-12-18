@@ -1,6 +1,7 @@
+import {press} from './lowGrowth.js'
 import {immersion} from './footingWeather.js'
 import {spray} from './spatter.js'
-import {sound} from 'lib/sound'
+import {heel} from './underlay.js'
 // Four wheels can each strike four times during one wake, alongside
 // the keeper's stride. Pack only live fronts, once per moving-water tick.
 const limit=32,life=1.52,contacts=new Float64Array(limit*4)
@@ -27,9 +28,10 @@ export function splash(t,d){
  t.leftBoot=!t.leftBoot
  const side=t.leftBoot?.12:-.12,yaw=t.rotation.y
  const x=t.at.x+side*Math.cos(yaw),z=t.at.z-side*Math.sin(yaw)
- ring(x,z,d)
- spray({...t.soil,x,z},t.at.y-t.size.y*.5+d,yaw,Math.sign(side),.76)
- sound(d>.29?'cdn/sfx-single-heavy-leg-wade-deep-water-slosh-splash-short.mp3':'cdn/sfx-single-bootstep-in-shallow-stream-quick-splash-river-stones.mp3',null,{gain:.21+Math.min(.23,d*.32),rate:.93+.17*Math.random()})
+ press(x,z,1);ring(x,z,d)
+ const s={...t.soil,x,z},y=t.at.y-t.size.y*.5+d
+ t.lastHeel=s;s.flecks=spray(s,y,yaw,Math.sign(side),.76)
+ heel(t,s,y)
 }
 export function ford(t,k,dt){
  const d=t.soil.depth
@@ -40,7 +42,13 @@ export function ford(t,k,dt){
   t.fordPace=immersion(d,k.cart,k.freight)
  }else t.fordPace=1
  const contact=d>.008
- if(contact&&!t.inFord&&t.roadStep>0){splash(t,d);t.entryStep=true}
+ if(contact&&!t.inFord&&(t.roadStep>0||t.landing)){
+  // A heel just beside the bank already owns this beat. Keep its wake,
+  // let the next measured stride break the surface with spray and sound.
+  if(!t.landing&&time.now-(t.heelAt??-1)<.14)ring(t.at.x,t.at.z,d)
+  else splash(t,d)
+  t.entryStep=true
+ }
  advance()
  t.inFord=contact
  return contact?d:0

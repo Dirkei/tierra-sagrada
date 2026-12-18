@@ -1,0 +1,7 @@
+# P06 · Las Eras grain store · 2026-12-18
+
+Starting on Spawn bd93d5ee2016, not the public Q08 mirror (bfb94e37, docs/life/WORK.md P06). W03 raised store already present. Before: seven identical 3.52 m boards ran through the front posts. After: replace the front one only on store 38, not the mill or sheep fold. Notched, shaved edge and two peg heads. No new object or collider. The projecting runners are older than this repair.
+
+Bearing check, local metres: the crosspieces under the two ends centre on x ±1.48, extend from |x| 1.385 to 1.575 and reach z .815. The new ends stop at |x| 1.570 and z .793. The bottom flat at y .514 meets the .515 support top, with 1 mm overlap. Peg centres z .73 are over the supports clear of the posts, which end at .67. Deck top y .626 unchanged.
+
+Desktop copy, dry time 18080. Staged at Las Eras, looked at both ends from the front and the east notch up close. On foot at z 102.13 (3 cm outside keeper stop), start at x 3.42 and 8.58 respectively. Control + D then Control + A on separate traversals. Ended x 8.527 and 3.481. In each pass 39 samples along the bay, none stalled or reversed, z unchanged. One moving basket within .41 m of a worker then one at (6.38, deck base + .626, 101.53). Works showed P06 checked and P07 next. Not walking on the raised shelf itself; no full journey or device-cost claim. Older session scenery error remains under dd934bfb-7f57-8981-a4eb-3098aa5d137d, not seen in this copy.

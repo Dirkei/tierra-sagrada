@@ -46,6 +46,29 @@ export function mesh(m,lod,t){
  for(let s of [-1,1]){fence(s*6.18,9.64,3);oak();box(s*1.056,0,.032,.204,2.56,.269,.02);rod([s*1.08,1.84,0],[s*.36,2.55,0],.109,.109,6)}
  oak();box(0,2.34,0,3.28,.24,1.44,.03);tile(3.68,2.75,.5,1.28,.42);tile(3.68,2.75,-.5,1.28,-.42);iron();cross(0,3,0,.87)
  }return}
+ // P12. Follow the beds of the pier blocks and the radial cuts of the arch.
+ // Each pass runs from inside the joint out to the chamfer, with one edge
+ // struck back by the trowel. At the ends it recedes into the original bed.
+ function limeBed(id,length,at,halfGap,bevel,face,fresh){
+  const n=Math.ceil(length/.034),seed=id*17.23,fall=fresh?.004:.011
+  let prev
+  for(let i=0;i<=n;i++){
+   const t=i/n,u=length*t,a=seed+u*31,b=seed*3+u*77
+   const end=Math.min(1,Math.min(t,1-t)*n),joint=halfGap(u)
+   const depth=(bevel-fall+.0014*sin(a)+.0009*cos(b))*end
+   const width=joint+Math.max(0,depth),z=face-bevel+depth
+   const lip=(.31+.12*cos(a))*width,skew=.0014*sin(b)
+   const row=[at(u,-joint-.002,face-bevel-.008),at(u,-width-.001,z),
+    at(u,-lip+skew,z+.0016+.0009*sin(b)),at(u,lip+skew,z+.0007*cos(a)),
+    at(u,width+.001,z),at(u,joint+.002,face-bevel-.008)]
+   if(prev)for(let k=0;k<5;k++){
+    const l=(fresh?1.13:.73)+.027*sin(seed)+.022*cos(b)-(k===2?.015:k===1?.056:.113)
+    paint(l,fresh?.013:.032,fresh?92:71,'talla',.34)
+    g.quad(prev[k],prev[k+1],row[k+1],row[k])
+   }
+   prev=row
+  }
+ }
  // Nave and capillas. Portal cut into the front course.
  wall();box(0,-.25,-5.46,10,5.09,9.84);box(0,4.81,-5.5,5.72,1.87,9.8)
  slab([[-5,-.19],[-1.18,-.19],...arc(0,2.5,1.18,26).reverse(),[1.18,-.19],[5,-.19],[5,4.84],[2.86,4.84],[2.86,6.7],[-2.86,6.7],[-2.86,4.84],[-5,4.84]],-.6,.6)
@@ -54,6 +77,11 @@ export function mesh(m,lod,t){
  rock(.8);box(3.5*s,0,.06,3,.43,.27,.03);rock();box(3.94*s,4.72,.05,2.32,.21,.31,.035)
  pier(4.68*s,4.91,.71,.15);pier(2.68*s,6.59,.62,.16)
  for(let j=0;j<9;j++){rock(.79+.18*((j*3)%7)/7);box(s*2.68,.47+j*.645,.43,.635,.636,.18,.018)}
+ // 645 mm pitch minus 636 mm stone. Leave the high work weathered.
+ for(let j=1;j<=8;j++){
+  const y=.47+j*.645-.0045,fresh=s>0?j<4:j===2
+  limeBed(j+10*s,.599,(u,v,z)=>[s*2.68+u-.2995,y+v,z],()=>.0045,.018,.52,fresh)
+ }
  // narrow lights in side aisles
  let x=s*3.66;paint(.23,.03,55);slab([[x+.31,2],...arc(x,3.65,.31,12),[x-.31,2]],0,.03);rock();arch(x,3.65,.015,.31,.15,.135);box(x,1.94,.1,1,.14,.28,.02);for(let a of [-1,1])box(x+.38*a,2,.09,.15,1.67,.13,.01);box(x,2,.08,.07,1.94,.09)
  }
@@ -64,11 +92,48 @@ export function mesh(m,lod,t){
  iron();cross(0,10,-.45,1.57);oak();box(0,8.4,-.45,2.01,.21,.32,.025);box(0,8.59,-.45,.85,.22,.32,.03)
  bronze();g.save();g.translate(0,7.32,-.45);g.lathe([[.49,.14],[.65,.05],[.66,.11],[.56,.22],[.47,.39],[.39,.86],[.33,.95],[.13,1.02],[.12,1.14],[0,1.14]],28);rod([0,-.02,0],[0,.76,0],.045);g.sphere([0,.03,0],.117,10);for(let y of [.19,.26,.76,.82])g.torus([0,y,0],[0,1,0],y>.5?.405:.68-y*.56,.022,24);g.restore()
  // voussoirs, jamb shafts, door
- for(let i=0;i<4;i++){rock(.82+i*.04);box(0,i*.135,.61-i*.165,5.18-i*.31,.14,2.52-i*.33,.027)}
+ for(let i=0;i<4;i++){
+  rock(.82+i*.04);box(0,i*.135,.61-i*.165,5.18-i*.31,.14,2.52-i*.33,.027)
+  // P10. Cushions in the sheltered angle at the next riser, then around
+  // the feet of the jambs. Keep the two door leaves' approach worn bare.
+  const y=.14+i*.135,lip=1.87-i*.33,half=2.59-i*.155
+  for(const s of [-1,1]){
+   const seam=i===3?.63:lip-.33,stop=i===3?half-.05:half-.185
+   const start=[1.78,1.57,1.39,1.23][i]+(s===1?.085:0)
+   const n=5+i
+   for(let j=0;j<n;j++){
+    const a=5*i+j*2.3+s*1.72,u=(j+.5)/n
+    const x=s*(start+u*(stop-start)+.014*sin(a*7)),z=seam+.027+.019*sin(a)
+    const r=(stop-start)/n*(.52+.62*u+.19*cos(3*a)),d=(.059+.006*i+.031*cos(a))*(.44+.68*u)
+    const h=.005+.008*u+.003*sin(2*a)
+    // Irregular pad buried at the roots, low velvet rim with ochre tips.
+    const root=[],rim=[]
+    for(let l=0;l<9;l++){
+     const b=2*pi*l/9,f=.86+.32*sin(a*13+l*4),dx=r*cos(b)*f,dz=d*sin(b)*f
+     root.push([x+dx,y-.003,z+dz]);rim.push([x+.66*dx,y+h*(.62+.36*sin(a+l*7)),z+.71*dz])
+    }
+    const crown=[x,y+h*1.23,z]
+    for(let l=0;l<9;l++){
+     const q=(l+1)%9
+     paint(.34+.039*sin(a+l*6),.068,132);g.quad(root[l],root[q],rim[q],rim[l])
+     paint(.426+.045*sin(a*7)+.035*cos(l*3),.094,131+9*cos(a));g.tri(rim[l],rim[q],crown)
+    }
+    if(lod<=1)for(let l=0;l<10;l++){
+     const b=a+l*2.4,p=x+.74*r*cos(b),q=z+.91*d*sin(b)+.009
+     paint(.443+.065*sin(a+l),.093,120+13*sin(l));g.tri([p-.009,y-.002,q],[p+.008,y-.002,q+.008],[p+.009*cos(b),y+h+.009*sin(7*b),q+.017*sin(b)])
+    }
+   }
+  }
+ }
  for(let j=0;j<3;j++){
  let r=1.18+j*.226,z=-.51+j*.27;rock(.83+j*.065);arch(0,2.5,z,r,.23,.42,30);g.tube(arc(0,2.5,r+.095,32).map(p=>[...p,z+.42]),.091,9)
  for(let s of [-1,1]){let x=s*(r+.105);box(x,.51,z+.17,.23,2,.41);rod([x,.65,z+.42],[x,2.32,z+.42],.111,.111,14);for(let y of [.65,2.33]){rod([x,y-.1,z+.42],[x,y+.09,z+.42],y>1?.112:.163,y>1?.163:.112);box(x,y+(y>1?.06:-.15),z+.4,.34,.11,.33,.013)}}}
  for(let i=0;i<21;i++){let a=i*pi/21+.002,b=(i+1)*pi/21-.002;rock(.85+.13*sin(i*4));slab([...arc(0,2.5,2.035,2,a,b),...arc(0,2.5,1.84,2,a,b).reverse()],-.03,.56,.012)}
+ // Keep the width angular like the original .002 radian cut on each side.
+ for(let i=1;i<21;i++){
+  const a=i*pi/21,c=cos(a),s=sin(a),r=1.852
+  limeBed(30+i,.171,(u,v,z)=>[(r+u)*c-v*s,2.5+(r+u)*s+v*c,z],u=>(r+u)*Math.tan(.002),.012,.53,i<=4||i===17)
+ }
  for(let i=0;i<21;i++){let a=(i+.5)*pi/21;rock(.96);let x=1.935*cos(a),y=2.5+1.935*sin(a);rod([x,y,.53],[x,y,.61],.077,.035,8)}
  for(let i=-7;i<7;i++){let x=(i+.5)*.169,h=2.06+Math.sqrt(1.49-x*x);oak(.85+.13*sin(i*7));box(x,.52,-.48,.168,h,.139,.006)}
  for(let s of [-1,1]){iron();box(.045*s,.54,-.39,.07,3.11,.04,.008);for(let j=0;j<4;j++){let y=.84+j*.65;iron();box(s*.66,y,-.382,j===3?.76:1,.075,.052,.007);for(let dir of [-1,1])g.tube(arc(.452*s,y+dir*.119,.119,13,-dir*pi/2,-dir*pi/2-dir*s*4.85).map(p=>[...p,-.362]),.024,6);for(let k=0;k<5;k++){bronze();rod([s*(.22+k*.19),y+.04,-.36],[s*(.22+k*.19),y+.04,-.332],.031,.016,7)}}bronze();rod([.21*s,1.84,-.395],[.21*s,1.84,-.3],.093,.051);ring(.21*s,1.735,-.288,.115,.022,16)

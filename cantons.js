@@ -63,3 +63,20 @@ export function yardEdge(i,u,v){
  if(i===5)edge=Math.min(edge,Math.max(Math.abs(u+7+.28*Math.max(0,-6-v))-.97,Math.abs(v+5.5)-5.25))
  return edge
 }
+
+// Las Eras, threshing ring. Local X runs along a stone, Z across it.
+export const rimRadius=2.29,rubbedBlock=25
+export function lipHeight(i,u){
+ if(i!==rubbedBlock)return .0315
+ const a=Math.abs(u)
+ return a<=.055?.012:a>=.129?.0315:.012+.0195*(a-.055)/.074
+}
+export function rimHeight(x,z){
+ if(x<3.5||x>8.5||z<102.5||z>107.5)return 0
+ const [cx,cz]=yards[0].center,u=x-cx,v=z-110-cz
+ const i=(Math.round(Math.atan2(u,v)*16/Math.PI)+32)%32
+ if(i%8===0||i%8===7)return 0
+ const a=i*Math.PI/16,c=Math.cos(a),s=Math.sin(a),along=c*u-s*v
+ if(Math.abs(along)>.2175||Math.abs(s*u+c*v-rimRadius)>.115)return 0
+ return lipHeight(i,along)
+}

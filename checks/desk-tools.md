@@ -1,0 +1,5 @@
+# P08 · Desk work by trade · 18 Dec 2026
+
+Starting save e3f5b7953508 vs public bfb94e37, WORK after W03. Previously both stands had the same free tabletop opposite their linen. Now at Gil’s mill a banded measure holds wheat with a blue-marked strike, a few grains on the board. Elena has a bowl with a wound spindle and three crossed ties. Static props in the two existing desk meshes; no extra actors, action, collision or change to the 2.55 m Speak reach.
+
+Desktop copy, dry weather 18080, 75 burials staged, no cart, each route staged separately. At x = desk x − .22, E at z − 2.75 did not start either conversation. Both answered at z − 2.45. Viewed tools at x + .22, z − 1.34 with the Sign prompt active, spare stack opposite. Signed and used the timed gesture then hoisted one on each route. Mill: phase 3, signed 10. Fold: phase 3, signed 13. No payment or full journey claimed. Works showed P09. The earlier session scenery error remains tracked separately under dd934bfb-7f57-8981-a4eb-3098aa5d137d.

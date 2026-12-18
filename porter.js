@@ -1,3 +1,4 @@
+import {press} from './lowGrowth.js'
 import {column} from './land/ground.js'
 export const schema={active:'f32',left:'vec3f',right:'vec3f',grip:'f32',bend:'f32'}
 export const local=true
@@ -21,7 +22,7 @@ export function plant(o,side,x,z,rail,dt){
    const lead=d>.001?.105/d:0
    f.x=state.ax+(a+dx*lead-state.ax)*v;f.z=state.az+(b+dz*lead-state.az)*v
    lift=.071*Math.sin(Math.PI*u)
-   if(u>=1){state.last=name;state.swing=null}
+   if(u>=1){state.last=name;state.swing=null;press(f.x,f.z,1)}
   }
   const r=Math.hypot(f.x-a,f.z-b)
   if(r>.295){f.x=a+(f.x-a)*.295/r;f.z=b+(f.z-b)*.295/r}

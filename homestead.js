@@ -58,7 +58,13 @@ export function chores(t,k,primary,say){
  if(room)for(const tr of having('coppice','at')){const i=tr.coppice.id-1;if(i<0||i>=12||k.taken&(1<<i))continue
  const a=dist(tr.at.x,tr.at.z);if(a<range){nearest=tr;range=a}let facing=((p.x-tr.at.x)*Math.sin(t.rotation.y)+(p.z-tr.at.z)*Math.cos(t.rotation.y))/Math.max(.01,a)
  if(k.felled&(1<<i)&&a<2.15){const yaw=tr.safe??tr.coppice.yaw
- for(let u of [.75,1.5,2.5]){let dx=p.x-tr.at.x-u*Math.sin(yaw),dz=p.z-tr.at.z-u*Math.cos(yaw);facing=Math.max(facing,(dx*Math.sin(t.rotation.y)+dz*Math.cos(t.rotation.y))/Math.max(.01,Math.hypot(dx,dz)))}}
+ // Test the whole visible trunk, not three points with blind gaps between
+ // them when a cut turns the keeper nearly straight down.
+ const sx=Math.sin(yaw),sz=Math.cos(yaw),vx=Math.sin(t.rotation.y),vz=Math.cos(t.rotation.y)
+ const rx=p.x-tr.at.x,rz=p.z-tr.at.z,side=rx*vz-rz*vx,run=sx*vz-sz*vx
+ const u=Math.abs(run)>.00001?Math.max(0,Math.min(3.22,side/run)):3.22
+ const dx=rx-u*sx,dz=rz-u*sz
+ facing=Math.max(facing,(dx*vx+dz*vz)/Math.max(.001,Math.hypot(dx,dz)),(rx*vx+rz*vz-3.22*(sx*vx+sz*vz))/Math.max(.001,Math.hypot(rx-3.22*sx,rz-3.22*sz))) }
  const rank=a<2.15&&facing>.82?(t.cutting===i?-1:a*.1+1-facing):Infinity
  if(rank<score){closest=tr;d=a;score=rank}if(k.felled&(1<<i)&&a<dr&&facing>.82){ready=tr;dr=a}}
  if(inside&&k.armful){
@@ -95,7 +101,7 @@ export function chores(t,k,primary,say){
  }
  if(!k.wood||range<3.5){
   const a=Math.atan2(p.x-nearest.at.x,p.z-nearest.at.z)-t.rotation.y
-  const arrow=['↑','↖','←','↙','↓','↘','→','↗'][(8+Math.round(a*4/Math.PI))%8]
+  const arrow=['↑','↖','←','↙','↓','↘','→','↗'][Math.round(a*4/Math.PI)&7]
   return {hint:(k.felled&(1<<(nearest.coppice.id-1))?'Felled oak ':'Oak ')+arrow+' '+Math.ceil(range)+' m · pile '+k.wood+'/10'}
  }
  return null

@@ -24,10 +24,10 @@ A solo first-person working life in the fictional parish of San Bartolomé. A sh
 
 [What makes a place feel inhabited?](docs/life/RESEARCH.md) compares two playable locations, a 24-desk survey and developer accounts. [The production plan](docs/life/WORLD.md) connects geography to labor, wear, weather and memory. See [80 new jobs](docs/life/WORK.md) including [all 24 place briefs](docs/life/PLACES.md).
 
-The [W01 baseline](docs/BUILD.md) incorporates Spawn 800fa36, including the seven changes since the initial import.
+**Current through [P12 · Fresh mortar](checks/mortar.md).** The [build record](docs/BUILD.md) follows Spawn 08e4a0e. See [the handoff](HANDOFF.md) for remaining work and [the journey ledger](docs/COVERAGE.md) for all 24 automated road returns.
 
 ## Authority
 
-Private **Dirkei/tierra-sagrada** main is the project record for accepted source, decisions, work order and evidence. Spawn **@zezima/tierra-sagrada** runs the playable build. The two repositories are manually reconciled. A GitHub push alone changes no live room. The [baseline](docs/BUILD.md) is a full source snapshot. Spawn hosts its own engine, content services, account state and history.
+Public **Dirkei/tierra-sagrada** main is the project record for accepted source, decisions, work order and evidence. Spawn **@zezima/tierra-sagrada** runs the playable build. The two repositories are manually reconciled. A GitHub push alone changes no live room. The [baseline](docs/BUILD.md) is a full source snapshot. Spawn hosts its own engine, content services, account state and history.
 
 Read working code for implemented behavior. Use the queue for remaining work. Earlier dated notes preserve past designs. Proposed ideas are deliberately separate from existing story and approved scope. No release readiness claim follows from source coverage.

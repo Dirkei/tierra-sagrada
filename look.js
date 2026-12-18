@@ -105,15 +105,18 @@ fn closeShade(p:vec3f,n:vec3f)->vec2f{
  let pixelSpan=2.*tan(.5*camera.fov)*max(perp,.1);
  let scale=vec2f(camera.resolution.y/camera.resolution.x,1.)/pixelSpan;
  let slope=delta/max(.01,perp);
- let count=select(4,6,quality>.86);
- let rings=select(1,2,quality>.74&&dist<8.5);
+ // Keep the same four directions through resolution changes. Blend in
+ // the outer ring instead of replacing the whole pattern in one frame.
+ let count=4;
+ let fine=smoothstep(.69,.91,quality)*(1.-smoothstep(6.2,8.5,dist));
+ let rings=select(1,2,fine>0.);
  var dir=vec2f(.944,.330);
- let rot=select(vec2f(0.,1.),vec2f(.5,.8660254),count==6);
+ let rot=vec2f(0.,1.);
  var shade=0.;
  for(var j=0;j<count;j++){
   var horizon=0.;
   for(var i=0;i<rings;i++){
-   let radius=max(1.45*pixelSpan/camera.resolution.y,select(mix(.132,.058,select(0.,1.-smoothstep(6.2,8.5,dist),rings==2)),.284,i==1)*min(1.,dist*.86));
+   let radius=max(1.45*pixelSpan/camera.resolution.y,select(mix(.132,.058,fine),.284,i==1)*min(1.,dist*.86));
    let uv=clip+dir*radius*scale;
    if(any(uv<=vec2f(0.))||any(uv>=vec2f(1.))){break;}
    let ray=normalize(slope+(camera.right*dir.x-camera.up*dir.y)*(radius/perp));
@@ -123,7 +126,7 @@ fn closeShade(p:vec3f,n:vec3f)->vec2f{
    let d2=dot(side,side);
    let occ=saturate(dot(n,side)*inverseSqrt(d2+.00006)-.14);
    let edge=min(uv,1.-uv);let fade=smoothstep(.0,.024,min(edge.x,edge.y));
-   let weight=select(1.,1.-smoothstep(6.2,8.5,dist),i==1);
+   let weight=select(1.,fine,i==1);
    horizon=max(horizon,weight*fade*occ*(1.-smoothstep(.014,.38,d2)));
   }
   shade+=horizon;
@@ -138,6 +141,14 @@ fn lit(s:Lit)->vec4f{
  var wet=open*ground.x;
  if(squall.runoff.x<.5){wet*=.32+.68*smoothstep(0.,4.,length(p.xz-vec2f(7.9,-4.)));}
  var depthSnow=open*ground.y;
+ // The roof keeps its full dry footprint. Just outside, broken drips
+ // and wind scour a shallow fringe instead of a ruler-straight seam.
+ if(open>0. && p.y<.24 && abs(p.x)<2.5 && abs(p.z-9.)<1.8 && (wet+depthSnow)>.001){
+  let reach=max(abs(p.x)-1.84,abs(p.z-9.)-1.13);
+  let edge=grained(p.xz*.052);
+  let falloff=smoothstep(-.035,.09+.27*edge.x+.09*edge.y,reach);
+  depthSnow*=falloff;wet*=.35+.65*falloff;
+ }
  // Settled precipitate stays behind even after the leaves shut.
  if(p.y<.14&&p.z>13.05&&p.z<15.72&&abs(p.x+5.5)<2.59){
   let dz=max(p.z-13.38,0.);
@@ -168,7 +179,15 @@ fn lit(s:Lit)->vec4f{
  if(foliage){let load=saturate((tag-8.)/6.);let shed=saturate(.041*length(squall.wind.xy)+.44*thaw);
  frost*=mix(.09,.62,load)*(1.-shed)*smoothstep(.22,.68,grained(p.xz*.083+p.y*.016).x);}
  let rind=abs(tag-30.)<.1;let rut=abs(tag-31.)<.1;
- if(rind&&mass>.005){let groove=grained(vec2f(p.x+p.z,p.y*.23)*.12).x;frost=max(frost,.52*mass*smoothstep(.32,.81,groove)*smoothstep(-.18,.47,n.y));}
+ if(rind&&mass>.005){
+  // Broken vertical pockets on bark. Use two axes so diagonal trunks
+  // don't smear into bands. Catch on the windward lip of a fissure.
+  let pocket=grained(p.xz*.091+vec2f(.014,-.009)*p.y);
+  let face=dot(-squall.wind.xy,n.xz)*.022;
+  let lip=smoothstep(-.32,.46,n.y+face+.29*(rough-.5));
+  let trap=smoothstep(.35,.73,.52*pocket.x+.27*pocket.y+.21*rough);
+  frost=max(frost,.78*mass*lip*trap);
+ }
  if(rut){frost*=.12+.24*rough;}
  if(coat||cloth){frost=up*mass*select(.27,.06+.041*(tag-19.),coat);}
  frost*=.84*(1.-.47*thaw)*(1.-saturate(length(s.emissive)));
@@ -178,7 +197,10 @@ fn lit(s:Lit)->vec4f{
  if(rut){
   let grit=grained(p.xz*.29);let treadWet=1.-smoothstep(.05,.35,depthSnow);
   dye=mix(dye,vec3f(.124,.074,.041),(.09+.25*grit.g)*treadWet)*(.61+.74*grit.r);
-  polish=mix(.94,.63,wet*grit.y*treadWet);
+  // Raised edges catch loose powder; compression exposes a darker core.
+  let edge=smoothstep(.69,.96,s.roughness);
+  dye=mix(dye*(.64+.31*edge),powder,(1.-treadWet)*edge*(.29+.31*grit.y));
+  polish=mix(.9,.52,wet*(.43+.57*grit.y)*treadWet*(1.-.56*edge));
  }
  
  let flash=squall.cell.y*vec3f(1.23,1.62,2.2)*(.79+.39*n.y);

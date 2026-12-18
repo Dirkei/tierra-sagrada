@@ -1,4 +1,6 @@
 import {beast} from './anatomy.js'
+import {tools} from './deskTools.js'
+import {roads} from './circuit.js'
 import {build,material} from 'lib/mesh'
 import {surfaces} from './grove.js'
 export {surfaces};export {attributes} from 'lib/mesh'
@@ -20,7 +22,29 @@ export function mesh(m,lod,t){let k=t.procession;build(m,g=>{
  for(let i=-5;i<=5;i++)box(i*.22,2.05,-1.154,.05,.29,.05)
  if(k===19){for(let i=-2;i<=2;i++)g.sphere([i*.32,1.07,0],[.152,.23,.17],9)}else{g.torus([0,1.54,0],[0,0,1],.47,.048,24);for(let i=0;i<5;i++){g.rotate(0,0,0);let a=i*.628;rod([-.47*Math.cos(a),1.54-.47*Math.sin(a),0],[.47*Math.cos(a),1.54+.47*Math.sin(a),0],.022)}}return}
  if(k<4){let style=Math.floor(Math.abs(t.at.x)*.39+Math.abs(t.at.z)*.71)%5
- if(style===0||style===3){for(let x of [-.91,.91]){box(x,.33,0,.13,.72,.61);rod([x,.18,0],[x*.43,.66,0],.052)}box(0,.68,0,2.33,.13,.81);if(style===3){rod([1.15,-.1,.11],[1.15,2.25,.11],.077);gold();cross(1.15,2.5,.78)}paint(.83,.03,76);box(-.73,.76,0,.49,.028,.4);return}
+ // The right leaf as the clerk sees it is occupied by the writ. Keep tools opposite.
+ for(const i of [4,5])if(t.at.x===roads[i][1]&&t.at.z===roads[i][2]){
+  g.save();g.translate(.66,style===0||style===3?.745:.725,.035);tools(g,i===4);g.restore()
+ }
+ if(style===0||style===3){
+ // The same rain footprint as the other desks. Sloped reed mat or
+ // waxed wool under tension, high enough to leave the clerk visible.
+ for(let s of [-1,1]){
+  wood();rod([s*1.39,-.13,.11],[s*1.39,2.56,.11],.063)
+  for(let end of [-1,1])rod([s*1.39,1.87,.11],[s*1.39,2.43-end*.09,end*.8],.034)
+  g.save();g.translate(s*1.39,2.467,0);g.rotate(.11,0,0);box(0,0,0,.094,.091,2.09);g.restore()
+ }
+ g.save();g.translate(0,2.55,0);g.rotate(.11,0,0)
+ if(style===0){
+  for(let i=-8;i<=8;i++){paint(.635+.045*Math.sin(i*5),.086,78);box(i*.183,0,0,.182,.083,2.025,.014)}
+  for(let s of [-1,1]){wood();box(0,.056,s*.84,3.15,.044,.066)}
+ }else{
+  paint(.52,.11,31);box(0,0,0,3.12,.066,2.02,.016)
+  gold();box(0,0,-.92,3.128,.073,.052,.004)
+  for(let i=-6;i<=6;i++){paint(.48,.115,32);box(.24*i,-.074,-.996,.238,.18,.046);gold();box(.24*i,-.125,-1.021,.227,.02,.012,.003)}
+ }
+ g.restore();wood()
+ for(let x of [-.91,.91]){box(x,.33,0,.13,.72,.61);rod([x,.18,0],[x*.43,.66,0],.052)}box(0,.68,0,2.33,.13,.81);if(style===3){rod([1.15,-.1,.11],[1.15,2.25,.11],.077);gold();cross(1.15,2.5,.78)}paint(.83,.03,76);box(-.73,.76,0,.49,.028,.4);return}
  for(let i of [-1,1]){rod([i*1.36,-.55,0],[i*1.36,2.56,0],.076);box(i*.69,.31,0,.13,.7,.6);rod([i*1.35,1.52,0],[i*.71,2.32,0],.05)}box(0,.67,0,2.21,.11,.77);box(0,2.37,0,3.1,.14,.16)
  for(let i=-6;i<=6;i++){if(style===1)wood();else if(style===2)paint(.66+.04*(i%2),.052,76);else paint(i%2?.84:.49,.105,i%2?82:[47,155,253,20][k]);box(i*.24,2.52,0,.243,.07,2);if(style!==1){box(i*.24,2.34,-.97,.242,.33,.05);g.sphere([i*.24,2.17,-.97],[.12,.105,.028],8)}}gold();cross(0,2.99,1);box(-.69,.74,-.26,.48,.018,.32);paint(.46,.14,24);g.sphere([-.59,.76,-.33],.051,8);return}
  if(k===4){for(let s of [-1,1]){g.save();g.translate(s*.86,1,0);g.rotate(0,0,s*.72);paint(.7,.063,72);box(0,0,0,.07,2.74,3.6);wood();for(let j of [-1,1])box(0,0,j*1.73,.13,3.15,.13);g.restore()}return}

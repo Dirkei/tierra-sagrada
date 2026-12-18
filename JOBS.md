@@ -1,6 +1,6 @@
 # Production queue
 
-**[Q08 chapel watch verified with staged travel](checks/watch.md) · [S02 lighting tested](docs/S02.md) · P01–04 in the build room.** [Field notes and limits](docs/life/COURTS.md). Q01–06 remain partially verified. [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
+**Last checked [P12 · Fresh mortar](checks/mortar.md). Next candidate P13 · Glance before handoff.** [Works](jobs.js) tracks 50 checked milestones, including partial samples. Consult the [current handoff](HANDOFF.md) and [evidence](docs/QA.md) before assigning work. Q07 and Q09 remain open.
 
 ## Find the work
 
@@ -12,9 +12,9 @@
 | Existing queue below | Q01–19, S01–19 | Save protection, game systems, adaptation and release |
 | [Optional pitches](docs/IDEAS.md) | N01–06 | Candidate stories and conveniences. Related W jobs do not automatically approve them. |
 
-**124 IDs** across the register, including six optional ideas and the sampled S01. The 80 new jobs are proposed and open. D and W work sometimes share an acceptance run. Do not estimate that effort twice. [Roadmap](ROADMAP.md) sets the priority between sections. Complete prerequisites within each phase first. A site trial is evidence for that site only.
+**124 IDs** across the register, including six optional ideas and the sampled S01. The 80 world and polish briefs include both implemented and proposed work. D and W work sometimes share an acceptance run. Do not estimate that effort twice. [Roadmap](ROADMAP.md) sets the priority between sections. Complete prerequisites within each phase first. A site trial is evidence for that site only.
 
-Open unless marked built or proposed. Work top to bottom within each priority, taking the first job whose dependencies are met. A failed safeguard moves ahead of new work. Priorities are recommended here. [Original scope](checks/stages.md) remains attached to every S job. [QA](docs/QA.md) defines evidence. Close with a dated commit, observed result and outstanding limitations.
+Use dated checks to distinguish sampled milestones from full acceptance. Work top to bottom within each priority, taking the first job whose dependencies are met. A failed safeguard moves ahead of new work. Priorities are recommended here. [Original scope](checks/stages.md) remains attached to every S job. [QA](docs/QA.md) defines evidence. Close with a dated commit, observed result and outstanding limitations.
 
 ## P0 · Protect existing play
 
@@ -47,7 +47,7 @@ Open unless marked built or proposed. Work top to bottom within each priority, t
 | Q11 | All roads · circuit, stations, register | S11, Q04 | Fill [coverage](docs/COVERAGE.md) with uninterrupted out-and-back evidence for each desk. Include gates, forks, clerk, preparation, delivery and marker. |
 | Q12 | Trade and progression · roadLeaves, register | Q04 | Test thresholds on both sides, all 12 vendors, stale quotes, fitting twice, no overspend, service at 35,999/36,000 seconds and three-run cart. |
 | Q13 | Care and crafting · keeper, distil, simples | Q05 | Check all eight herbs, substitutions, four recipes, spoilage, storage full, timer refresh, interrupted washing, wet drying and two rolls. No free sheets from rest. |
-| Q14 | Fire and forestry · timber, forest, homestead | Q06 | All eight fuels, pile reorder, eight-slot cap, partial cuts, stump and 512-slot pressure. Verify 12 local oaks independently and recovery after leaving. |
+| Q14 | Fire and forestry · timber, forest, homestead | Q06 | All eight fuels, pile reorder, six carried, ten on the rack, five in the fire, partial cuts, stump and 512-slot pressure. Verify 12 local oaks independently and recovery after leaving. |
 | Q15 | Exposure and repairs · cells, hydro, footingWeather | Q06 | Match dry, wet, frozen, snow and thaw. Compare ford vs deep crossing, repaired vs muddy ruts, shelter, clothing, sprint and recovery. |
 | Q16 | Long-term balance · register, roadLeaves | Q11, Q12 | Compare real minutes, coins, stock, field walk and duty by band and load. Report time to each vehicle and propose changes separately. |
 

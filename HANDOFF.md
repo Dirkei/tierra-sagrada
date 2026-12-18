@@ -1,4 +1,14 @@
-# Tierra Sagrada · First district handoff
+# Tierra Sagrada · P12 handoff
+
+GitHub incorporates Spawn **08e4a0e** (architecture), including **1509243** ([Savi’s report](checks/codex-handoff-2026-12-18.md)) and **79e3d89** ([P12 mortar](checks/mortar.md)). The comparison in that report predates this reconciliation. All Spawn paths match except [the journey ledger](docs/COVERAGE.md), which combines the earlier GitHub evidence and the Q11 supplement. Keep GitHub tooling and planning separate from Spawn.
+
+[Works](jobs.js) has 50 sampled rows including two S11 checks. **P13 · Glance before handoff** is unassigned. Coordinate ownership with the creator before beginning. Trace the existing worker and parcel sequence. Check gaze before transfer and release on departure, interrupted reaches, occupied stops, rain and return. Verify the parcel count. Leave rewards and P14 alone.
+
+Q11 covers 24 equipped automated returns. S11 now includes simultaneous heavy rain and service at all 24 desks. Q07 still needs an uncoached player. Q09, W08, physical device performance, stationary audio, rights review and Q19 remain open. See [QA](docs/QA.md). No release. Refresh both origins before work.
+
+## Historical notes through Q08
+
+The following snapshots preserve earlier decisions. Their next steps and references to private GitHub are historical.
 
 John wants ordered W01 onwards, Las Eras, mill and sheepfold brought to life, tested as we go, private GitHub kept current. No release. Check both origins before editing. GitHub source of truth in D:\Tierra Sagrada\source, playable clone in D:\Tierra Sagrada\tierra-sagrada. Follow AGENTS.md there, read spawn ref, use spawn doing and preview. Listener and private previews stopped. Restart the world chat listener if needed.
 

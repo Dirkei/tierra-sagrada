@@ -1,0 +1,10 @@
+# S03 · Weather and impact effects · 18 Dec 2026
+
+From 4599711d0042. Desktop copies only. Weather offsets replay local conditions, not action timers. Positions, equipment, prior damage and animals staged. Not a new career, rejoin or device performance test.
+
+- One last axe blow at oak 1 on the dry clock 18080. One tree impact, 32 pieces, no water pieces, none left seven seconds after the stroke. No tree code changes.
+- Empty carriage at (0,82) with W for about 7.6 m. Replay 18080: no flying pieces or rings. At 19490 and 23000 observed mud and snow respectively, including wheel flecks; no water beads or rings. Started at ground height, not the initial low placement that snapped back to the parish. South from (0,253.4) under 18080: one water entry, 112 observed beads, peak 23 wake fronts, zero beads or fronts after stopping 2.1 s. Separate W and S crossing: 14 stride boundaries each way, 14 hoof accents each way and none between. Use actual previous signed travel instead of subtracting an unsigned step when backing.
+- Snow replay 1040 near (75,225). One first shake each: hare 14, large grazer 23, fox 13. Main coat fell to about 1.5%, rump to 56%, then rebuilt. Gust Z 1.91, 4.61, 2.00; mean launch Z +0.19, +0.44, +0.20 m/s. A second grazer shake followed a new alarm eight seconds later, not a double emission on the initial startle. Yard owl, replay 23000, staged takeoff: 9 flakes once airborne, none at rest, expired by 0.8 s; mantle recovered from 17% to 38% on leaving and returning, no second burst.
+- Snow replay 23000 at (−4,15.57). Before: after moving to (75,237), flame and flue remained active. After: pine lit with E, four strike batches and three breath batches. Three open drafts, one flame. Away: no draft, active flame effect, spark or hearth emitter; 1707.07 → 1705.20 seconds of fuel. On return: one flame, one flue, three drafts. Closing all vents removed the three drafts only. Keep the far chimney in view to 58 m, resume within 54 m. Not a measurement of GPU cost or all line-of-sight transitions.
+
+S04 next: audible contacts and concurrent playback. Existing human and device checks stay open.

@@ -1,4 +1,22 @@
 import {build,material} from 'lib/mesh'
 export {attributes} from 'lib/mesh'
-export const schema='bool',bounds=4,shader=material().replace('c.normal = worldNormal',`let h=max(v.at.y,0.);let bow=.022*h*h*(.68+.53*sin(camera.time*2.4+dot(c.at.xz,vec2f(.91,1.34))));c.at+=vec3f(squall.wind.x*bow,0.,squall.wind.y*bow);c.normal = worldNormal`)
-export function mesh(m){build(m,g=>{for(let i=0;i<21;i++){let a=i*2.4,x=.46*Math.sin(a),z=.45*Math.cos(a),h=.68+.34*Math.sin(i*15);g.color(.48+.08*Math.cos(i),.09,111);let u=.039*Math.cos(a),v=.039*Math.sin(a),m=[x*1.12,h*.54,z*1.16],l=[m[0]-u*.64,m[1],m[2]-v*.64],r=[m[0]+u*.64,m[1],m[2]+v*.64];g.quad([x-u,-.24,z-v],[x+u,-.24,z+v],r,l);g.color(.58,.093,102);g.tri(l,r,[x*1.42,h,z*1.5]);if(i%4===0){g.cylinder([x,-.2,z],[x,h,z],.015,.009,5);g.color(.38,.068,49);g.cylinder([x,h-.16,z],[x,h+.025,z],.034,.026,6)}}})}
+export const schema='bool',bounds=4,shader=material().replace('c.normal = worldNormal',`c.at+=greenSway(c.at,toWorld(vec3f(0.),k),false,true);c.normal = worldNormal`)
+export function mesh(m){build(m,g=>{
+ for(let i=0;i<21;i++){
+  const a=i*2.4,d=.46*Math.sqrt((i+1)/21),s=Math.sin(a),c=Math.cos(a),x=d*s,z=d*c,h=.68+.34*Math.sin(i*15)
+  const section=(u,w)=>[-1,1].map(sign=>[x*(1+.54*u*u)+sign*c*w,h*u,z*(1+.54*u*u)-sign*s*w])
+  let [l,r]=section(-.46,.023)
+  for(let j=0;j<3;j++){
+   const [L,R]=section(j*.34,[.032,.029,.018][j]);g.color(.37+.079*j+.06*c,.086,107+j*2);g.quad(l,r,R,L);l=L;r=R
+  }
+  g.tri(l,r,section(1,0)[0])
+  if(i%4)continue
+  // A deep brown female spike tapers to the exposed central stem.
+  const ring=(y,radius)=>Array.from({length:9},(_,j)=>[x+radius*Math.cos(j*6.283185/9),y,z+radius*Math.sin(j*6.283185/9)])
+  let prev=ring(-.2,.013)
+  for(const [y,radius,tone] of [[h-.17,.008,.53],[h-.157,.024,.32],[h-.14,.028,.38],[h+.007,.025,.395],[h+.024,.014,.46],[h+.026,.003,.44],[h+.068,0,.6]]){
+   const next=ring(y,radius);g.color(tone+.027*c,.073,radius===.008?104:51)
+   for(let j=0;j<9;j++){const n=(j+1)%9;if(radius)g.quad(prev[j],prev[n],next[n],next[j]);else g.tri(prev[j],prev[n],next[j])}prev=next
+  }
+ }
+})}

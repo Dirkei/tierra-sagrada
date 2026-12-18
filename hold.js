@@ -19,7 +19,9 @@ let last=0,drift=0,breath=0
 export function steady(t,p,r,dt){
  const delta=r.y-last;last=r.y
  if(!grips.length||t.doze||t.reverie){drift=breath=0;return}
- const amount=me.reduceMotion?0:feel.hold.carrySway.value*.01
+ let amount=.22
+ if(me.reduceMotion)amount=0
+ else for(const setting of having('hold')){amount=setting.hold.carrySway.value*.01;break}
  drift=Math.max(-.078,Math.min(.078,drift-Math.atan2(Math.sin(delta),Math.cos(delta))*.24))*Math.exp(-dt*11)
  breath+=(Math.min(1,Math.hypot(t.velocity?.x||0,t.velocity?.z||0)*.5)-breath)*(1-Math.exp(-dt*6))
  const a=r.y+amount*drift,c=Math.cos(a),s=Math.sin(a),bob=amount*breath*.018*Math.sin(time.now*5)

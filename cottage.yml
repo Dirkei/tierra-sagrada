@@ -1,5 +1,5 @@
 keeperHouse:
-  at: [1,-5.5,0,15.5]
+  at: [1, -5.5451815, 2.220446e-16, 15.485571]
   cottage: true
   passable: true
 candil:

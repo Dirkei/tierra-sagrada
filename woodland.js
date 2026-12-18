@@ -3,7 +3,7 @@ export const surfaces={bark:'cdn/texture-dark-oak-bark-deep-vertical-cracks-lich
 function dice(n){return ()=> (n=n*16807%2147483647)/2147483647}
 export const textures={silva:{source:'cdn/value.780800d06d8beba65e422673c24f633d930ed03c369e0d43e400b19d7a526b00.png'}}
 // species 0 encina, 1 pinaster, 2 pinea, 3 willow, 4 alder, 5 scrub, 6 narrow quejigo, 7 cuttable
-export function tree(g,id,D,terrain=false,trim=0){
+export function tree(g,id,D,terrain=false,trim=0,detailAt=null){
  const k=id>>2,v=id%4,r=dice(45251+id*27119),u=dice(3531+id*319),pine=k===1||k===2,umbrella=k===2,wet=k===3||k===4,low=k===5,narrow=k===6,cut=k===7
  const tile=pine?1:wet?k-1:narrow||low&&v%2?4:low?5:0
  const H=([6,10,8,6.3,8,3.15,7,4.5][k])*(.89+.068*v),W=[3.3,3,3.8,2.4,2,1.45,1.13,2][k]*(v===2?.88:1),R=[.255,.26,.26,.24,.24,.19,.18,.23][k],base=H*(pine?umbrella?.57:.37:low?.12:wet?.22:.31),dx=(r()-.55)*W*.31
@@ -23,27 +23,32 @@ export function tree(g,id,D,terrain=false,trim=0){
  if(i<Math.ceil(trim*N/4))continue
  bark();if(D===2){
  // Two crossing tapered strips at skyline scale, not closed six-ended solids.
- for(let f of [a+1.57,a]){let x=R*.49;g.quad(pt(p,f,x,0),pt(p,f,-x,0),pt(b,f,-.021,0),pt(b,f,.021,0))}
+ for(let f of [a+1.57,a]){let x=R*(.61-.28*t),m=pt(q,f,R*.32,0),n=pt(q,f,-R*.32,0);g.quad(pt(p,f,x,0),pt(p,f,-x,0),n,m);g.quad(m,n,pt(b,f,-.021,0),pt(b,f,.021,0))}
  }else if(D===1){g.tube([p,q,b],[R*(.61-.28*t),R*.32,.021],4)}else {
  let heel=pt(p,a+.31,d*.19,(y-p[1])*.14+.11),crook=pt(q,a+.09,d*.23,(y-q[1])*.62)
  g.tube([p,heel,q,crook,b],[R*(.61-.28*t),R*(.46-.16*t),R*.32,R*.17,.021],8)
- if(i%2===0){let spur=pt(heel,a-1.12,.28,.22);g.tube([heel,spur,pt(spur,a-.57,.24,.17)],[R*.25,.033,.009],5)}
+ if(i%2===0){g.save();detailAt?.(g,heel,i,0);let spur=pt(heel,a-1.12,.28,.22);g.tube([heel,spur,pt(spur,a-.57,.24,.17)],[R*.25,.033,.009],5);g.restore()}
  }
  // Identical shoulders and terminal sprays across all three distances.
- for(let j=0;j<(D===0?6:D===1?5:4);j++){
+ for(let j=0;j<(D===0?6:5);j++){
  const rand=dice(7753+id*739331+i*120113+j*33149),f=a+j*2.4+.47*rand(),L=.79+.16*t+.18*rand()
  const P=pt(b,f,w*(.37+.29*rand()),h*(.97*rand()-.39)),m=pt(P,f,-.26*w,-.19*h)
- const tag=(8+Math.round(6*t))/255,S=(j<4?.59:.44)*(D===2?1.13:D===1?1.09:1.04),pitch=.27+1.28*rand(),tilt=rand()-.5
+ const tag=(8+Math.round(6*t))/255,S=cut?.53:(j<4?.614:.458),pitch=.27+1.28*rand(),tilt=rand()-.5
+ // Keep the five broad sprays in every silhouette. The spare sixth
+ // carries only close shoots; it folds all the way back to its fork.
+ const root=j%3?b:q
  if(D===0){
- g.tube([j%3?b:q,m,P],[.037,.017,.005],4)
- if(!cut){g.save();g.surface(null);g.metalness(terrain?tag:29/255)
+ g.save();if(j===5)detailAt?.(g,root,i,j)
+ g.tube([root,m,P],[.037,.017,.005],4);g.restore()
+ if(!cut){g.save();detailAt?.(g,j===5?root:m,i,j);g.surface(null);g.metalness(terrain?tag:29/255)
  for(let n=0;n<(pine?9:4);n++){
  let A=f+n*2.4,T=m.map((v,k)=>v+(P[k]-v)*(.36+.64*rand())),e=pine?.21:.119,U=pt(T,A,e,.14*rand()),M=pt(T,A,e*.55,.075),B=pt(M,A+1.57,pine?.012:.041,-.032),C=pt(M,A-1.57,pine?.012:.041,-.032)
  g.color(.4+.19*rand(),.089,pine?134:113);g.tri(T,B,M);g.tri(T,M,C);g.tri(M,B,U);g.tri(M,U,C)
  }g.restore()}}
+ else if(D===1){let l=pt(m,f+1.57,.018,0),r=pt(m,f-1.57,.018,0);g.quad(pt(root,f+1.57,.036,0),pt(root,f-1.57,.036,0),r,l);g.tri(l,r,P)}
  if(cut&&D===0){
  // Break the low, eye-level sprays into arching shoots with individual blades.
- g.save();g.surface(null);g.metalness(terrain?tag:29/255)
+ g.save();detailAt?.(g,j===5?root:P,i,j);g.surface(null);g.metalness(terrain?tag:29/255)
  for(let side of [j%2?1:-1]){
  let dir=f+side*(.58+rand()*.73),rise=h*(.71*rand()-.27),end=pt(P,dir,w*.55,rise)
  g.color(.326,.057,58);g.cylinder(P,end,.012,.003,3)
@@ -54,8 +59,8 @@ export function tree(g,id,D,terrain=false,trim=0){
  g.tri(T,back,M);g.tri(back,mid,M);g.tri(mid,front,M);g.tri(front,U,M)
  }
  }}g.restore()
- if(j<5)fan(P,f,w*.53,h*.53,pitch,L,tilt,tag)
- }else fan(P,f,w*S,h*S,pitch,L,tilt,tag)
+ }
+ if(j<5)fan(P,f,w*S,h*S,pitch,L,tilt,tag)
  }
  }
 }

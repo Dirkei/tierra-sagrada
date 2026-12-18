@@ -15,7 +15,9 @@ export function mesh(m){build(m,g=>{
  // Footings, red earthen pavers and whitewashed upper walls
  wall();box(0,-.19,0,6,.196,5)
  for(let j=-5;j<=5;j++)for(let i=-6;i<=6;i++){
- paint('lime',.62+.06*sin(31*i+j*11),.081,49,1.1);box(i*.457,.007,j*.45,.453,.045,.446)}
+ // Recess mortar joints below the walking face. Narrow dressed edges
+ // catch the fire without long, ruler-straight alternating white seams.
+ paint('lime',.62+.06*sin(31*i+j*11),.081,49,1.1);box(i*.457,.003,j*.45,.452,.049,.445,.003)}
  for(let s of S){
  wall();box(2.78*s,0,0,.44,.63,4.94,.014)
  lime();box(2.78*s,.63,0,.41,2.03,4.92,.01)
@@ -66,9 +68,32 @@ export function mesh(m){build(m,g=>{
  for(let s of S)for(let i=0;i<4;i++){lime(.74+.09*cos(i*4+s));box(s*.695,.183+i*.228,-.095,.26,.228,.86,.016)}
  oak(.7);box(0,1.09,-.102,1.79,.179,.923,.017);lime();box(0,1.26,-.11,1.845,.09,.97,.013)
  g.hull(S.flatMap(s=>S.flatMap(k=>[[s*.844,1.35,-.1+k*.427],[s*.32,2.28,k*.293]])))
- wall();box(0,2.26,0,.65,2.08,.59);lime(.76);box(0,4.28,0,.78,.108,.73,.016)
- for(let s of S)for(let k of S)box(.25*s,4.37,.23*k,.113,.2,.11,.01)
- clay();box(0,4.53,0,.817,.07,.77,.014)
+ wall();box(0,2.26,0,.65,2.014,.59)
+ // P11. A hollow fired-clay crown set into the lime curb. The inner lip
+ // and wind-streaked shoulders retain old carbon even when the bed is cold.
+ const course=(y,x,z,b)=>[[-x+b,y,-z],[x-b,y,-z],[x,y,-z+b],[x,y,z-b],[x-b,y,z],[-x+b,y,z],[-x,y,z-b],[-x,y,-z+b]]
+ let prev=course(4.258,.321,.293,.026)
+ for(const [y,x,z,b,l] of [[4.292,.389,.362,.032,.7],[4.358,.389,.362,.032,.81],[4.387,.37,.344,.03,.69],[4.394,.299,.27,.048,.52],[4.427,.281,.254,.045,.71],[4.587,.249,.224,.043,.65],[4.6,.27,.245,.043,.53],[4.654,.27,.245,.043,.56],[4.669,.255,.23,.039,.43],[4.668,.185,.16,.03,.32],[4.636,.174,.149,.03,.21],[4.274,.15,.128,.025,.12]]){
+  const rim=course(y,x,z,b)
+  if(y<4.39&&y>4.28)lime(l);else if(y>=4.58||y<4.28)paint('lime',l,.047,42,.52);else clay(l)
+  for(let i=0;i<8;i++){let j=(i+1)%8;g.quad(prev[i],prev[j],rim[j],rim[i])}
+  prev=rim
+ }
+ paint(null,.116);for(let i=1;i<7;i++)g.tri(prev[0],prev[i],prev[i+1])
+ for(let side=0;side<4;side++){
+  g.save();g.rotate(0,side*PI*.5,0)
+  const z=side%2?.27:.245,w=side%2?.195:.218
+  // Uneven deposits just over the rolled edge and runnels on its tapered neck.
+  const streak=(i)=>.018+.014*sin(17*i+side)+.015*cos(i*7+side*3)
+  for(let i=0;i<15;i++){
+   const x=w*(i/7.5-1),X=x+w/7.5
+   paint('lime',.285+.042*sin(i*.63+side),.019,50,.41)
+   g.quad([x,4.655,z+.002],[X,4.655,z+.002],[X,4.644-streak(i+1),z+.002],[x,4.644-streak(i),z+.002])
+   if((i+side)%3===0){let h=.043+.077*(.5+.5*cos(7*i+side));paint('lime',.409,.035,52,.43)
+    g.tri([x,4.588,z-.018],[X,4.588,z-.018],[x+.012,4.588-h,z-.018+.20*h])}
+  }
+  g.restore()
+ }
  g.restore()
  // Shoulder-high shelf, carved cross, clay candil
  oak();box(-.49,1.172,1.915,.89,.074,.392,.011)

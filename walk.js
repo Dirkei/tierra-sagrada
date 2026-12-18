@@ -1,4 +1,3 @@
-import {boots} from './tread.js'
 import {sound} from 'lib/sound'
 import {plot} from "./register.js"
 import {footing} from "./footing.js"
@@ -111,6 +110,6 @@ export function step(own, dt) {
   }
   if (fell > SOFT && !go.airborne) {
     haptic(fell > HARD ? "heavy" : "soft");
-    if(k&&own.soil){boots(own);own.settle=time.now}
+    if(k&&own.soil){own.landing=Math.min(1,fell/HARD);own.settle=time.now}
   }
 }

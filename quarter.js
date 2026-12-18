@@ -1,3 +1,4 @@
+import {rimRadius,rubbedBlock,lipHeight} from './cantons.js'
 import {build,material} from 'lib/mesh'
 import {surfaces} from './grove.js'
 export {attributes} from 'lib/mesh'
@@ -88,7 +89,28 @@ if(k===31){
  for(let i=0;i<32;i++){
   if(i%8===0||i%8===7)continue
   const a=i*Math.PI/16
-  g.save();g.rotate(0,a,0);box(0,-.036,2.29,.435,.135,.23,.023);g.restore()
+  g.save();g.rotate(0,a,0)
+  if(i!==rubbedBlock)box(0,-.036,rimRadius,.435,.135,.23,.023)
+  else{
+   // A shallow hollow across the leading sett; polish follows the wheel,
+   // with narrow dark scores and broken shoulders rather than a decal.
+   const cuts=[-.2175,-.192,-.129,-.055,-.042,-.034,.022,.029,.055,.129,.192,.2175]
+   function section(x){
+    const y=lipHeight(i,x)-(Math.abs(x)>.21?.023:0)
+    return [[-.115,-.104],[-.115,y-.024],[-.092,y],[.092,y],[.115,y-.024],[.115,-.104]].map(([z,h])=>[x,h,rimRadius+z])
+   }
+   let left=section(cuts[0]);g.flat()
+   for(let n=1;n<cuts.length;n++){
+    const right=section(cuts[n]),shine=n>=4&&n<=8
+    for(let j=0;j<5;j++){
+     mat('stone',j===0||j===4?.6:shine?(n===5||n===7?.54:1.2):n===3||n===9?.9:.72)
+     g.quad(left[j],left[j+1],right[j+1],right[j])
+    }
+    if(n===1||n===cuts.length-1){const edge=n===1?left:right;mat('stone',.64);for(let j=1;j<5;j++)g.tri(edge[0],edge[j],edge[j+1])}
+    left=right
+   }
+  }
+  g.restore()
  }
  return
 }
@@ -102,28 +124,54 @@ if(k===33||k===38){
   box(x,.42,0,.19,.19,1.63)
   rod([x,1.64,-.59],[x,2.39,.43],.073)
  }
- for(let n=-3;n<=3;n++)box(0,.57,n*.227,3.52,.112,.218)
- if(k===33)for(let n=0;n<5;n++)box(0,.78+n*.26,-.72,3.48,.235,.094)
- else {
-  // Lime over fieldstone. A stepped loss along the left reveals the bond.
-  mat('stone',.58)
-  box(0,1.19,-.728,3.46,2.55,.16)
-  mat('wall',.94)
-  const edge=[[-1.71,1.69],[-1.27,1.55],[-1.19,1.31],[-.87,1.26],
-   [-.97,1.03],[-.53,.97],[-.36,.72],[.39,.65]]
-  for(let i=1;i<edge.length;i++){
-   const [x,y]=edge[i-1],[X,Y]=edge[i]
-   g.quad([x,y,-.63],[X,Y,-.63],[X,2.46,-.63],[x,2.46,-.63])
+ for(let n=-3;n<=3;n++){
+  if(k!==38||n!==3){box(0,.57,n*.227,3.52,.112,.218);continue}
+  // Fresh loading board. Notch around the posts, bear on both .19 m crosspieces.
+  // The front is under the two turned-down runner ends. Deck and basket datum .626.
+  mat('oak',1.26)
+  const edge=[[-1.57,.676],[-1.395,.676],[-1.395,.572],[1.395,.572],[1.395,.676],[1.57,.676],[1.57,.784],[1.563,.793],[-1.563,.793],[-1.57,.784]]
+  function ring(y,bevel){return edge.map(([x,z])=>[x,y,z+(z<.7?bevel:-bevel)])}
+  let last=ring(.514,.006)
+  const face=p=>{g.quad(p[0],p[5],p[6],p[9]);g.quad(p[9],p[6],p[7],p[8]);g.quad(p[1],p[2],p[3],p[4])}
+  face(last)
+  for(const [y,b] of [[.52,0],[.616,0],[.626,.01]]){
+   const next=ring(y,b)
+   for(let i=0;i<edge.length;i++){const j=(i+1)%edge.length;g.quad(last[i],last[j],next[j],next[i])}
+   last=next
   }
-  box(1.05,1.555,-.64,1.32,1.81,.02,.004)
-  for(const [j,row] of [[.49,.52,.41,.61,.47],[.64,.42,.57],[.39,.5],[.48]].entries()){
-   let left=-1.72
-   for(const w of row){
-    mat('stone',.66+w*.36-j*.021)
-    box(left+w/2,.73+j*.245,-.624,w-.014,.234,.084,.028)
-    left+=w
+  face(last)
+  if(lod<=1){
+   g.surface(null)
+   // Shaved arris, feathered heartwood streaks and a tight knot on the long face.
+   g.color(.737,.092,73)
+   g.quad([-1.563,.616,.7931],[1.563,.616,.7931],[1.563,.626,.7831],[-1.563,.626,.7831])
+   for(let j=0;j<18;j++){
+    const x=-1.54+(j*13%18)*.145,y=.529+.0046*j,w=.23+.04*(j%6)
+    g.color(.53+.051*(j%4),.082,64)
+    g.tri([x,y,.7936],[x+w,y+.008,.7936],[x+w*.33,y+.009,.7936])
+   }
+   for(let j=0;j<3;j++){
+    g.color(.44+.15*(j%2),.081,59)
+    const p=a=>[.91+(.074-.024*j)*Math.cos(a),.565+(.022-.007*j)*Math.sin(a)+.004*Math.cos(a),.794+.0006*j]
+    for(let i=0;i<12;i++)g.tri([.91,.565,.794+.0006*j],p(i*Math.PI/6),p((i+1)*Math.PI/6))
+   }
+   for(const s of [-1,1]){
+    const x=s*1.48
+    for(let i=0;i<8;i++){
+     const a=i*Math.PI/4,b=(i+1)*Math.PI/4
+     const peg=(u,r,h)=>[x+r*Math.cos(u),h,.73+r*Math.sin(u)]
+     g.color(.32,.051,54);g.quad(peg(a,.027,.627),peg(b,.027,.627),peg(b,.02,.629),peg(a,.02,.629))
+     g.color(.48,.083,59);g.tri(peg(a,.02,.629),peg(b,.02,.629),[x,.629,.73])
+    }
    }
   }
+  mat('oak',.78)
+ }
+ if(k===33)for(let n=0;n<5;n++)box(0,.78+n*.26,-.72,3.48,.235,.094)
+ else {
+  // One wall. Run the break around its exposed end and back down to the yard.
+  mat('stone',.51);box(0,1.19,-.728,3.46,2.55,.16)
+  brokenLime(g,mat,lod)
   // Fresh right-hand brace with dark, through-pegged ends.
   mat('oak',.72)
   box(.87,1.219,-.57,1.12,.16,.132)
@@ -230,3 +278,73 @@ if(k===0||k===5||k===35){for(let i=0;i<5;i++){if(k===35&&i===2)continue;let x=i*
  mat('oak');for(let x of [-1.8,1.8])rod([x,-.5,0],[x,2.55,0],.075);rod([-2,2.43,0],[2,2.43,0],.087)
  for(let j=0;j<7;j++){let x=-1.5+j*.5;if(k===13||k===12){mat('oak');rod([x,2.44,0],[x,1.83,0],.015);dye(.46,k===12?116:58);g.cylinder([x,1.14,0],[x,1.93,0],.23,.05,9)}else{dye(.44+.18*(j%2),[25,245,73,140,34][(j+k)%5]);g.parametric((u,v)=>[x+.46*u,2.44-v*(1.25+.38*Math.sin(j)),.047*Math.sin(18*u+j)+.15*v*v],9,4)}}
 },surfaces,undefined,lod)}
+
+// P09 · Las Eras only. In face coordinates u measures from the west end;
+// d is the distance out from the bed. Keep all stone crowns below the lime.
+function brokenLime(g,mat,lod){
+ const close=lod<=1
+ const front=(u,y,d)=>[u-1.73,y,-.648+d],back=(u,y,d)=>[u-1.73,y,-.808-d]
+ const wrap=(u,y,d)=>[-1.73-d,y,-.648-u]
+ function render(p,edge){
+  for(let i=1;i<edge.length;i++){
+   const [a,h]=edge[i-1],[b,H]=edge[i]
+   mat('wall',.94)
+   g.quad(p(a,h,.078),p(b,H,.078),p(b,2.46,.078),p(a,2.46,.078))
+   mat('wall',.69)
+   g.quad(p(a,h,.078),p(b,H,.078),p(b,H+.011,.064),p(a,h+.011,.064))
+   mat('stone',.44)
+   g.quad(p(a,h+.011,.064),p(b,H+.011,.064),p(b,H+.025,-.003),p(a,h+.025,-.003))
+  }
+ }
+ render(front,[[0,1.69],[.39,1.585],[.46,1.61],[.51,1.35],[.69,1.29],[.705,1.19],[.83,1.22],[.89,1.05],[1.13,1.03],[1.17,.95],[1.28,.97],[1.39,.73],[1.71,.7],[1.81,.65],[3.46,.65]])
+ render(wrap,[[-.078,1.69],[.054,1.56],[.103,1.59],[.238,1.43]])
+ render(back,[[0,1.43],[.11,1.36],[.21,1.37],[.25,1.19],[.52,1.09],[.54,.91],[.61,.96],[.76,.83],[.78,.73],[.99,.72],[1.09,.55],[1.31,.51],[1.4,.29],[1.65,.21],[2.08,.22],[2.3,.165],[3.46,.155]])
+ // Battered limestone with clipped arrises. Individual beds, not a flat overlay.
+ function block(p,u,y,w,h,shade,depth){
+  const t=.013*Math.sin(17*u+41*y)
+  const edge=[[.012,.035],[.049,.009],[w-.058,.008],[w-.009,.05+t],[w-.012,h-.043],[w-.052+t,h-.012],[.052,h-.01],[.009,h-.056+t]]
+  const bottom=edge.map(([x,z])=>p(u+x,y+z,-.005))
+  const face=edge.map(([x,z])=>p(u+x*.93+w*.035,y+z*.85+h*.075,depth))
+  mat('stone',shade)
+  for(let i=0;i<8;i++){let j=(i+1)%8;g.quad(bottom[i],bottom[j],face[j],face[i])}
+  for(let i=1;i<7;i++)g.tri(face[0],face[i],face[i+1])
+ }
+ for(const [j,row] of [[.49,.52,.41,.51],[.64,.42,.38],[.39,.5],[.48],[.46]].entries()){
+  let u=0
+  for(const w of row){block(front,u,.61+j*.233,w,.233,.67+w*.37-j*.021,.052+.006*Math.sin(u*19+j));u+=w}
+ }
+ // Splash courses stop at the yard side. The dry shelf is 626 mm above grade.
+ for(const [j,row] of [[.43,.52,.45,.59,.36,.55,.56],[.61,.43,.46,.66,.45,.52,.33],[.38,.5,.35,.25],[.47,.29,.39],[.35,.49],[.56],[.28]].entries()){
+  let u=0
+  for(const w of row){block(back,u,j*.224-.04,w,.224,(j===0?.42:j===1?.61:.78)+.069*Math.sin(j+u*27),.047+.01*Math.sin(u*16+j));u+=w}
+  block(wrap,-.052,j*.224-.04,.264,.224,j<2?.45+j*.19:.74,.037)
+ }
+ if(!close)return
+ // Uneven dried earth fringe across the bottom of the surviving render.
+ const band=[[1.39,.32,.34],[1.53,.262,.348],[1.62,.227,.356],[1.75,.215,.307],[1.88,.216,.33],[2.08,.224,.279],[2.3,.168,.266],[2.44,.167,.223],[2.56,.165,.253],[2.88,.164,.197],[3.13,.16,.229],[3.46,.155,.176]]
+ mat('wall',.645)
+ for(let i=1;i<band.length;i++){
+  const [a,l,h]=band[i-1],[b,L,H]=band[i]
+  g.quad(back(a,l,.082),back(b,L,.082),back(b,H,.082),back(a,h,.082))
+ }
+ mat('soil',.81)
+ for(let i=0;i<31;i++){
+  const x=1.46+1.99*((i*19)%31)/31,y=.365-.066*(x-1.46)+.055*Math.sin(i*27),r=.006+.007*(1+Math.cos(i))
+  g.tri(back(x-r,y,.084),back(x+r,y-.005,.084),back(x+.003,y+r*1.57,.084))
+ }
+ // Split flakes: a chalk face over a darker, thicker bed. Keep the polished runners free.
+ function chip(x,y,z,r,a){
+  const rim=[]
+  for(let i=0;i<5;i++){
+   const b=a+i*1.257,s=r*(.87+.22*Math.sin(17*i+a))
+   rim.push([x+s*Math.cos(b),y+s*(.4+.14*Math.cos(b)),z+s*.68*Math.sin(b)])
+  }
+  mat('stone',.66)
+  for(let i=0;i<5;i++){
+   let p=rim[i],q=rim[(i+1)%5];g.quad(p,q,[q[0],y-.013,q[2]],[p[0],y-.013,p[2]])
+  }
+  mat('wall',1.03);for(let i=1;i<4;i++)g.tri(rim[0],rim[i],rim[i+1])
+ }
+ for(const [i,[x,z,r]] of [[-1.62,-.97,.114],[-1.84,-.94,.072],[-1.33,-1.046,.08],[-1.18,-.951,.048],[-1.5,-1.124,.038],[-1.03,-1.175,.034],[-1.87,-.69,.056],[-1.74,-1.2,.031],[-.86,-.99,.063],[-.68,-1.095,.025]].entries())chip(x,0,z,r,i*1.91)
+ for(const [i,[x,z,r]] of [[-1.27,-.46,.07],[-1.15,-.505,.039],[-1.31,-.336,.027],[-1.048,-.425,.05],[-.952,-.33,.023],[-1.19,-.288,.02]].entries())chip(x,.626,z,r,i*2.17)
+}

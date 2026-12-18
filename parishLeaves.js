@@ -4,7 +4,7 @@ import {pages} from './simples.js'
 
 const leaf=(title,sub,art,rows)=>({title,sub,art,rows})
 const link=(c,l,id,n=0,r='›',side=0)=>({l,r,tap:()=>c.go(id,n,side)})
-const rites=['Keep a light at her head.','Clear the east gutter, then lay the cord.','Lay linen for Inés. Take earlier remains to the stone chest.','Bring aromatics and help secure the winding sheet.']
+const rites=['Keep a light at her head.','Clear the east gutter, then lay the cord.','First visit Inés Martín’s grave with her daughter’s linen. Take the earlier bones from Sancha’s plot to the stone chest.','Bring aromatics and help secure the winding sheet.']
 const tools={Dig:'Spade',Fill:'Spade',Loosen:'Mattock',Mark:'Cord',Rig:'Slings',Lower:'Ropes',Check:'Slings',Scoop:'Basket',Light:'Taper',Drape:'Linen',Hone:'Stone'}
 function chapel(c){
  const {k,cases,primary}=c, day=k.day, done=day>=cases.length, i=c.id==='parishWill'?c.n:Math.min(day,3)
@@ -15,9 +15,11 @@ function chapel(c){
  if(i>day)rows.push('First keep the will of '+cases[day][0]+'.')
  else if(i===day||done){
   if(k.phaseRoad)rows.push(link(c,'Finish the signed writ','roads'))
-  else if(selected){
+  else if(selected&&(!done||i===k.visits%4)){
    rows.push({l:'Next · '+primary.label,r:tools[primary.label]||''},primary.title,primary.tip)
    rows.push({l:'Follow the task',r:'›',tap:()=>c.close()})
+  }else if(done&&selected){
+   rows.push('Next family visit · '+cases[k.visits%4][0])
   }else{
    rows.push(done?'Return for family requests after snow or thaw.':'Hold Read at the chapel table. Finish through the taper before signing a writ.')
    if(k.met||k.approach)rows.push('Choosing the chapel clears your unsigned approach.')
@@ -28,7 +30,8 @@ function chapel(c){
    }})
   }
  }
- return [leaf('Parish',day+' of 4 candles lit','church',[...list,link(c,'Road register','graves',0,String(k.burials)),link(c,'Accounts','accounts'),link(c,'Notes & controls','history')]),leaf(who,'Will '+(i+1)+' · '+state(i),'writ',rows)]
+ rows.push(link(c,'Behind the wills','historyNote',9))
+ return [leaf('Parish',day+' of 4 candles lit','church',[...list,link(c,'Road register','graves',0,String(k.burials)),link(c,'Accounts','accounts'),link(c,'Notes & controls','history')]),leaf(who,'Fiction · Will '+(i+1)+' · '+state(i),'writ',rows)]
 }
 
 // Only completed, legible road records can be visited. Never touch the job marker.

@@ -86,6 +86,8 @@ export function doorStep(t,k,dt,put,clear){
   k.hutHinge=h
   if(h===1||!k.hutOpen)t.pushingOut=false
  }
+ // Let the sound path follow the actual rotating boards, even at rest.
+ leaf.passable=false
  leaf.rotation.y=angle(h);t.doorDraw=k.hutHinge
 }
 export function doorJob(t,k,say){

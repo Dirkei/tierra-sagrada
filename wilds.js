@@ -1,3 +1,4 @@
+import {margin,husbanded,tended} from './heath.js'
 import {spaceFor} from './roots.js'
 import {bank,district} from './waters.js'
 import {column} from './land/ground.js'
@@ -48,7 +49,14 @@ function listen(p){
  echo=sound(calls[waterKind(source[1],source[3])],source,{gain:.36})
 }
 function fill(i,j){let seed=(Math.abs(i*7351+j*19391+71931)%2147483646)+1,r=()=> (seed=seed*16807%2147483647)/2147483647,arr=[]
- function put(x,z,props,f=1){let o=spawn({wilds:true,passable:true,at:[1,x,column(x,z),z],rotation:[0,r()*6.28,0],size:[f,f,f],...props});arr.push(o);return o}
+ function put(x,z,props,f=1){
+ // Draw yaw even for rejected sites, keeping the later candidates stable.
+ let yaw=r()*6.28,b=bank(x,z),rock=props.sierra===9,shrub=props.sierra===8
+ if(margin(x,z,b,(rock?2:shrub?1.32:.43)*f))return
+ if(!props.rushes&&husbanded(x,z)&&b>=7)return
+ let y=column(x,z)
+ if(!rock&&!props.rushes&&Math.hypot(column(x+1,z)-y,column(x,z+1)-y)>(shrub?1.05:.88))return
+ let o=spawn({wilds:true,passable:true,at:[1,x,y,z],rotation:[0,yaw,0],size:[f,f,f],...props});arr.push(o);return o}
  let X=i*24,Z=j*24,B=district(X,Z),density=[5,7,5,6,5,5][B]
  for(let l=0;l<density+9;l++){
  let x=X+r()*24,z=Z+r()*24,b=bank(x,z),f=.62+r()*.75,v=r(),a=r(),k=r();if(x*x+z*z<4096||reserve(x,z))continue
@@ -72,16 +80,16 @@ function fill(i,j){let seed=(Math.abs(i*7351+j*19391+71931)%2147483646)+1,r=()=>
   arr.surface=spawn({wilds:true,passable:true,at:[1,X+12,level(),Z+12],mere:true})
   arr.push(arr.surface)
  }
- arr.checked=5
+ arr.checked=6
  return arr
 }
 // Stream individual trunks on a separate wider ring. Independent seeds preserve other scenery.
 const belts=new Map()
 function stands(I,J){let rad=detail<.8?4:6,left=detail<.8?3:4
- for(let [key,b] of belts)if(Math.abs(b.i-I)>rad+1||Math.abs(b.j-J)>rad+1){for(let o of b)destroy(o);belts.delete(key)}
+ for(let [key,b] of belts)if(!b.habitat||Math.abs(b.i-I)>rad+1||Math.abs(b.j-J)>rad+1){for(let o of b)destroy(o);belts.delete(key)}
  for(let d=0;d<=rad&&left;d++)for(let i=I-d;i<=I+d&&left;i++)for(let j=J-d;j<=J+d&&left;j++){
  if(Math.max(Math.abs(i-I),Math.abs(j-J))!==d)continue;let key=i+':'+j;if(belts.has(key))continue
- let b=[];b.i=i;b.j=j;belts.set(key,b);left--
+ let b=[];b.habitat=true;b.i=i;b.j=j;belts.set(key,b);left--
  let seed=Math.abs(i*7283+j*31957+14321)+1,r=()=> (seed=seed*16807%2147483647)/2147483647
  for(let n=0;n<9;n++){let x=Math.fround(i*24+n%3*8+1+6*r()),z=Math.fround(j*24+Math.floor(n/3)*8+1+6*r()),a=r(),turn=r()*6.28
  if(x*x+z*z<12321||stand(x,z)<.02)continue
@@ -103,6 +111,17 @@ function blocked(x,z){for(const o of near([1,x,column(x,z),z],6,'at')){
  if(w&&Math.hypot(o.at.x-x,o.at.z-z)<1.22+w*o.size.x)return true
  }return false}
 function herbBed(x,z){return bank(x,z)>.65&&depthAt(x,z)===0}
+// A site stays the same through a storm or harvest. Soil and drainage, not
+// today's shower, decide which herb regrows at the stored grid coordinates.
+export function flora(i,j,x,z){
+ const h=Math.abs(i*7+j*11+district(x,z))%8,b=bank(x,z),y=column(x,z)
+ const grade=Math.hypot(column(x+1,z)-y,column(x,z+1)-y)
+ if(grade>.88||tended(x,z)||b<4&&margin(x,z,b,.38))return -1
+ if(b<6)return [1,5,7][h%3]
+ if(husbanded(x,z)===2)return [3,1,7,5][h%4]
+ if(grade>.41||sandy(x,z)>.44)return [0,2,4,6][h%4]
+ return h
+}
 let refreshed=false
 export function step(dt){if(!mainCamera||time.now<scan)return;scan=time.now+.15
  let p=mainCamera.at,I=Math.floor(p.x/24),J=Math.floor(p.z/24),radius=detail<.8?2:3,budget=radius
@@ -113,22 +132,29 @@ export function step(dt){if(!mainCamera||time.now<scan)return;scan=time.now+.15
   for(let o of harvest.values())destroy(o);harvest.clear();lastX=Infinity;refreshed=true
  }
  const h=level()
- for(let [key,A] of wildTiles){if(A.checked!==5||Math.abs(A.i-I)>radius||Math.abs(A.j-J)>radius){for(let o of A)destroy(o);wildTiles.delete(key)}else if(A.surface&&Math.abs(A.surface.at.y-h)>.000001)A.surface.at.y=h}
+ for(let [key,A] of wildTiles){if(A.checked!==6||Math.abs(A.i-I)>radius||Math.abs(A.j-J)>radius){for(let o of A)destroy(o);wildTiles.delete(key)}else if(A.surface&&Math.abs(A.surface.at.y-h)>.000001)A.surface.at.y=h}
  for(let n=0;n<=radius&&budget;n++)for(let i=I-n;i<=I+n&&budget;i++)for(let j=J-n;j<=J+n&&budget;j++){let key=i+':'+j;if(wildTiles.has(key)||Math.max(Math.abs(i-I),Math.abs(j-J))!==n)continue;let A=fill(i,j);A.i=i;A.j=j;wildTiles.set(key,A);budget--}
  let k;for(let t of having('keeper','player'))if(t.player===me){k=t.keeper;break}
  if(!k)return
  for(let [id,o] of harvest)if(Math.hypot(o.at.x-p.x,o.at.z-p.z)>27||!herbBed(o.at.x,o.at.z)||blocked(o.at.x,o.at.z)||cut(k,o.siteI,o.siteJ)){destroy(o);harvest.delete(id)}
- if(p.x*p.x+p.z*p.z<3969){for(let o of little)destroy(o);little=[];return}
+ if(p.x*p.x+p.z*p.z<3969){lastX=Infinity;for(let o of little)destroy(o);little=[];return}
  if(Math.abs(lastX-p.x)+Math.abs(lastZ-p.z)>1){lastX=p.x;lastZ=p.z
  for(let i=Math.floor(p.x/9)-2;i<=Math.floor(p.x/9)+2;i++)for(let j=Math.floor(p.z/9)-2;j<=Math.floor(p.z/9)+2;j++){
  let id=i+':'+j,[x,z]=site(i,j);if(x*x+z*z<4096||!herbBed(x,z)||reserve(x,z)||harvest.has(id)||Math.hypot(x-p.x,z-p.z)>23||cut(k,i,j)||blocked(x,z))continue
- let h=Math.abs(i*7+j*11+district(x,z))%8,o=spawn({wilds:true,passable:true,at:[1,x,column(x,z),z],size:[1.32,1.32,1.32],sierra:h<6?h:h+5});o.siteI=i;o.siteJ=j;harvest.set(id,o)}}
+ let h=flora(i,j,x,z);if(h<0)continue
+ let o=spawn({wilds:true,passable:true,at:[1,x,column(x,z),z],size:[1.32,1.32,1.32],sierra:h<6?h:h+5});o.siteI=i;o.siteJ=j;harvest.set(id,o)}}
  little=little.filter(o=>{if(!o.stranded&&Math.hypot(p.x-o.at.x,p.z-o.at.z)<30)return true;destroy(o);return false})
  if(little.length>=6)return
  let u=time.now*17,x=p.x+14*Math.sin(u),z=p.z+14*Math.cos(u)
  if(x*x+z*z<4096||reserve(x,z))return
  let kind=depthAt(x,z)>0?3:little.length<2?[0,4,5][Math.floor(u)%3]:[1,2,6][Math.floor(u)%3]
- if(!habitat(kind,x,z))return
+ if(!habitat(kind,x,z)||tended(x,z))return
+ // Let the grazers start on gentler margins and the fox near cover.
+ if(kind===0||kind===4||kind===5){
+  const y=column(x,z)
+  if(Math.hypot(column(x+1,z)-y,column(x,z+1)-y)>.59)return
+  if(kind===5&&(husbanded(x,z)===2||stand(x,z)<-.32)||kind===4&&stand(x,z)<-.19)return
+ }
  little.push(spawn({wilds:true,passable:true,at:[1,x,kind===3?h:column(x,z),z],rotation:[0,0,0],size:[1,1,1],visitor:kind}))
 }
 export function sprig(x,z,k){

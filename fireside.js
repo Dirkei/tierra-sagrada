@@ -80,7 +80,10 @@ export function drawFire(t,k,dt,put,clear,j,progress,working){
  let fuelFace=0;for(let m=0;m<k.laid;m++)fuelFace+=1-.81*smooth((spent(k,m)-.46)/.49)
  const load=striking?1:Math.max(.23,t.fireScale*(k.laid?fuelFace/k.laid:1)),rise=Math.sqrt(load)
  const radiance=(.18*glow+.82*fire+.08*starting+.038*breath+(striking?.032:0))*load*(.97+.26*flare+.105*sway)
- roomLight(radiance,k.hutHinge)
+ // Let the flame throw fast shadows, not pulse every wall in unison.
+ // Smooth only the broad reflected wash; never hold a phantom cold light.
+ t.stoneGlow=glow>0?mix(t.stoneGlow??radiance,radiance,1-Math.exp(-dt*3.6)):0
+ roomLight(t.stoneGlow,k.hutHinge)
  // Three spans per billet. Until the grain fails they share support;
  // afterwards each accelerates independently and rests on the layer below.
  const prior=t.restingWood||{};const heights={};t.restingWood=heights
@@ -130,12 +133,23 @@ export function drawFire(t,k,dt,put,clear,j,progress,working){
  }else{for(const key of ['stone','steel','flintHand1','flintHand-1'])clear(key)}
  if(working&&striking&&u>.55){let b=Math.floor((u-.55)*6.64)+5;if(b>beat){beat=b;audio(blow,.42);burst(-4,.259,16.91,2,.42)}}
  if(k.ash>0||k.heat){let ash=put('ash',{tinder:5},-4,.214,17.15);ash.size.y=.16+1.12*Math.max(k.ash,k.laid?spent(k,0):0)}else clear('ash')
- if(glow>0){let c=put('red',{tinder:6},-4,.225,17.045);const spread=hot*.72*rise+.18;c.size=[spread,.17+.84*glow*pulse,spread];c.at.z=16.93+.135*hot
+ // Burn and settle wood on the same clock everywhere. Keep the visible chimney
+ // on the approach, but retire its moving light, flame and smoke beyond the croft.
+ const inView=Math.hypot(p.x+4,p.z-17)<(t.hearthVisible?58:54)
+ t.hearthVisible=inView
+ if(glow>0&&inView){let c=put('red',{tinder:6},-4,.225,17.045);const spread=hot*.72*rise+.18;c.size=[spread,.17+.84*glow*pulse,spread];c.at.z=16.93+.135*hot
   if(fire>.001){let tongues=put('tongues',{firelick:true},-4,.275,17.045);tongues.at.z=17.16;tongues.size=[.67+.31*load,fire*(.16+.87*rise)*(.96+.095*flare),.66+.29*load]}else clear('tongues')
   let f=put('flame',{'fx/emit':{fire:.1,smoke:.01,push:[0,.89,0]},'light/lamp':{intensity:.01,range:4.4,castShadow:true},color:[.76,.18,46]},-4,.46,16.98,{size:[.41,.25,.29]})
   f.at.x=-4+.137*sway*(.21+.79*fire);f.at.y=.41+.12*load+.096*flare*(.24+.76*fire);f.at.z=16.89+.047*sway*fire;f.fx.emit.fire=(.029*fire*load+.02*starting)*pulse;f.fx.emit.smoke=.008*glow*(1.3-fire)
   f.color=[.797,.154,54];f.light.lamp.range=5.6;f.light.lamp.steady=1.32*load*glow;f.light.lamp.intensity=1.32*radiance
-  if(k.heat>0){let smoke=put('flue',{'fx/emit':{smoke:.36,push:[.32,1.67,.24]}},-4,4.65,17.25,{size:[.44,.53,.43]});smoke.fx.emit.smoke=glow*(.53-.19*fire)}
+  if(k.heat>0){
+   // Match the open throat at local (1.5,4.669,1.75). Re-seat an already
+   // burning keeper's cached emitter once, without relighting the bed.
+   const smoke=put('flue',{'fx/emit':{smoke:.36,push:[0,1.67,0]}},-4.0451815,4.716,17.235571,{size:[.29,.21,.25]})
+   if(smoke.at.y<4.7){smoke.at=[1,-4.0451815,4.716,17.235571];smoke.size=[.29,.21,.25];smoke.fx.emit.push=[0,1.67,0]}
+   if(!smoke.kiln)smoke.kiln=true
+   smoke.fx.emit.smoke=glow*(.53-.19*fire)*pulse
+  }else clear('flue')
  }else{clear('tongues');clear('red');clear('flame');clear('flue')}
  if(near&&k.firing){
   if(!crackle)crackle=sound('cdn/sfx-soft-wood-fire-hearth-crackling-loop.mp3',[1,-4,.42,16.9],{gain:.26,loop:true})

@@ -23,7 +23,10 @@ function refresh(x,z){
  else if(o.quarter===34)add(o,1.52,1.21,2.9,-.186,-.37)
  for(const o of near(at,23,'stations','procession')){
   const k=o.procession
-  if(k<4)add(o,1.56,1,2.52,0)
+  if(k<4){const style=Math.floor(Math.abs(o.at.x)*.39+Math.abs(o.at.z)*.71)%5
+   if(style===0||style===3)add(o,1.56,1,2.55,-.11)
+   else add(o,1.56,1,2.52,0)
+  }
   else if(k===4)add(o,1.76,1.8,1.98,1.14)
   else if(k===5)add(o,1.9,1.9,4.98,0)
   else if(k>=19&&k<=22)add(o,1.22,1.18,2.17,0)
@@ -76,12 +79,12 @@ const ramp=(x)=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
 let blocked=true
 // The cold part of each watch still governs breath and thaw.
 const gap=[0,0,0]
-let deposit=new Float32Array(6)
+const tileSnapshot=new Float32Array(6)
 const centres=[-5.5,-7.45,-3.55]
 let loss=0,wallRain=0,wallSnow=0,drift=0
 export function airLoss(){return loss}
 export function setApertures(k,dt){
- blocked=k.clog;deposit=k.sill
+ blocked=k.clog
  const c=climate(-5.5,12.86)
  gap[0]=ramp(k.hutHinge);gap[1]=ramp(k.swing[0]);gap[2]=ramp(k.swing[1])
  const gust=ramp(c.windZ/6)
@@ -102,6 +105,8 @@ export function settleTiles(k,dt){
   tiles[i+3]=Math.min(1,tiles[i+3]-thaw+dt*.09*snow)
   tiles[i]=Math.min(1,Math.max(0,tiles[i]+.68*thaw+dt*(.11*rain-dry)))
  }
+ // Climate can be sampled between keepers. Never retain a departed keeper's array.
+ for(let i=0;i<6;i++)tileSnapshot[i]=tiles[i]
 }
 function tongue(x,z,i,reach){
  const dz=Math.max(0,z-13.38),dx=Math.abs(x-centres[i]-drift*dz)
@@ -117,7 +122,7 @@ export function climate(x,z,outside=false){
   let fall=0,patch=0,ice=0
   for(let i=0;i<3;i++){
    const at=tongue(x,z,i,wallSnow>0?2.24:1.48)
-   fall=Math.max(fall,gap[i]*at);patch=Math.max(patch,deposit[i]*tongue(x,z,i,1.55));ice=Math.max(ice,deposit[i+3]*tongue(x,z,i,2.24))
+   fall=Math.max(fall,gap[i]*at);patch=Math.max(patch,tileSnapshot[i]*tongue(x,z,i,1.55));ice=Math.max(ice,tileSnapshot[i+3]*tongue(x,z,i,2.24))
   }
   return {roof,rain:wallRain*fall,flurry:wallSnow*fall,wet:patch,snow:ice,windX:drift*10,windZ:gust*(2+4*rain)}
  }
@@ -211,7 +216,7 @@ export function step(dt){
  if(falling&&!closed)patch(x,z)
  if(precipitation.weather.draws!==draws)precipitation.weather.draws=draws
  state.set([t,flash,bx,bz,o.windX,o.windZ,dx,dz,o.rain,o.flurry,o.wet,o.snow,time.now%3600,hearth.light,gap[0],loss,
- gap[1],gap[2],wallRain,wallSnow,deposit[0],deposit[1],deposit[2],drift,deposit[3],deposit[4],deposit[5],0,blocked?1:0,count,ground,flash>0?column(bx,bz):0,falling?1:0,0,0,0]);gpu.writeBuffer(state)
+ gap[1],gap[2],wallRain,wallSnow,tileSnapshot[0],tileSnapshot[1],tileSnapshot[2],drift,tileSnapshot[3],tileSnapshot[4],tileSnapshot[5],0,blocked?1:0,count,ground,flash>0?column(bx,bz):0,falling?1:0,0,0,0]);gpu.writeBuffer(state)
 }
 export const schema={draws:'u16'}
 export const local=true

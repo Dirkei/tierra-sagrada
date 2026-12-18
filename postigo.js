@@ -26,14 +26,22 @@ export function mesh(m,lod){build(m,g=>{
 
 const centres=[-7.45,-3.55]
 export function windows(t,k,dt,put){
+ const house=having('cottage','at')[0]?.at
+ const cx=house?.x??-5.5,z=(house?.z??15.5)-2.048
+ const moved=t.frameX!==cx||t.frameZ!==z
+ t.frameX=cx;t.frameZ=z
  for(let i=0;i<2;i++){
   const key=i?"eastDraw":"westDraw"
-  if(t[key]===k.swing[i]&&k.swing[i]===(k.shutters&(1<<i)?1:0)&&(k.swing[i]===0||t.at.z<13.4||t.at.z>14.2))continue
+  if(!moved&&t[key]===k.swing[i]&&k.swing[i]===(k.shutters&(1<<i)?1:0)&&(k.swing[i]===0||t.at.z<13.4||t.at.z>14.2))continue
   const h=k.swing[i]=Math.max(0,Math.min(1,k.swing[i]+dt*(k.shutters&(1<<i)?1.18:-1.33)))
   t[key]=k.swing[i]
   const theta=h*h*(3-2*h)*1.83
+  // Mount on the actual timber reveal, even after a small builder adjustment.
+  const x=cx+(i?1.95:-1.95)
   for(let side of [-1,1]){
-   const leaf=put('postigo'+i+':'+side,{postigo:true},centres[i]+.394*side,1.55,13.452)
+   const leaf=put('postigo'+i+':'+side,{postigo:true},x+.394*side,1.55,z)
+   leaf.at.x=x+.394*side;leaf.at.z=z
+   leaf.passable=false
    leaf.size.x=-side;leaf.rotation.y=side*theta
   }
   // Keep heads out of the path of a moving casement, never the threshold.

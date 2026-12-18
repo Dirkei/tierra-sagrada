@@ -16,7 +16,7 @@ export const restTime=k=>Math.round(45+100*k.roomHeat)
 export const timberFields={armful:'u8',armKind:'u8',armSeed:'u16',pileSeed:'u16[10]',limbed:'u8[524]',splitHits:'u8[524]',coalTime:'f32',bedReady:'bool',logMark:'u16[5]',fuelLeft:'f32[5]',serialLog:'u16',roomHeat:'f32',longFire:'bool',potStart:'f32',pileKind:'u8[10]',fireKind:'u8[3]',upperLogs:'u8[2]',potKind:'u8',cutClock:'f32',cutAngle:'f32[512]',cutX:'f32[512]',cutZ:'f32[512]',cutEnd:'f32[512]',cutState:'u8[512]',oakLeft:'u8[12]'}
 export function store(k,n,type){let q=Math.min(n,10-k.wood);for(let i=0;i<q;i++){k.pileKind[k.wood]=type;k.wood++}return n-q}
 export function nextWood(k){return woods[k.wood?k.pileKind[k.wood-1]:0]}
-export function pileRows(k){return Array.from({length:k.wood},(_,i)=>{let j=k.wood-1-i,w=woods[k.pileKind[j]];return {l:(i?'':'Next · ')+w[0],r:fireTime(duration(w)),blue:true,tap:()=>{if(j>=k.wood)return;let seed=k.pileSeed[j];k.pileSeed[j]=k.pileSeed[k.wood-1];k.pileSeed[k.wood-1]=seed;let a=k.pileKind[j];k.pileKind[j]=k.pileKind[k.wood-1];k.pileKind[k.wood-1]=a}}})}
+export function pileRows(k,t){return Array.from({length:k.wood},(_,i)=>{let j=k.wood-1-i,w=woods[k.pileKind[j]];return {l:(i?'':'Next · ')+w[0],r:fireTime(duration(w)),blue:true,tap:()=>{if(j>=k.wood)return;let seed=k.pileSeed[j];k.pileSeed[j]=k.pileSeed[k.wood-1];k.pileSeed[k.wood-1]=seed;let a=k.pileKind[j];k.pileKind[j]=k.pileKind[k.wood-1];k.pileKind[k.wood-1]=a;t.racked=-1;t.coldKey=0}}})}
 
 // Keep the original three save slots. Upper logs are fresh until they drop.
 export const firePower=n=>[0,.34,.64,1,1.32,1.65][Math.min(5,n)]

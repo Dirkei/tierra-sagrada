@@ -1,3 +1,5 @@
+import {layout} from './courtPlan.js'
+import {margin,husbanded} from './heath.js'
 import {legs,roads,fork,road,clearing,hubs} from './circuit.js'
 import {districts,yards,workBounds} from './cantons.js'
 import {depthAt} from './hydro.js'
@@ -118,35 +120,8 @@ function grainWeather(p,people){
   grain.scrape=h+7.5
  }
 }
-function court(i){let [,x,z]=roads[i],d=districts[i],arr=[],seed=829+i*4513,R=()=>(seed=seed*16807%2147483647)/2147483647
- function put(u,v,k,a=0,f=1){if(k?.upland!==undefined||k>=20&&k<=30){let gap=(k?.upland!==undefined?3:k===23?4.9:k<=22?3.65:k>26?1:2.5)*f+1.65
- if(road(x+u,z+v)<gap){let [,,dx,dz]=legs[i][legs[i].length-1],side=u*dz-v*dx>0?1:-1;for(let n=0;n<18&&road(x+u,z+v)<gap;n++){u+=side*dz*.74;v-=side*dx*.74}if(road(x+u,z+v)<gap)return}}
- if(bank(x+u,z+v)<.48)return;let o=make(x+u,z+v,typeof k==='number'?{quarter:k}:k,a,f);arr.push(o);return o}
- for(let line of d[6].split(';')){let [kind,u,v,a]=line.split(' ');u=+u;v=+v;a=+a
- if(kind==='r'){for(let j=0;j<3;j++)put(u+j*2,v+j,24,-.46,.9-j*.19);continue}
- put(u,v,kind==='t'?{upland:0}:{h:20,b:21,v:22,c:23}[kind],a)
- let X=u-3.2*Math.sin(a)+1.86*Math.cos(a),Z=v-3.2*Math.cos(a)-1.86*Math.sin(a)
- if(Math.abs(X)>2.7&&Math.abs(Z)>2.6)put(X,Z,[28,29,30][(i+Math.floor(R()*3))%3],a,.72+R()*.38)
- }
- if(i===3){for(let s of [-1,1])for(let j=0;j<3;j++)put(s*(10.5+j*5),-12,25);put(-3.9,-9,3,1.45,1)}
- const craft=d[5],side=[1,2,6,7,10,13,15,17,19,20,23].includes(i)?1:-1
- let cx=side*5.4,cz=-3.9
- if([2,3,9,13,17,20,21].includes(i)){cx=-3.2;cz=3.2}
- if(i===19||i===20||i===23){cx=5;cz=3}
- if(i===8){cx=6;cz=-4}
- if(i===6||i===1){cx=5.9;cz=-4.1}
- if(i===14||i===15){cx=4.6;cz=-4.5}
- if(i===4){cx=3;cz=4}
- const yard=yards[i]
- if(yard){
-  for(const [kind,u,v,a] of yard.pieces)arr.push(make(x+u,z+v,{quarter:kind},a))
-  if(i===4)put(cx,cz,craft,Math.atan2(cx,cz),.93)
- }else{
- let focal=put(cx,cz,craft,Math.atan2(cx,cz),.93);if(focal){cx=focal.at.x-x;cz=focal.at.z-z}
- if(focal&&(craft===1||craft===14))put(cx,cz,{'fx/emit':{smoke:.23,push:[.4,.7,.05],lasts:3}},0).at.y+=2.48
- for(let j=0;j<5;j++){let a=j*1.37+i,u=cx+Math.sin(a)*2.53,v=cz+Math.cos(a)*2.53;if(Math.abs(u)>2&&Math.abs(v)>2.45)put(u,v,[30,28,29,29,30,26,28,29,30,27,29,29,30,28,27,30,28,27,27,27,28,28,27,28][i],a,.45+R()*.48)}
- for(let j=0;j<(i===5?6:3);j++){let a=i*.87+.1*R(),u=Math.sin(a)*10+Math.cos(a)*(j-1)*2.77,v=Math.cos(a)*10-Math.sin(a)*(j-1)*2.77;if(road(x+u,z+v)>3.9&&Math.abs(v)>2&&Math.abs(u)>4.6&&i!==3)put(u,v,i===5||i===0||i===23?26:24,a,.78+R()*.24)}
- }
+function court(i){let [,x,z]=roads[i],d=districts[i],arr=[],yard=yards[i]
+ const {cx,cz,R}=layout(i,(u,v,q,a,f)=>{const o=make(u,v,q,a,f);arr.push(o);return o})
  for(let j=0;j<d[2];j++){let lane=j%3,u=lane===0?-2.1-(j%5)*.48:lane===1?2.22+(j%4)*.71:0,v=lane===2?4.25:-2.45-1.71*Math.floor(j/3);if(lane===2)u=-4+Math.floor(j/3)*2.6
  if(yard)[u,v]=yard.stops[[3,0,2][j]??3]
  let o=person(x+u,z+v,i+j,0);arr.push(o);actors.push({o,i,j,cx:x+cx,cz:z+cz,x:x+u,z:z+v,a:lane===2?1.57:0,phase:R()*6.28,speed:.59+R()*.41})}
@@ -164,7 +139,9 @@ function hedges(i,j,x,z,dx,dz,len){let arr=[],seed=83+i*581+j*723,R=()=>(seed=se
  if(Math.abs(v)<185&&Math.abs(u)<150&&R()<.59)continue
  let f=R(),q=f<(woods?.47:.12)?{canopy:4*Math.floor(d[4]/4)+Math.floor(R()*4)}:f<.63?{sierra:8}:f<.81?{sierra:11+i%2}:{quarter:[27,28,26,27,27,26,28,29,24,27,27,26,27,26,27,27,28,27,27,27,24,27,27,28][i]}
  if(q.canopy!==undefined&&arr.some(o=>o.canopy!==undefined&&Math.hypot(o.at.x-u,o.at.z-v)<2))continue
- arr.push(make(u,v,q,q.quarter===26?Math.atan2(dx,dz)+1.57:R()*6.28,.66+R()*.63))}
+ const yaw=q.quarter===26?Math.atan2(dx,dz)+1.57:R()*6.28,scale=.66+R()*.63
+ if(margin(u,v,bank(u,v),q.sierra===8?1.3*scale:.56)||husbanded(u,v)&&q.sierra===8)continue
+ arr.push(make(u,v,q,yaw,scale))}
  return arr}
 const cries=['cdn/sfx-distant-sheep-bells-and-bleating-outdoors.mp3','cdn/sfx-small-flock-of-crows-flapping-and-cawing.mp3','cdn/sfx-several-distant-medieval-village-voices-murmur-in-spanish.mp3','cdn/sfx-short-lonely-pilgrim-bell-over-fields.mp3','cdn/sfx-bundle-of-wood-falling-from-a-cart.mp3']
 function encounter(p,i,x,z,dx,dz){let wet=climate(x,z).rain>.15,kind=wet&&Math.random()<.45?4:(Math.floor(Math.random()*5)+i)%5;let last=history.get(i)||[];for(let j=0;j<4&&(last.includes(kind)||kind===previous);j++)kind=(kind+1)%5;if(clearing(x,z)<10)kind=kind===0?1:kind===4?2:kind;previous=kind
@@ -324,7 +301,7 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
   l.dest=null;l.wait=h+.6;l.probe=0;o.errand='waiting';continue
  }
  const reach=l.dest[2]==='braid'?.24:l.i===0 ? .075 : .21
- if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(!yard&&l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'
+ if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(!yard&&l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let court=parcels.get(l.i);if(!court.delivery?.at)court.delivery=make(X+3.3,Z+2.6,{verge:5},0,.84);court.delivery.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'
  if(l.braid&&['receive','turn'].includes(l.stand[2]))l.wait=h+.58
  else if(l.goods)arriveTrade(l,h)
  else if(l.braid&&grain.passed&&l.stand[2]==='braid'){grain.sent=true;o.size.y=o.size.x;l.wait=h+1;sound(foldSound,o,{gain:.16})}
@@ -366,7 +343,22 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  if(time.now<scan)return;scan=time.now+.32;let wanted=new Set(),best=9,leg
  function keep(id,fn){wanted.add(id);if(!parcels.has(id))parcels.set(id,fn())}
  for(let i=0;i<24;i++){let [,x,z]=roads[i],dist=Math.hypot(x-p.x,z-p.z)
- if(dist<(i===3?230:138))keep(i,()=>court(i))
+ // Retire a three-second emitter left by an already loaded old court.
+ if(parcels.has(i)&&!parcels.get(i).ridge){const group=parcels.get(i);group.ridge=true;for(const o of group)if(o.at&&o['fx/emit']?.smoke)destroy(o)}
+ // Only one representation of each court. Distant groups have neither
+ // worker state nor footprints. Keep the kiln separate across the handoff.
+ const reach=i===3?230:138,far=i===3?820:540
+ if(dist<reach)keep(i,()=>court(i))
+ else if(dist<far)keep(24+i,()=>[make(x,z,{skyline:i})])
+ const craft=districts[i][5]
+ if(dist<far&&(craft===1||craft===14))keep(48+i,()=>{
+  const arr=[]
+  layout(i,(u,v,q,a,f)=>{
+   if(q.quarter===craft){const o=make(u,v,{kiln:true,'fx/emit':{smoke:.28,push:[.24,1.35,.07]}});o.at.y+=2.68*f;arr.push(o)}
+   return {at:{x:u,z:v}}
+  })
+  return arr
+ })
  if(dist<19&&!districts[i][2]&&!episode&&time.now>=rollAt){sound(cries[1],[1,x,12,z+6],{gain:.31});let birds=[];for(let n=0;n<7;n++)birds.push(make(x,z+6,{flock:1}));episode={i,objs:birds,x,z:z+6,a:0,dx:0,dz:1,kind:1,start:time.now,heard:true,n:7};rollAt=time.now+86}
  if(dist<23&&!episode&&time.now>=rollAt&&dist>9){
  // Leave room for the whole walking party beyond the cart apron.
@@ -383,7 +375,8 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  for(let j=Math.max(0,Math.floor((l-77)/32));j<=Math.min(Math.floor(len/32),Math.floor((l+77)/32));j++)keep(100+i*1000+m*100+j,()=>hedges(i,j,u,w,dx,dz,len))
  if(b<best&&l>12&&l<len-11){best=b;leg=[i,u,w,dx,dz,l,len]}}}
  if(leg&&!episode&&time.now>=rollAt){let [i,u,w,dx,dz,l,len]=leg,L=l+(mainCamera.rotation&&Math.cos(mainCamera.rotation.y)*dz+Math.sin(mainCamera.rotation.y)*dx>0?-1:1)*17,x=u+L*dx,z=w+L*dz;if(L>18&&L<len-12&&clearing(x,z)>12&&bank(x,z)>3&&!(z<57&&z> -78)){if(Math.random()<.54)encounter(p,i,x,z,dx,dz);else rollAt=time.now+10}}
- for(let [id,arr] of parcels)if(!wanted.has(id)){if(id===0){
+ for(let [id,arr] of parcels)if(!wanted.has(id)){if(arr.delivery?.at)destroy(arr.delivery)
+ if(id===0){
   if(grain.cloth)destroy(grain.cloth)
   grain.cloth=null;grain.o=null;grain.runner=null;grain.meet=0
  }if(id<24)actors=actors.filter(l=>{if(!arr.includes(l.o))return true;errands.set(l.i*32+l.j,[l.o.at.x,l.o.at.z,l.order,l.i===0?null:l.dest,!!l.bundle,Math.max(5,(l.until||0)-time.now),l.goods?{

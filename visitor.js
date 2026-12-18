@@ -67,7 +67,7 @@ export function step(t,dt){
  for(let turn of [0,.59,-.59,1.2,-1.2,2.6]){let u=Math.cos(angle+turn),v=Math.sin(angle+turn),x=p.x+L*u,z=p.z+L*v
  if(!habitat(k,x,z)||reserve(x,z)||!air&&!duck&&Math.abs(column(x,z)-p.y)>2)continue
  t.goal=[x,z];t.nextGoal=h+13;t.mode=panic?'escape':duck?'dabble':air?'forage':k===4?'hunt':'graze';t.pace=panic?(air?1.8:duck?1.4:4.1):air?.83:duck?.39:k===0?1.12:.82
- if(panic&&k===0&&t.snowy>.06&&t.coatLoad>.19){shed(t,p.y+.26,14);t.coatLoad=.015;t.scatterAt=h}break}
+ if(panic&&k===0&&t.snowy>.06&&t.coatLoad>.19&&h-(t.coatAt??-10)<1)shed(t,p.y+.26,14);break}
  }
  let x=p.x,z=p.z,advance=0
  if(t.goal){let dx=t.goal[0]-x,dz=t.goal[1]-z,l=Math.hypot(dx,dz),diff=Math.atan2(-dx,-dz)-t.rotation.y;t.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*11)

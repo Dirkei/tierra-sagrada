@@ -1,18 +1,18 @@
+import {sprigs} from './sprigs.js'
 import {build,material} from 'lib/mesh'
 import {surfaces} from './grove.js'
 export {surfaces};export {attributes} from 'lib/mesh'
-export const schema='u8',lods=[163,49],bounds=15,shader=material(surfaces)
+export const schema='u8',lods=[190,69],bounds=15,shader=material(surfaces).replace('c.normal = worldNormal',`
+ let plant=sierra(k);
+ if(size_y(k)>.5 && (plant<6. || plant==8. || plant==11. || plant==12.)){
+   c.at+=greenSway(c.at,toWorld(vec3f(0.),k),plant==8.,false);
+ }
+ c.normal = worldNormal`)
 export function mesh(m,lod,t){const k=t.sierra;build(m,g=>{
  let seed=187+k,r=()=> (seed=seed*16807%2147483647)/2147483647
  const ball=(x,y,z,a,b,c,n=6)=>g.sphere([x,y,z],[a,b,c],n)
  if(k===10){g.surface('stone',.83);for(let j=0;j<3;j++)for(let i=-2;i<=2;i++){if(j===2&&r()<.31)continue;let x=i*.46+.19*(j%2),y=j*.198;g.color(.73+r()*.27);g.box([x-.226,y-.092,-.214],[x+.224,y+.115,.19+r()*.06],.049)}return}
- if(k===11||k===12){for(let n=0;n<10;n++){let a=n*2.4,x=.23*Math.cos(a),z=.23*Math.sin(a),h=(.65+.42*r())*(k===11?.59:1);g.color(.57,.07,128);g.cylinder([0,0,0],[x,h,z],.009,.005,4);for(let j=0;j<6;j++){g.color(.59,.06,131);ball(x*.65+.06*Math.cos(j),h*.56+j*.028,z*.65+.06*Math.sin(j),k===11?.05:.017,.019,.086,5);g.color(.8,.16,k===11?295:91);ball(x+.047*Math.cos(j),h+(k===11?j*.028:0),z+.047*Math.sin(j),.031,.025,.03,5)}}return}
- if(k<6){for(let i=0;i<13;i++){
- let a=i*2.4,h=[.58,.42,.51,.36,.55,.47][k]*(.56+r()*.62),x=Math.sin(a)*.26*r(),z=Math.cos(a)*.26*r()
- g.color(.43,.09,126);g.cylinder([0,0,0],[x,h,z],.009,.004,4)
- for(let j=1;j<7;j++){g.save();g.translate(x*j/8,h*j/8,z*j/8);g.rotate(-.46,a+j*3,0);g.color(.39+r()*.21,.082,118+k*4);let w=[.012,.035,.048,.026,.014,.022][k];g.quad([0,0,0],[w,.018,.059],[0,.02,.125],[-w,.018,.059]);g.restore()}
- for(let j=0;j<5;j++){g.color(.78,.151,[278,350,325,75,290,56][k]);ball(x+.029*Math.sin(j*1.26),h+(k===4?j*.029:.005),z+.029*Math.cos(j*1.26),.028,.023,.028,5)}g.color(.83,.15,85);ball(x,h+.016,z,.019,.016,.019,5)
- }return}
+ if(k<6||k===11||k===12){sprigs(g,k,lod,r);return}
  if(k===9){g.surface('stone',1);g.color(.86);for(let i=0;i<5;i++)ball(r()*2-1,0,r()-.5,.4+r()*.6,.36+r(),.55,6);return}
  if(k!==8)return
  let H=.56

@@ -56,7 +56,7 @@ function showWarmth(t,k,hidden){
  fireClock??=box('display:none')
  fireClock.text=clock
  fireClock.style=clock?`position:absolute;pointer-events:none;left:${left+(pc?224:0)}px;top:${y+(pc?0:31)}px;background:#271910ed;color:#ffdf9a;border:1px solid #ac8656;border-radius:4px;padding:4px 8px;font:bold 13px Georgia;`:'display:none'
- warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:218px;height:29px;display:flex;align-items:center;justify-content:center;font:bold 14px Georgia;color:#fff5db;text-shadow:0 1px 2px #1d0902,0 0 4px #1d0902;border:2px solid #d4ab6c;border-radius:5px;box-shadow:0 0 0 1px #29160b,0 2px 5px #170b0799,inset 0 1px 4px #160900b3;background:linear-gradient(to bottom,#ffdc932e,transparent 45%,#210e064d),linear-gradient(to right,#ac4319 0%,#e99b30 ${value}%,#2b1c15 ${value}%);`
+ warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:218px;height:29px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:bold ${tier<4?12:14}px Georgia;color:#fff5db;text-shadow:0 1px 2px #1d0902,0 0 4px #1d0902;border:2px solid #d4ab6c;border-radius:5px;box-shadow:0 0 0 1px #29160b,0 2px 5px #170b0799,inset 0 1px 4px #160900b3;background:linear-gradient(to bottom,#ffdc932e,transparent 45%,#210e064d),linear-gradient(to right,#ac4319 0%,#e99b30 ${value}%,#2b1c15 ${value}%);`
 }
 export function hud(c){
  showWarmth(c.t,c.k,c.open||c.t.registerOpen)
@@ -77,7 +77,8 @@ export function hud(c){
  const inter=j.label==='Inter'&&near&&j.road&&k.route!==undefined
  const brakeText=inter&&j.tip.includes('Release')?(k.rite===1?'Brake set · hold again':k.sink>.28&&k.sink<.88?'Release now to brake':j.tip):k.stage===10&&near&&j.label==='Lower'?(k.v>.77?'Release to brake':k.v===0&&progress?'Stopped · hold to resume':j.tip):''
  if(pointer.touch||canvas.width>=600){
- if(lastHud!=='pc'){for(const b of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake])b.style='display:none';lastHud='pc'}
+ const mode=pointer.touch?'touch':'pc'
+ if(lastHud!==mode){for(const b of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake])b.style='display:none';lastHud=mode}
  const fire=j.brew?k.wood+' billets · '+(k.coal?Math.ceil(k.coal)+' s fire':'Cold pot'):j.fireAction?k.wood+' billets · '+fireTime(k.heat)+' · room '+Math.round(k.roomHeat*100)+'%':''
  const end=time.now<ending
  if(pointer.touch){

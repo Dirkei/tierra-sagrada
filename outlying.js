@@ -1,13 +1,14 @@
+import {margin} from './heath.js'
 import {reserve} from "./circuit.js"
 import {planting} from './planting.js'
 import {drove} from './land/ground.js'
 export const schema='bool'
-const pasture37=planting("outlying")
-let todo=[],plantIndex=0,seed=1486
+const pasture38=planting("outlying")
+let todo=[],pastureIndex=0,seed=1486
 const r=()=> (seed=seed*16807%2147483647)/2147483647
 import {spaceFor} from './roots.js'
 function plant(x,z,k,s,a){if(k===6||k===7){const r=(k===6?.26:.19)*s;if(!spaceFor(x,z,r)||todo.some(([u,v,t,f])=>(t===6||t===7)&&Math.hypot(x-u,z-v)<.65+1.12*(r+(t===6?.26:.19)*f)))return}todo.push([x,z,k,s,a])}
-export function step(){for(let n=0;n<8&&plantIndex<todo.length;n++){let [x,z,k,s,a]=todo[plantIndex++];if(reserve(x,z)||z>84)continue;pasture37.put(x,z,{sierra:k},a,s)}if(plantIndex===todo.length){pasture37.finish();plantIndex++}}
+export function step(){for(let n=0;n<8&&pastureIndex<todo.length;n++){let [x,z,k,s,a]=todo[pastureIndex++];if(reserve(x,z)||z>84||margin(x,z,99,(k===9?2:k===8?1.3:.55)*s))continue;pasture38.put(x,z,{sierra:k},a,s)}if(pastureIndex===todo.length){pasture38.finish();pastureIndex++}}
 // Clumps on the high pasture, rather than another concentric ring of trees.
 for(let i=0;i<52;i++){
  const a=i*2.4,d=46+62*r(),x=Math.cos(a)*d,z=Math.sin(a)*d

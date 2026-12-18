@@ -1,0 +1,5 @@
+# P05 · Las Eras cart turn · 18 December 2026
+
+Starting at Spawn 7bbf3feb967e. Public bfb94e37, WORK P05: a loaded wheel must reach the worn stone in an ordinary turn. Existing grain apron and ring remain passable. The hollow on the west approach is carved across block 25, beside the gap. Stone contact follows the raised blocks; soil stays in the gaps. No new collision or stored wear.
+
+Desktop copy: stage a loaded handcart (one passenger, road 0, phase 3, five burials) at (0.1,107.6), dry weather time 18080. Hold W and Control and steer toward (0.65,105) then (6.8,105) once z ≤ 105.1. No position corrections after departure. Observed the actual moving wheel at (3.609,105.392) over earth, (3.701,105.394) and (3.792,105.396) on the worn stone, then (3.883,105.397) back on earth. Hub rose 14 mm then 12 mm above its soil height; the groove bed is 12 mm above soil. End at (6.427,104.990), one still aboard. Centre sample stone, no soil yield; (3.71,105) Earth. Works showed P06. No claim about every rig or a distinct sound on this short crossing. Earlier-session scenery warning remains tracked separately.

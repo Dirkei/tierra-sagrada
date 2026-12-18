@@ -1,0 +1,7 @@
+# S14 · Distant settlements, 18 December 2026
+
+From 29c6e30ac862. Each court shares a placement plan between street props and one grouped, non-interactive skyline at distance. Existing street contact rules stay in charge. Same kiln source on either side of the change; it no longer expires after three seconds. No distant workers, duplicate collision, or new travel rules.
+
+Desktop copies, checks/ridges.js: `survey(clock,check)` with 90 seconds. Four staged samples per desk (28 m outside, 5 m inside, 13 m from desk, 6 m outside). All 24 generated finite nonempty silhouettes, with one group outside and none inside. Matched placements, scale and yaw of sampled street structures on both near visits, none at those coordinates outside. All three kiln sources matched through both transitions. Separately walked through the Peñalba change starting 144 m away, saw smoke beside the tower at 32 m. Towers seen from 60 m at Torrealba. Several natural ridge views were occluded by trees or terrain; these are not 24 uninterrupted walks or proof every silhouette is visible from every heading.
+
+`walls(hand,clock,check,look)`: initial test assumed an unshifted wall and missed the road clearance adjustment. Repeated against the actual westernmost curtain. Walking straight from 4.30 m away stopped at 0.88 m from the wall centre both before and after unloading. One wall, not all buildings, tested by hand. No phone performance measurement or creator verdict.

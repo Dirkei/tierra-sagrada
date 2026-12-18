@@ -60,6 +60,7 @@ export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
  for(const b of [dressing,gauge,pouch,...flasks])if(b.style!=='display:none')b.style='display:none'
  return
  }
+ if(leap&&leap.style!=='display:none')leap.style='display:none'
  if(pc){for(const b of [dressing,run,gauge,pouch,...flasks])if(b.style!=='display:none')b.style='display:none';return}
  const wide=pointer.touch&&canvas.width>canvas.height&&canvas.safeArea[3]<460
  const shift=wide?'transform:translate(-92px,92px);':''
