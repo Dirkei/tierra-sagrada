@@ -50,10 +50,11 @@ export const workBounds=[[1.22,.43],[1.77,.82],[1.14,.48],[1.65,.39],[1.65,.39],
 
 // Negative inside the worn area. The same edge controls soil and vegetation.
 export function yardEdge(i,u,v){
- const yard=yards[i]
- if(!yard)return 99
- const [a,b]=yard.center
- let edge=Math.min(Math.hypot(u-a,v-b)-yard.radius,
+ // Spawn also compiles this function to WGSL. Use scalar branches here.
+ if(i!==0&&i!==4&&i!==5)return 99
+ const a=i===0?6:i===4?-6:-7,b=i===0?-5:i===4?-2:0
+ const radius=i===0?2.46:i===4?2.55:2.5
+ let edge=Math.min(Math.hypot(u-a,v-b)-radius,
   Math.max(Math.abs(v-b)-.91,Math.abs(u-a*.5)-Math.abs(a*.5)),
   Math.max(Math.abs(u-a)-1.14,Math.abs(v-b)-3.74))
  if(i===4)edge=Math.min(edge,Math.max(Math.abs(v-.34*u)-.72,-u,u-6.6))

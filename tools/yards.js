@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import {yards,workBounds} from "../cantons.js"
+import {yards,workBounds,yardEdge} from "../cantons.js"
 import {roads,road} from "../circuit.js"
 import {bank} from "../waters.js"
 import {footing} from "../footing.js"
@@ -23,6 +23,12 @@ function path(x,z,start,end,label){
 assert.deepEqual(Object.keys(yards),["0","4","5"])
 for(const [id,yard] of Object.entries(yards)){
  const [name,x,z]=roads[id]
+ // Check the WGSL-compatible branches against the authored dimensions.
+ const [a,b]=yard.center
+ assert.equal(yardEdge(+id,a,b),-yard.radius)
+ for(const dz of [-.1,.1]){
+  assert(Math.abs(yardEdge(+id,a+Math.sign(a)*.1,b+dz)-(Math.hypot(.1,dz)-yard.radius))<1e-6)
+ }
  objects=yard.pieces.map(([quarter,u,v,y])=>({quarter,at:{x:x+u,z:z+v},size:{x:1},rotation:{y}}))
  for(const {quarter,at,rotation} of objects){
   if(quarter===31){assert(clear(at.x,at.z));continue}
