@@ -5,6 +5,7 @@
 | Evidence | Positive result | Limit |
 | --- | --- | --- |
 | Live dev opening, before architecture-only update 8e9f854 | [Frame at five seconds](arrival.jpg), valid player, 11.9 game seconds, W input and footstep sounds | No coordinate assertion, complete route, device benchmark or save test. |
+| [S02 light](S02.md) | Door seam fixed, 11 interaction checks and 22 route checks passed. | Staged desktop comparisons. Physical devices and independent review remain open. |
 | [Ground report](../checks/stages.md) and [contact protocol](../checks/contact.md) | Existing team reports 192 staged segments across 24 approaches and two Las Eras returns, one already loaded | Near-desk samples do not certify 24 journeys. These are inherited results. |
 | [Courtyard](../checks/court.md) | Later integrated replay covers five earlier wet gaps. Four saturated pairs improve foot multiplier from 0.847 to 0.960. Gate and tile stay dry. | Staged rainfall in an isolated copy. |
 | [Road checks](../checks/roads.md) | Camera positions and suggested action checks exist | A written procedure is not a recorded pass. |

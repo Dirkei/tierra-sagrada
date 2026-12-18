@@ -1,6 +1,6 @@
 # Production queue
 
-**[W04 grain bay tested](docs/life/W04.md) · S02 next · P01–04 in the build room.** [Field notes and limits](docs/life/COURTS.md). Q01–06 remain partially verified. [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
+**[S02 lighting tested](docs/S02.md) · Las Eras S11 trial next · P01–04 in the build room.** [Field notes and limits](docs/life/COURTS.md). Q01–06 remain partially verified. [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
 
 ## Find the work
 
@@ -32,7 +32,7 @@ Open unless marked built or proposed. Work top to bottom within each priority, t
 | ID | Work | Needs | Acceptance |
 | --- | --- | --- | --- |
 | Q07 | Uncoached opening · arrival, missal | Q01 | Record time and wrong turns until a new player finds south, speaks, signs, delivers and explains why the grave still matters. Fix demonstrated confusion. |
-| S02 | Light and cottage flicker · weather, hutdoor, fireside | Q06 | Reproduce and resolve door flicker. Compare all interiors and shelters, shutters, fire, lamps, floor, wall, shadows and river reflection under matched conditions. |
+| S02 | [Built and sampled](docs/S02.md) · Light and cottage flicker · weather, hutdoor, fireside | Q06 | Reproduce and resolve door flicker. Compare all interiors and shelters, shutters, fire, lamps, floor, wall, shadows and river reflection under matched conditions. |
 | S08 | Constraints · walk, tread, register | Q04 | Hinges, cart, pot, ropes and slope recover under reversal without entrapment or lost load. |
 | S09 | Action alignment · keeper, homestead | S08 | Approach doors, bench, herbs, tools, loads and graves from either side and off axis. Cancel and restart without snapping or ghost work. |
 | S11 | Service points · life, stations, register | S09 | All 24 clerks reachable in storms. Test occupied stations, release and fallback at benches and shelters. |
