@@ -44,11 +44,11 @@ function showWarmth(t,k,hidden){
  }
  const [sx,sy,w,h]=canvas.safeArea,pc=!pointer.touch&&canvas.width>=600
  const scale=pc?Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))):1
- const value=Math.round(100*k.roomHeat),clock=k.firing&&k.heat>0?(k.heat<=300?'Embers ':'Fire ')+fireTime(k.heat):'',key=['room',clock,value,sx,sy,scale,pc].join(':')
+ const value=Math.round(100*k.roomHeat),clock=k.firing&&k.heat>0?(k.heat<=300?'Embers ':'Fire ')+fireTime(k.heat):'',key=['room',clock,value,sx,sy,scale,pc,w,h].join(':')
  if(key===warmthKey)return
  warmthKey=key
  warmthMeter??=box('display:none')
- const left=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:106)
+ const left=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:w<610?191:112)
  warmthMeter.text='Home Warmth '+value+'%  '+['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][tier]+(tier<4?' → '+(tier+1)*25+'%':'')
  fireClock??=box('display:none')
  fireClock.text=clock
@@ -72,11 +72,19 @@ export function hud(c){
  const risk=warning(k)||(t.rejoin&&j.road?'Rejoining route':woolTip)
  const inter=j.label==='Inter'&&near&&j.road&&k.route!==undefined
  const brakeText=inter&&j.tip.includes('Release')?(k.rite===1?'Brake set · hold again':k.sink>.28&&k.sink<.88?'Release now to brake':j.tip):k.stage===10&&near&&j.label==='Lower'?(k.v>.77?'Release to brake':k.v===0&&progress?'Stopped · hold to resume':j.tip):''
- if(!pointer.touch&&canvas.width>=600){
+ if(pointer.touch||canvas.width>=600){
  if(lastHud!=='pc'){for(const b of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake])b.style='display:none';lastHud='pc'}
  const fire=j.brew?k.wood+' billets · '+(k.coal?Math.ceil(k.coal)+' s fire':'Cold pot'):j.fireAction?k.wood+' billets · '+fireTime(k.heat)+' · room '+Math.round(k.roomHeat*100)+'%':''
  const end=time.now<ending
- field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[risk,fire].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+' m · L resume':'',end);return controls
+ if(pointer.touch){
+ const [sx,sy,w,h]=canvas.safeArea,topM=sy+(w<610?96:17),bottomM=sy+h
+ function tap(b,x,y,width,text,on=true){const css=on?`position:absolute;left:${x}px;top:${y}px;width:${width}px;height:45px;${center}background:linear-gradient(#492a20f5,#231511ef);border:3px double #c69f60;color:#fff0c7;font:bold 15px Georgia;border-radius:6px;box-shadow:0 2px 5px #10070688;&:active{background:#864129;}`:'display:none';if(b.style!==css)b.style=css;if(b.text!==text)b.text=text}
+ tap(book,sx+w-98,topM,88,'Book');tap(route,sx+w-98,topM+47,88,'Roads');tap(resume,sx+w-98,topM+124,88,'Resume',!!pin)
+ tap(act,sx+w-154,bottomM-179,142,'Hold · '+j.label,near&&!j.blocked&&j.auto===undefined)
+ tap(alt,sx+w-154,bottomM-230,142,help,!!help)
+ bar.style=progress?`position:absolute;left:${sx+w-152}px;top:${bottomM-185}px;height:6px;width:${138*Math.min(1,progress)}px;background:#ffd977;`:'display:none'
+ }
+ field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[risk,fire,pointer.touch&&near?j.blocked:null].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+(pointer.touch?' m':' m · L resume'):'',end);return controls
  }
  const fields=[j.title,j.tip,j.label,home,done,near,notice,help,Math.ceil(progress*100),k.stage,k.day,k.wood,Math.ceil(k.heat),k.heat>300,k.coins,k.rested>0,weather,pointer.touch,ending>time.now,brakeText,risk,pin,canvas.width,canvas.height]
  if(j.brew)fields.push(Math.ceil(k.coal))
