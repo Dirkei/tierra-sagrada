@@ -1,3 +1,4 @@
+import {embers} from './timber.js'
 import {climate,airLoss} from './weather.js'
 import {sound} from 'lib/sound'
 
@@ -13,7 +14,7 @@ function feel(open,temp,wet,ice,hut,shed,k,d){
    woolTip=""
    return
  }
- const warm=k.warmth>0,fire=k.heat>20
+ const warm=k.warmth>0,fire=k.roomHeat>.25||k.heat>embers
  if(Math.abs(temp)>=2&&time.now>=nextBreath){
    sound(warm?'cdn/sfx-single-weary-breathy-exhale-from-exertion-close-no-words.mp3':'cdn/sfx-one-man-shivering-in-cold-short-trembling-exhale-close-no-words.mp3',null,{gain:Math.abs(temp)===3?.24:.16,rate:1+.07*Math.sin(time.now)})
    nextBreath=time.now+28+5*Math.cos(time.now)
@@ -37,10 +38,10 @@ export function wool(t,k,dt,open){
  const loss=hut?airLoss():0,rest=k.rested>0
  const d=Math.hypot(x+4,z-17.15)
  // Room warmth and direct radiation are separate. Embers dry wool, not enough to scorch.
- const flame=hut?unit((k.heat-20)/5):0
- const heat=hut?.26*unit(k.heat/14)+.74*flame:0
+ const flame=hut?unit((k.heat-embers)/65):0
+ const heat=hut?.26*unit(k.heat/230)+.74*flame:0
  const near=unit((2.8-d)/1.65),radiant=flame*unit((1.82-d)/.64)
- const drying=heat*(near+.38)*(1-.72*loss)
+ const drying=heat*near*(1-.4*loss)+(hut?.38*k.roomHeat:0)
  // Powder sits on the outer cloth. Part of the melt runs off instead of soaking in.
  const melt=Math.min(k.powder,dt*((hut?.026-.023*unit(c.flurry+loss*.38):shed?.016:.018-.015*unit(c.snow+c.flurry))+.048*drying+.02*c.rain))
  k.powder=unit(k.powder-melt+dt*.023*c.flurry)
@@ -53,7 +54,7 @@ export function wool(t,k,dt,open){
    .13*c.rain+.47*unit(c.flurry+c.snow)+.55*k.wetness+.3*k.powder+wind*(.08+.2*k.wetness+.15*c.flurry)
  // Cold-water contact adds chill only on immersed boots. Bank frost isn't a bridge.
  const icy=t.inFord?.16*c.snow*unit(k.wetness*4):0
- const target=1.22*radiant*(1-.38*loss)+.13*drying-(chill+icy)*(rest?.82:1)
+ const target=(hut?.18*k.roomHeat:0)+1.22*radiant*(1-.38*loss)+.13*drying-(chill+icy)*(rest?.82:1)
  const recovering=Math.abs(target)<Math.abs(k.warmth)||target*k.warmth<0
  const seconds=recovering?(hut?(12+11*loss)/(1+drying):shed?19:23):23
  const tau=rest&&recovering?seconds*.68:seconds

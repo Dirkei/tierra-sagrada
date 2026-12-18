@@ -1,6 +1,6 @@
 # Source atlas
 
-120 tracked game and evidence files. 94 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
+121 tracked game and evidence files. 95 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
 
 | Path | Exports | Local imports |
 | --- | --- | --- |
@@ -35,6 +35,7 @@
 | [croft.yml](../croft.yml) | — | — |
 | [design.md](../design.md) | — | — |
 | [distil.js](../distil.js) | botica, injury, spots | [land/ground.js](../land/ground.js), [simples.js](../simples.js), [timber.js](../timber.js), [wilds.js](../wilds.js) |
+| [draft.js](../draft.js) | pipeline, pointerEvents, schema, shader, vertexCount | — |
 | [eye.js](../eye.js) | local, schema, step | — |
 | [fauna.js](../fauna.js) | local, schema, step | — |
 | [fauna.yml](../fauna.yml) | — | — |
@@ -67,7 +68,7 @@
 | [litter.js](../litter.js) | attributes, impact, local, mesh, pointerEvents, schema, shader, step | [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [weather.js](../weather.js) |
 | [look.js](../look.js) | detailRange, shader, textures | [weather.js](../weather.js) |
 | [mere.js](../mere.js) | attributes, bounds, buffers, local, mesh, pipeline, pointerEvents, schema, shader, under | [wade.js](../wade.js), [waters.js](../waters.js) |
-| [missal.js](../missal.js) | hud, readBook | [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [field.js](../field.js), [illumination.js](../illumination.js), [parishLeaves.js](../parishLeaves.js), [wool.js](../wool.js) |
+| [missal.js](../missal.js) | hud, readBook | [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [field.js](../field.js), [illumination.js](../illumination.js), [parishLeaves.js](../parishLeaves.js), [timber.js](../timber.js), [wool.js](../wool.js) |
 | [oakSign.js](../oakSign.js) | attributes, bounds, cutHeight, local, mesh, schema, shader | — |
 | [outlying.js](../outlying.js) | schema, step | [circuit.js](../circuit.js), [land/ground.js](../land/ground.js), [planting.js](../planting.js), [roots.js](../roots.js) |
 | [pad.js](../pad.js) | pressed | — |
@@ -101,7 +102,7 @@
 | [stroke.js](../stroke.js) | stroke | [land/ground.js](../land/ground.js) |
 | [sun.yml](../sun.yml) | — | — |
 | [thread.js](../thread.js) | attributes, mesh, schema, shader | — |
-| [timber.js](../timber.js) | nextWood, pileRows, store, timberFields, woods | — |
+| [timber.js](../timber.js) | duration, embers, fireTime, nextWood, pileRows, restTime, store, timberFields, woods | — |
 | [tinder.js](../tinder.js) | attributes, bounds, mesh, schema, shader, surfaces | [relics.js](../relics.js) |
 | [tread.js](../tread.js) | attributes, axle, boots, buffers, hoof, local, mesh, pointerEvents, press, schema, shader, step | [cells.js](../cells.js), [footingWeather.js](../footingWeather.js), [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [spatter.js](../spatter.js), [underlay.js](../underlay.js), [wade.js](../wade.js) |
 | [tribute.js](../tribute.js) | attributes, mesh, schema, shader | — |
@@ -118,7 +119,7 @@
 | [weather.js](../weather.js) | airLoss, buffers, climate, detailRange, forecast, instances, local, pipeline, pointerEvents, roomLight, schema, setApertures, shader, step, vertexCount | [cells.js](../cells.js), [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [waters.js](../waters.js) |
 | [wilds.js](../wilds.js) | local, regrow, schema, sprig, step | [circuit.js](../circuit.js), [geometry/scatter.js](../geometry/scatter.js), [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [roots.js](../roots.js), [visitor.js](../visitor.js), [waters.js](../waters.js), [weather.js](../weather.js) |
 | [woodland.js](../woodland.js) | surfaces, textures, tree | — |
-| [wool.js](../wool.js) | wool, woolTip | [weather.js](../weather.js) |
+| [wool.js](../wool.js) | wool, woolTip | [timber.js](../timber.js), [weather.js](../weather.js) |
 | [work.yml](../work.yml) | — | — |
 | [world.config.yaml](../world.config.yaml) | — | — |
 | [world.yml](../world.yml) | — | — |

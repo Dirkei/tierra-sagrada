@@ -1,5 +1,5 @@
-import {woods,nextWood} from './timber.js'
-import {roomLight} from './weather.js'
+import {woods,nextWood,duration,fireTime,embers} from './timber.js'
+import {airLoss,climate,roomLight} from './weather.js'
 import {sound} from 'lib/sound'
 const lift='cdn/sfx-pick-up-single-oak-billet-from-woodpile-wood-scrape.mp3',knock='cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3',catchFire='cdn/sfx-dry-tinder-starts-crackling-quiet-fire-ignites.mp3',strike='cdn/sfx-single-medieval-fire-steel-hits-flint-short-metal-scritch.mp3',blow='cdn/sfx-short-slow-mouth-blowing-air-to-revive-fire.mp3'
 const spits=['cdn/sfx-fire-sharp-resin-pop-short-sizzle.mp3','cdn/sfx-quiet-dry-single-coal-pop-and-tick.mp3','cdn/sfx-short-wood-fire-snaps-with-double-pop.mp3']
@@ -12,24 +12,42 @@ function burst(x,y,z,n,scale=1){for(let i=0;i<n;i++){const life=(.23+random()*.5
 function log(put,id,x,y,z,turn,seed,burn=0,glow=0,scale=1){const o=put(id,{billet:{seed}},x,y,z);o.at=[1,x,y,z];o.rotation=[0,turn,0];o.size=[scale,scale*(1-.52*burn**3),scale*(1-.37*burn**3)];o.billet.burn=burn;o.billet.glow=glow;return o}
 function stack(i,n=3){return [-4,.286+(i===2?.14:0),17.12+[.118,-.097,.014][i],[.19,-.09,.48][i]]}
 function pile(i){return [-5.59+[0,.156,.312,.468,.079,.234,.388,.158][i],.137+(i<4?0:i<7?.145:.29),17.18-.037*Math.sin(i*9),1.57+.042*Math.sin(i*2)]}
-function settle(k){let total=0;for(let i=0;i<k.laid;i++)total+=(1-k.spent[i])*woods[k.fireKind[i]][2];return total}
+function settle(k){let total=0;for(let i=0;i<k.laid;i++)total+=(1-k.spent[i])*duration(woods[k.fireKind[i]]);return total}
 function ageWood(k){let delta=settle(k)-k.heat
- while(k.laid&&delta>.0001){let span=woods[k.fireKind[0]][2],use=Math.min(delta,(1-k.spent[0])*span);k.spent[0]+=use/span;delta-=use
+ while(k.laid&&delta>.0001){let span=duration(woods[k.fireKind[0]]),use=Math.min(delta,(1-k.spent[0])*span);k.spent[0]+=use/span;delta-=use
  if(k.spent[0]<.999999)break
  k.laid--;for(let i=0;i<2;i++){k.spent[i]=k.spent[i+1];k.fireKind[i]=k.fireKind[i+1]}k.spent[2]=0;k.ash=Math.min(1,k.ash+.4)
  }}
 export function prepareFire(t,k,dt,put,clear,say){
  if(!k.fuelKnown){k.fuelKnown=true;if(k.heat>0){k.laid=Math.min(3,Math.ceil(k.heat/90));k.firing=true;k.flameAge=18}}
- if(k.firing){const last=k.heat;k.heat=Math.max(0,k.heat-dt);k.flameAge+=dt;ageWood(k)
-  if(k.heat===0){k.laid=0;k.firing=false;k.ash=1;k.flameAge=0;k.spent[0]=k.spent[1]=k.spent[2]=0;say('The hearth is cold')}
-  else if(last>20&&k.heat<=20)say('Only embers · add wood soon')
+ if(!k.longFire){k.longFire=true;k.heat*=30;k.roomHeat=clamp(k.heat/embers)*(1-airLoss())}
+ if(k.firing){const last=k.heat
+  // Carry the rounding remainder across ticks even for a multi-hour float timer.
+  const target=k.heat-dt+(t.fireRemainder||0);k.heat=Math.max(0,target);t.fireRemainder=k.heat?target-k.heat:0;k.flameAge+=dt;ageWood(k)
+  if(k.heat===0){k.laid=0;k.firing=false;k.ash=1;k.flameAge=0;k.spent[0]=k.spent[1]=k.spent[2]=0;say('Fire out · the walls are cooling')}
+  else if(last>embers&&k.heat<=embers)say('Only embers · add wood soon')
+ }
+ // Heat retention of this cottage: limewashed masonry, clay floor, oak joinery.
+ const retention=.60*1560+.24*900+.16*300
+ const vent=airLoss(),source=clamp(k.heat/embers),goal=source*(1-vent)
+ const tau=goal>k.roomHeat?7:1/(1/retention+vent/26)
+ k.roomHeat=mix(k.roomHeat,goal,1-Math.exp(-dt/tau))
+ if(Math.abs(goal-k.roomHeat)<.001)k.roomHeat=goal
+ const nearby=Math.hypot(t.at.x+5.5,t.at.z-13)<17
+ const snow=nearby&&vent?climate(-5.5,12.86,true).flurry:0
+ for(let i=0;i<3;i++){
+  const id='warmVent'+i,open=i?k.swing[i-1]:k.hutHinge
+  const flux=nearby?open*Math.sqrt(.78*k.roomHeat+.22*source):0
+  if(flux<.015){if(t[id]){clear(id);t[id]=false}continue}
+  const o=put(id,{draft:{flow:flux,cold:snow},'fx/emit':{mist:0,push:[0,.54,-.68]}},[-5.5,-7.45,-3.55][i],i?1.73:1.52,13.02,{size:i?[1.04,1.05,.38]:[1.92,1.87,.44]})
+  t[id]=true;o.draft.flow=flux;o.draft.cold=snow;o.fx.emit.mist=.28*flux*Math.sqrt(snow)
  }
 }
 export function hearthJob(k,say){
- const place=(!k.laid||k.firing)&&k.wood&&k.laid<3,low=k.heat>0&&k.heat<=20
- if(place)return {label:k.firing?'Feed':'Lay log',title:k.firing?low?'Revive the embers':'Stack split wood':'Lay the first billet',tip:nextWood(k)[0]+' · '+nextWood(k)[2]+' s',duration:2.65,sound:knock,fn:()=>{
+ const place=(!k.laid||k.firing)&&k.wood&&k.laid<3,low=k.heat>0&&k.heat<=embers
+ if(place)return {label:k.firing?'Feed':'Lay log',title:k.firing?low?'Revive the embers':'Stack split wood':'Lay the first billet',tip:nextWood(k)[0]+' · '+fireTime(duration(nextWood(k))),duration:2.65,sound:knock,fn:()=>{
    k.wood--;k.fireKind[k.laid]=k.pileKind[k.wood];k.spent[k.laid]=0;k.laid++
-   if(k.firing){k.heat+=woods[k.fireKind[k.laid-1]][2];k.flameAge=low?.9:k.flameAge;say(low?'Coals catch the fresh wood':'Wood laid · '+k.laid+' on the fire')}
+   if(k.firing){k.heat+=duration(woods[k.fireKind[k.laid-1]]);k.flameAge=low?.9:k.flameAge;say(low?'Coals catch the fresh wood':'Wood laid · '+k.laid+' on the fire')}
    else say('Wood laid · hold Light to strike steel')
  },targetY:.34,fireAction:'stack'}
  if(k.laid&&!k.firing)return {label:'Light',title:'Flint and steel',tip:'Hold · strike, catch, then blow',duration:woods[k.fireKind[0]][5],sound:catchFire,fn:()=>{k.heat=settle(k);k.firing=true;k.flameAge=.2;say('Kindling alight · let the wood catch');page.moment('A spark beneath the logs',9,5)},targetY:.31,fireAction:'kindle'}
@@ -42,7 +60,7 @@ export function drawFire(t,k,dt,put,clear,j,progress,working){
  t.coldKey=coldKey;t.wasNear=near
  if(!near&&!k.heat&&lastStep===-2){roomLight(0,k.hutHinge);return}
  if(mode!==action||(!striking&&lastStep>u)){beat=-1;if(lifting)audio(lift,.64,-5.37,.39,17);action=mode||''}
- const fire=smooth((k.heat-20)/11)*smooth(k.flameAge/7),hot=smooth(k.heat/13)*smooth(k.flameAge/4),coal=smooth(k.heat/9),starting=striking?smooth((u-.42)/.58):0
+ const fire=smooth((k.heat-embers)/65)*smooth(k.flameAge/7),hot=smooth(k.heat/260)*smooth(k.flameAge/4),coal=smooth(k.heat/100),starting=striking?smooth((u-.42)/.58):0
  const breath=striking&&u>.55?Math.sin((u-.55)*20.86)**2:0
  if(striking&&u>.55){const h=put('cup',{bearer:3},-3.82,.35,16.8);h.at.y=.34+.025*breath;h.rotation=[.42,3.12,-.72]}else clear('cup')
  const glow=coal*(.23+.77*hot)+starting*(.38+.33*breath),now=time.now,pulse=.93+.026*Math.sin(now*3.16)+.019*Math.sin(now*4.79)+.043*Math.sin(now*1.43)

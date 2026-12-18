@@ -1,4 +1,4 @@
-import {pileRows} from './timber.js'
+import {pileRows,restTime,fireTime,embers} from './timber.js'
 import {spots} from './distil.js'
 import {herbs,names,pairs,base,heat,pages} from './simples.js'
 import {airLoss,forecast} from './weather.js'
@@ -58,12 +58,12 @@ export function boticaBook(c){
   guide.push((phase&&!active?'Finish the other batch first. ':!phase&&n!==r?'Tap the name at the pot to change recipes. ':'')+(goal<60?'Raise before turning the glass.':goal>80?'Drop the pot and pump the bellows.':'Drop the pot without pumping.')+' Steeping needs no stirring. Too hot costs a dose.')
   return [leaf(names[n],'For '+['cuts and infection','chills and fever','burns','strain'][n],'flask',rows),leaf('Stillroom','Shed behind the cottage','hearth',guide)]
  }
- const draught=airLoss(),hot=k.heat>20,sky=typeof c.weather==='string'&&c.weather||forecast()
+ const draught=airLoss(),hot=k.heat>embers,sky=typeof c.weather==='string'&&c.weather||forecast()
  const history=link('Controls & history','','history')
  if(id==='hearth')return [leaf('Hearth','Cottage west of the oaks','hearth',[
-  {l:hot?'Flame':k.heat?'Embers':'Cold',r:Math.ceil(k.heat)+' s'}, {l:'Billets laid',r:k.laid+' / 3'},{l:'Split fuel · tap next',r:k.wood+' / 8'},...pileRows(k),
-  {l:'Door',r:k.hutOpen?'Open':'Shut'}, {l:'Open shutters',r:((k.shutters&1)+((k.shutters>>1)&1))+' / 2'}, {l:'Draught',r:Math.round(draught*100)+'%'}, {l:'Rest now gives',r:Math.round(45+100*(hot?1-.74*draught:0))+' s'}]),
-  leaf('Field notes',sky,'keeper',[link('Rest remaining',Math.ceil(k.rested)+' s','keeper'),{l:t.inFord?'In the ford':'On land',r:Math.round(k.wetness*100)+'% wet'},'Deep water slows the crossing and soaks wool. A snowy bank is no bridge.', 'Face a trunk and hold to chop. Gather after the fall. Pine catches fast and spits sparks. Oak lasts longest. The last 20 seconds are embers.', 'Shut the door and shutters before resting. Sleep spends up to 15 seconds of heat.',history,link('Botica','','botica')])]
+  {l:hot?'Flame':k.heat?'Embers':'Cold',r:fireTime(k.heat)}, {l:'Room warmth',r:Math.round(k.roomHeat*100)+'%'},{l:'Billets laid',r:k.laid+' / 3'},{l:'Split fuel · tap next',r:k.wood+' / 8'},...pileRows(k),
+  {l:'Door',r:k.hutOpen?'Open':'Shut'}, {l:'Open shutters',r:((k.shutters&1)+((k.shutters>>1)&1))+' / 2'}, {l:'Draught',r:Math.round(draught*100)+'%'}, {l:'Rest now gives',r:restTime(k)+' s'}]),
+  leaf('Field notes',sky,'keeper',[link('Rest remaining',Math.ceil(k.rested)+' s','keeper'),{l:t.inFord?'In the ford':'On land',r:Math.round(k.wetness*100)+'% wet'},'Deep water slows the crossing and soaks wool. A snowy bank is no bridge.', 'Face a trunk and hold to chop. Gather after the fall. Pine catches fast and spits sparks. Oak lasts longest. The last five minutes are embers.', 'Stone and clay stay warm after the fire dies. Shut the door and shutters before resting. Sleep spends up to 15 seconds of heat.',history,link('Botica','','botica')])]
  return [leaf('Botica','Remedies of the parish','flask',[...names.map((_,i)=>recipe(i)),link('Herbarium','8 plants','boticaHerbs',0,5),link('Linen','Bandages','linen'),link('Hearth','Shelter & rest','hearth'),phase?pot:{l:'Water',r:water+' / 4'}]),
- leaf('Hearth',sky,'hearth',[{l:hot?'Fire':k.heat?'Embers':'Cold hearth',r:Math.ceil(k.heat)+' s'},{l:'Shelter',r:draught>.1?'Draught':'Cottage'},{l:'Crossing',r:t.inFord?'Wading':'Dry land'},'Past the south gate, find oak to the east and the cottage west. The stillroom stands behind the house.','Any split fuel works. Axle stock is separate. Stack, kindle and follow the work prompts. Feed before the fire dies.'])]
+ leaf('Hearth',sky,'hearth',[{l:hot?'Fire':k.heat?'Embers':'Cold hearth',r:fireTime(k.heat)},{l:'Shelter',r:draught>.1?'Draught':'Cottage'},{l:'Crossing',r:t.inFord?'Wading':'Dry land'},'Past the south gate, find oak to the east and the cottage west. The stillroom stands behind the house.','Any split fuel works. Axle stock is separate. Stack, kindle and follow the work prompts. Feed before the fire dies.'])]
 }

@@ -261,7 +261,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  const primary=will||(repair?task(t,k,p,true):road||task(t,k,p))
  const other=botica(t,k,dt,put,clear,say,bookOpen||wasMenu||t.registerOpen),home=chores(t,k,primary,say)
  if(k.guideKey.pressed&&!bookOpen){t.visitingPlot=undefined;t.herbPin=null;t.stallPin=null}
- const byFire=k.dryTime>0&&k.heat>20&&Math.hypot(p.x+4,p.z-17.12)<1.8&&p.x< -3&&p.z<17.55
+ const byFire=k.dryTime>0&&(k.heat>0||k.roomHeat>.25)&&Math.hypot(p.x+4,p.z-17.12)<1.8&&p.x< -3&&p.z<17.55
  const line=k.dryTime&&!byFire?climate(-1.86,16.45,true):null
  const rate=byFire?2:line&&(line.rain>.01||line.flurry>.01)?.33:1
  if(k.dryTime>0)k.dryTime=Math.max(0,k.dryTime-dt*rate)

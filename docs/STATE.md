@@ -1,9 +1,11 @@
 # Keeper schema
 
-171 declared fields including input bindings. Candidates are text matches for a dotted name, so they can include prefixes and unrelated objects. Check the owning code before migration. Schema membership alone does not prove durability across sessions.
+173 declared fields including input bindings. Candidates are text matches for a dotted name, so they can include prefixes and unrelated objects. Check the owning code before migration. Schema membership alone does not prove durability across sessions.
 
 | Field | Type | Declaration | Other possible users |
 | --- | --- | --- | --- |
+| roomHeat | f32 | [timber.js](../timber.js) | [boticaLeaves.js](../boticaLeaves.js), [fireside.js](../fireside.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [missal.js](../missal.js), [weather.js](../weather.js), [wool.js](../wool.js) |
+| longFire | bool | [timber.js](../timber.js) | [fireside.js](../fireside.js) |
 | potStart | f32 | [timber.js](../timber.js) | [distil.js](../distil.js) |
 | pileKind | u8[8] | [timber.js](../timber.js) | [distil.js](../distil.js), [fireside.js](../fireside.js) |
 | fireKind | u8[3] | [timber.js](../timber.js) | [fireside.js](../fireside.js) |
@@ -145,7 +147,7 @@
 | speed | f32 | [keeper.js](../keeper.js) | [cells.js](../cells.js), [fauna.js](../fauna.js), [life.js](../life.js), [stride.js](../stride.js), [walk.js](../walk.js), [weather.js](../weather.js) |
 | clog | bool | [keeper.js](../keeper.js) | [weather.js](../weather.js) |
 | drop | f32 | [keeper.js](../keeper.js) | [stroke.js](../stroke.js) |
-| v | f32 | [keeper.js](../keeper.js) | [boticaLeaves.js](../boticaLeaves.js), [cells.js](../cells.js), [field.js](../field.js), [firelick.js](../firelick.js), [litter.js](../litter.js), [mere.js](../mere.js), [missal.js](../missal.js), [parishLeaves.js](../parishLeaves.js), [planting.js](../planting.js), [powder.js](../powder.js), [register.js](../register.js), [roadLeaves.js](../roadLeaves.js), [sparks.js](../sparks.js), [spatter.js](../spatter.js), [verge.js](../verge.js), [visitor.js](../visitor.js), [walk.js](../walk.js), [weather.js](../weather.js), [wilds.js](../wilds.js) |
+| v | f32 | [keeper.js](../keeper.js) | [boticaLeaves.js](../boticaLeaves.js), [cells.js](../cells.js), [draft.js](../draft.js), [field.js](../field.js), [firelick.js](../firelick.js), [litter.js](../litter.js), [mere.js](../mere.js), [missal.js](../missal.js), [parishLeaves.js](../parishLeaves.js), [planting.js](../planting.js), [powder.js](../powder.js), [register.js](../register.js), [roadLeaves.js](../roadLeaves.js), [sparks.js](../sparks.js), [spatter.js](../spatter.js), [verge.js](../verge.js), [visitor.js](../visitor.js), [walk.js](../walk.js), [weather.js](../weather.js), [wilds.js](../wilds.js) |
 | bump | bool | [keeper.js](../keeper.js) | — |
 | cloth | bool | [keeper.js](../keeper.js) | [stations.js](../stations.js), [stroke.js](../stroke.js) |
 | clean | bool | [keeper.js](../keeper.js) | [keeperLeaves.js](../keeperLeaves.js) |
@@ -166,7 +168,7 @@
 | powder | f32 | [keeper.js](../keeper.js) | [keeperLeaves.js](../keeperLeaves.js), [look.js](../look.js), [missal.js](../missal.js), [simples.js](../simples.js), [wool.js](../wool.js) |
 | hutOpen | bool | [keeper.js](../keeper.js) | [boticaLeaves.js](../boticaLeaves.js), [hutdoor.js](../hutdoor.js), [walk.js](../walk.js), [wool.js](../wool.js) |
 | shutters | u8 | [keeper.js](../keeper.js) | [boticaLeaves.js](../boticaLeaves.js), [postigo.js](../postigo.js), [wool.js](../wool.js) |
-| swing | f32[2] | [keeper.js](../keeper.js) | [postigo.js](../postigo.js), [stroke.js](../stroke.js), [weather.js](../weather.js) |
+| swing | f32[2] | [keeper.js](../keeper.js) | [fireside.js](../fireside.js), [postigo.js](../postigo.js), [stroke.js](../stroke.js), [weather.js](../weather.js) |
 | sill | f32[6] | [keeper.js](../keeper.js) | [cottage.js](../cottage.js), [weather.js](../weather.js) |
 | hutHinge | f32 | [keeper.js](../keeper.js) | [fireside.js](../fireside.js), [hutdoor.js](../hutdoor.js), [stroke.js](../stroke.js), [walk.js](../walk.js), [weather.js](../weather.js) |
 | laid | u8 | [keeper.js](../keeper.js) | [boticaLeaves.js](../boticaLeaves.js), [fireside.js](../fireside.js), [homestead.js](../homestead.js), [register.js](../register.js) |

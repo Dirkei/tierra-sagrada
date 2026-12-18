@@ -82,13 +82,13 @@ export function setApertures(k,dt){
  const c=climate(-5.5,12.86)
  gap[0]=ramp(k.hutHinge);gap[1]=ramp(k.swing[0]);gap[2]=ramp(k.swing[1])
  const gust=ramp(c.windZ/6)
- loss=Math.min(1,(.65*gap[0]+.24*(gap[1]+gap[2]))*(.83+.23*gust))
+ loss=.5*gap[0]+.25*(gap[1]+gap[2])
  drift=Math.max(-.34,Math.min(.34,c.windX*.084))
  wallRain=c.rain*(.43+.57*gust);wallSnow=c.flurry*(.54+.46*gust)
  for(let i=0;i<3;i++){
-  const thaw=Math.min(deposit[i+3],dt*(.009+.032*hearth.light*(1-loss*.7))*(1-.9*wallSnow*gap[i]))
+  const thaw=Math.min(deposit[i+3],dt*(.009+.032*(.65*hearth.light+.35*k.roomHeat)*(1-loss*.7))*(1-.9*wallSnow*gap[i]))
   deposit[i+3]=Math.min(1,deposit[i+3]-thaw+dt*.09*wallSnow*gap[i])
-  deposit[i]=Math.min(1,Math.max(0,deposit[i]+.68*thaw+dt*(.11*wallRain*gap[i]-.0025-.041*hearth.light*(1-loss*.7))))
+  deposit[i]=Math.min(1,Math.max(0,deposit[i]+.68*thaw+dt*(.11*wallRain*gap[i]-.0025-.041*(.65*hearth.light+.35*k.roomHeat)*(1-loss*.7))))
  }
 }
 function tongue(x,z,i,reach){

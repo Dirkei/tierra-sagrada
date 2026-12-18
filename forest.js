@@ -1,5 +1,5 @@
 import {impact} from './litter.js'
-import {woods,store} from './timber.js'
+import {woods,store,duration,fireTime} from './timber.js'
 import {sound} from 'lib/sound'
 import {column} from './land/ground.js'
 const patches=new Map(),key=(x,z)=>Math.fround(x)+':'+Math.fround(z)
@@ -49,8 +49,8 @@ export function treeJob(t,k,job,say,cut,tumble,twine){let best=2,o,angle,p=t.at
  if(!o)return null
  let x=o.at.x,z=o.at.z,y=o.at.y,id=key(x,z),a=patches.get(id),n=a?k.cutState[a.i]:0,kind=o.grove?.kind===5?7:o.canopy>>2,w=woods[kind],f=a?.size?.[0]||o.size.x,r=radius(o,f),height=[6,10,8,6.3,8,3.15,7,5][kind]*(a?.size?.[1]||o.size.y)*(kind===7?1:.89+.068*(o.canopy%4)),hits=Math.min(15,Math.max(2,Math.round(w[3]*f))),count=Math.max(1,Math.min(6,Math.round(r*12*Math.sqrt(height/6)))),at=[x,z]
  if(n>=16){if(n===16||time.now-(a.fall??-10)<(a.span||1.7)+.5)return null
- return job(at,'Gather',w[0]+' · '+(n-16)+' · '+Math.ceil(k.cutEnd[a.i]-k.cutClock-120)+' s',k.wood===8?'Pile full · burn a billet':w[2]+' s each · '+k.wood+'/8',1,twine,()=>{let left=store(k,n-16,kind);k.cutState[a.i]=16+left;say(w[0]+' · '+k.wood+'/8'+(left?' · '+left+' left':''))},y+.32)}
- let j=job(at,'Chop',w[0]+' · '+n+'/'+hits,w[1]+' · '+w[2]+' s',.52+.002*w[2]+.05*f,cut,()=>{
+ return job(at,'Gather',w[0]+' · '+(n-16)+' · '+Math.ceil(k.cutEnd[a.i]-k.cutClock-120)+' s',k.wood===8?'Pile full · burn a billet':fireTime(duration(w))+' each · '+k.wood+'/8',1,twine,()=>{let left=store(k,n-16,kind);k.cutState[a.i]=16+left;say(w[0]+' · '+k.wood+'/8'+(left?' · '+left+' left':''))},y+.32)}
+ let j=job(at,'Chop',w[0]+' · '+n+'/'+hits,w[1]+' · '+fireTime(duration(w)),.52+.002*w[2]+.05*f,cut,()=>{
  if(!a){let i=0;while(i<512&&k.cutEnd[i]>k.cutClock)i++;if(i===512)return say('Let a stand recover');a={i,x,z};patches.set(id,a);attach(a,o);k.cutX[i]=x;k.cutZ[i]=z}
  k.cutAngle[a.i]=a.angle=angle;k.cutEnd[a.i]=k.cutClock+(n+1>=hits?600:150);k.cutState[a.i]=n+1
  if(n+1>=hits){k.cutState[a.i]=16+count;k.cutAngle[a.i]=a.angle=safeYaw(o,angle+Math.PI,height)-Math.PI;a.fall=time.now;a.kind=kind;a.height=[6,10,8,6.3,8,3.15,7,5][kind]*a.size[1]*(kind===7?1:.89+.068*(o.canopy%4));a.mass=Math.min(1.65,.4+a.height*r*r*w[2]/43);a.span=.69+.081*a.height+.16*a.mass;a.power=[2.5,2,2.3,1.75,2.14,1.85,2.6,2.8][kind];a.twist=[.09,-.03,.065,.17,-.12,-.18,.08,-.09][kind];a.spring=[.07,.16,.13,.19,.14,.12,.08,.04][kind];let d=.72*a.height;a.tilt=Math.max(.7,Math.min(1.82,Math.atan2(d,column(x-d*Math.sin(a.angle),z-d*Math.cos(a.angle))-y+.43)));sound(tumble,[1,x,y+1,z],{gain:.66});say('Timber · '+count+' billets of '+w[0])}},y+.38,11,true);j.oak=id;j.radius=r;return j}

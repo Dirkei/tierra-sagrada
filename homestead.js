@@ -1,5 +1,5 @@
 import {forestTime,treeJob} from './forest.js'
-import {store} from './timber.js'
+import {store,restTime} from './timber.js'
 import {cutHeight} from './oakSign.js'
 import {windows,windowJob} from './postigo.js'
 import {setApertures,airLoss} from './weather.js'
@@ -55,20 +55,20 @@ export function chores(t,k,primary,say){
  const a=dist(tr.at.x,tr.at.z);if(a<range){nearest=tr;range=a}const facing=((p.x-tr.at.x)*Math.sin(t.rotation.y)+(p.z-tr.at.z)*Math.cos(t.rotation.y))/Math.max(.01,a)
  const rank=a<2.15&&facing>.82?(t.cutting===i?-1:a*.1+1-facing):Infinity
  if(rank<score){closest=tr;d=a;score=rank}if(k.felled&(1<<i)&&a<dr&&facing>.82){ready=tr;dr=a}}
- const sleep=()=>Math.round(45+100*(k.heat>20?1-.74*airLoss():0))
+ const sleep=()=>restTime(k)
  if(inside&&dist(...cot)<2.08&&dist(...cot)<dist(...home)){
-   return job(cot,'Rest','Straw bed',k.heat>20?airLoss()>.1?'Drafty · shut door and shutters':'Warm sleep · faster work':'Cold rest · light the fire for more',2.6,hush,()=>{const warm=k.heat>20;k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(warm?k.rested<140?'Drafty sleep · shorter rest':'Well rested · quicker strokes':'A brief rest · cold hearth')},.6)
+   return job(cot,'Rest','Straw bed',k.roomHeat>.1?airLoss()>.1?'Drafty · shut door and shutters':'Warm sleep · faster work':'Cold rest · light the fire for more',2.6,hush,()=>{const warm=k.roomHeat>.1;k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(warm?k.rested<140?'Cool room · shorter rest':'Well rested · quicker strokes':'A brief rest · cold hearth')},.6)
  }
  if(inside){const tending=hearthJob(k,say)
    if(tending)return {...tending,at:home,dist:dist(...home),tool:0,repeat:false,reach:2.33}
-   if(k.laid===3)return job(cot,'Rest','The hearth is full','Rest on your straw bed',2.6,hush,()=>{k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(k.rested<140?'Drafty sleep · shorter rest':'Well rested · quicker strokes')},.55,0,false,2.08)
+   if(k.laid===3)return job(cot,'Rest','The hearth is full','Rest on your straw bed',2.6,hush,()=>{k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(k.rested<140?'Cool room · shorter rest':'Well rested · quicker strokes')},.55,0,false,2.08)
  }
  if(!inside&&room&&(closest||dr<1.85)&&(d<2.15||!k.wood||p.x>2||p.z>18.3)){
    const tr=ready&&dr<1.85?ready:closest,i=tr.coppice.id-1,bit=1<<i,at=[tr.at.x,tr.at.z]
    if(k.felled&bit&&k.sprout[i]>598.55)return job(at,'Wait','Stand clear','Let the branches settle',2,twine,()=>{},.32,0,false,0)
    if(k.felled&bit)return job(at,'Gather','Gather the oak','Up to '+(k.oakLeft[i]||3)+' · '+Math.ceil(k.sprout[i]-120)+' s · '+k.wood+'/8',1.02,twine,()=>{if(k.sprout[i]>597.6){say('Wait for the boughs to settle');return}if(k.wood>=8)return say('Pile full · use a billet')
  k.oakLeft[i]=store(k,k.oakLeft[i]||3,0);if(!k.oakLeft[i])k.taken|=bit;say('Split fuel · '+k.wood+'/8 · '+k.oakLeft[i]+' left')},.32)
-   const action=job(at,'Chop','Holm oak  ·  '+k.chops[i]+' / 4','Dense · 3 billets · 90 s each',.72,cut,()=>{k.chopSide[i]=Math.atan2(p.x-at[0],p.z-at[1]);if(++k.chops[i]>=4){k.felled|=bit;k.chops[i]=0;k.sprout[i]=600;sound(tumble,[1,at[0],1,at[1]],{gain:.66});say('Timber · gather when settled')}},cutHeight,11,true);action.oak=i;return action
+   const action=job(at,'Chop','Holm oak  ·  '+k.chops[i]+' / 4','Dense · 3 billets · 45 min each',.72,cut,()=>{k.chopSide[i]=Math.atan2(p.x-at[0],p.z-at[1]);if(++k.chops[i]>=4){k.felled|=bit;k.chops[i]=0;k.sprout[i]=600;sound(tumble,[1,at[0],1,at[1]],{gain:.66});say('Timber · gather when settled')}},cutHeight,11,true);action.oak=i;return action
  }
  // Guidance only. Never create a work target or replace the active writ.
  if(!room)return null

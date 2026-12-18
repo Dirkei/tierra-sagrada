@@ -1,3 +1,4 @@
+import {fireTime} from './timber.js'
 import {field} from './field.js'
 import {opening,show} from './codex.js'
 import {hand} from './illumination.js'
@@ -49,11 +50,11 @@ export function hud(c){
  const brakeText=inter&&j.tip.includes('Release')?(k.rite===1?'Brake set · hold again':k.sink>.28&&k.sink<.88?'Release now to brake':j.tip):k.stage===10&&near&&j.label==='Lower'?(k.v>.77?'Release to brake':k.v===0&&progress?'Stopped · hold to resume':j.tip):''
  if(!pointer.touch&&canvas.width>=600){
  if(lastHud!=='pc'){for(const b of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake])b.style='display:none';lastHud='pc'}
- const fire=j.brew?k.wood+' billets · '+(k.coal?Math.ceil(k.coal)+' s fire':'Cold pot'):j.fireAction?k.wood+' billets · '+Math.ceil(k.heat)+' s heat':''
+ const fire=j.brew?k.wood+' billets · '+(k.coal?Math.ceil(k.coal)+' s fire':'Cold pot'):j.fireAction?k.wood+' billets · '+fireTime(k.heat)+' · room '+Math.round(k.roomHeat*100)+'%':''
  const end=time.now<ending
  field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[risk,fire].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+' m · L resume':'',end);return controls
  }
- const fields=[j.title,j.tip,j.label,home,done,near,notice,help,Math.ceil(progress*100),k.stage,k.day,k.wood,Math.ceil(k.heat),k.heat>20,k.coins,k.rested>0,weather,pointer.touch,ending>time.now,brakeText,risk,pin,canvas.width,canvas.height]
+ const fields=[j.title,j.tip,j.label,home,done,near,notice,help,Math.ceil(progress*100),k.stage,k.day,k.wood,Math.ceil(k.heat),k.heat>300,k.coins,k.rested>0,weather,pointer.touch,ending>time.now,brakeText,risk,pin,canvas.width,canvas.height]
  if(j.brew)fields.push(Math.ceil(k.coal))
  if(!near||pin)fields.push(Math.round(delta*4/Math.PI),Math.ceil(j.dist))
  if(progress)fields.push(cooling,act.press.held,k.work.held)
