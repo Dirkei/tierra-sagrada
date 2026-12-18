@@ -1,3 +1,4 @@
+import {hint,resetTips,effects} from './inspect.js'
 import {homeTier} from './simples.js'
 import {fireTime} from './timber.js'
 import {field} from './field.js'
@@ -35,6 +36,7 @@ const arrow=v=>['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(v*
 
 let inspect, warmthMeter,fireClock,warmthKey=''
 function showWarmth(t,k,hidden){
+ resetTips('home')
  const {x,z}=t.at
  const tier=homeTier(t,k)
  if(hidden||tier<0){
@@ -45,6 +47,7 @@ function showWarmth(t,k,hidden){
  const [sx,sy,w,h]=canvas.safeArea,pc=!pointer.touch&&canvas.width>=600
  const scale=pc?Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))):1
  const value=Math.round(100*k.roomHeat),clock=k.firing&&k.heat>0?(k.heat<=300?'Embers ':'Fire ')+fireTime(k.heat):'',key=['room',clock,value,sx,sy,scale,pc,w,h].join(':')
+ if(tier>=0&&!hidden){const x=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:w<610?171:112);hint('home',x,y,218,29,'Home warmth','Every 25% increases drying and recovery. Close openings to keep heat in.');if(clock)hint('home',x+(pc?224:0),y+(pc?0:31),162,30,'Hearth','Burn time left. Sleeping consumes fuel too.')}
  if(key===warmthKey)return
  warmthKey=key
  warmthMeter??=box('display:none')
@@ -86,7 +89,7 @@ export function hud(c){
  tap(alt,sx+w-162,bottomM-210,106,help,!!help)
  bar.style=progress?`position:absolute;left:${sx+w-152}px;top:${bottomM-164}px;height:6px;width:${138*Math.min(1,progress)}px;background:#ffd977;`:'display:none'
  }
- field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[risk,fire,pointer.touch&&near?j.blocked:null].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+(pointer.touch?' m':' m · L resume'):'',end,!!conditions);return controls
+ field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[conditions?'':risk,fire,pointer.touch&&near?j.blocked:null].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+(pointer.touch?' m':' m · L resume'):'',end,false);return controls
  }
  const fields=[j.title,j.tip,j.label,home,done,near,notice,help,Math.ceil(progress*100),k.stage,k.day,k.wood,Math.ceil(k.heat),k.heat>300,k.coins,k.rested>0,weather,pointer.touch,ending>time.now,brakeText,risk,pin,canvas.width,canvas.height]
  if(j.brew)fields.push(Math.ceil(k.coal))

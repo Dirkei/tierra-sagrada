@@ -10,6 +10,7 @@ export function step(eye) {
   if (!me) return;
   const e = eye.eye, look = e.look;
   if (e.own === null || e.own.player !== me) { let own = null; for (const t of having("walk", "player")) if (t.player === me) { own = t; break; } if (own === null) return; e.own = own; }
+  if(e.own.inspecting){look.turn=e.own.faceYaw;look.tilt=e.own.facePitch}
   if (look.tilt > STEEP) look.tilt = STEEP; else if (look.tilt < -STEEP) look.tilt = -STEEP;
   // on their own feet they face the way it looks; what carries them turns them
   const own = e.own, turn = Math.fround(look.turn);

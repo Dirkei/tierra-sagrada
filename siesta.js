@@ -6,7 +6,8 @@ export function strength(k){return k.rested>0?(k.sleepRank?k.sleepRank/4:1):0}
 export function restName(k){return k.rested?names[(k.sleepRank||4)-1]:'No bonus'}
 let history=[],last=0,boxes=[],opts=[],dial=false,choice=3,start=-1,veil,caption,skip,story=[],prev='',cancel,go,summary,duration,benefits,warnings,needle,track
 function add(style,text='',tap=false){const b=spawn({style:'position:absolute;'+style,text,...tap?{press:{}}:{}});boxes.push(b);return b}
-function clear(){for(const b of boxes)destroy(b);boxes=[];opts=[]}
+import {hint,resetTips,effects} from './inspect.js'
+function clear(){resetTips('sleep');for(const b of boxes)destroy(b);boxes=[];opts=[]}
 const center='display:flex;align-items:center;justify-content:center;text-align:center;',gold='#ffe1a5',button=center+'border:1px solid #ceaa64;color:'+gold+';background:#452227;border-radius:7px;font:bold 15px Georgia;'
 export function remember(t,j){
  if(!j&&time.now-last<8)return
@@ -29,14 +30,17 @@ function draw(){clear();add('inset:0;background:#100d18b8;')
  add(place(-136,-173,272,272)+'border-radius:50%;border:3px double #d7a45c;background:repeating-conic-gradient(#fbd68b 0deg 1deg,transparent 1deg 6deg);')
  add(place(-122,-159,244,244)+'border-radius:50%;background:radial-gradient(#815127,#35243a 80%);border:1px solid #ca9c57;')
  needle=add(place(-2,-143,4,106)+'transform-origin:50% 100%;background:#ffda80;box-shadow:0 0 9px #ffab56;')
- for(let i=0;i<4;i++){let a=(i-1.5)*.92;opts.push(add(place(Math.sin(a)*107-25,-37-Math.cos(a)*107-24,50,48)+button+'border-radius:50%;font-size:'+16*s+'px;',hours[i]+'h',true))}
+ for(let i=0;i<4;i++){let a=(i-1.5)*.92;hint('sleep',x+(Math.sin(a)*107-25)*s,y+(-37-Math.cos(a)*107-24)*s,50*s,48*s,names[i],i?effects[9+i][1]+' Lasts '+minutes[i]+' minutes.':'Refills stamina without a lasting bonus.');opts.push(add(place(Math.sin(a)*107-25,-37-Math.cos(a)*107-24,50,48)+button+'border-radius:50%;font-size:'+16*s+'px;',hours[i]+'h',true))}
  add(place(-27,-64,54,54)+center+'color:#ffdf86;font:'+45*s+'px Georgia;','☀')
  add(place(-160,-9,320,131)+'background:#291b27;border-top:1px solid #ae8854;border-bottom:1px solid #ae8854;')
+ hint('sleep',x-160*s,y-9*s,320*s,131*s,'Rest bonus','Duration counts real play time. A shorter sleep replaces a longer bonus.')
  const line=(y,h,weight,sz,color='#fff0ce')=>add(place(-160,y,320,h)+center+'white-space:pre-line;color:'+color+';text-shadow:0 1px 5px #130914;font:'+weight+' '+sz*s+'px/1.24 Georgia;')
  summary=line(-7,18,700,14)
  duration=line(11,23,700,17,'#ffda80')
  benefits=line(34,49,400,12.8)
  warnings=line(84,36,700,14)
+ hint('sleep',x-150*s,y+130*s,102*s,45*s,'Cancel','Leave the bed without spending time or fuel.')
+ hint('sleep',x-39*s,y+130*s,189*s,45*s,'Sleep','Refill stamina and replace the previous sleep bonus.')
  cancel=add(place(-150,130,102,45)+button,'Cancel',true);go=add(place(-39,130,189,45)+button+'background:#843b26;', 'Sleep',true);select()
 }
 function select(){let i=choice;for(let n=0;n<4;n++)opts[n].style=opts[n].style.split(';box-shadow:')[0]+';box-shadow:'+(i===n?'0 0 0 3px #ffe38c,0 0 20px #ffa339':'none');needle.style=needle.style.split(';transform:')[0]+';transform:rotate('+((i-1.5)*.92)+'rad)';summary.text=names[i]+' · '+hours[i]+' hours'
