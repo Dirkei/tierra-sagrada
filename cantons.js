@@ -30,7 +30,7 @@ export const districts=[
 export const yards={
  0:{
   center:[6,-5],radius:2.46,
-  pieces:[[31,6,-5,0],[32,8.57,-5,1.571],[33,6,-9,0],[35,5.95,-2.12,0]],
+  pieces:[[31,6,-5,0],[32,8.57,-5,1.571],[38,6,-9,0],[35,5.95,-2.12,0]],
   stops:[[7.54,-5],[6,-3.47],[6,-7.46],[4.55,-5]]
  },
  4:{
@@ -45,8 +45,8 @@ export const yards={
   stops:[[-7.96,0],[-6.18,.43],[-7,1.95],[-7,-1.65]]
  }
 }
-// Half extents for solids 32-37. The threshing rim is flush enough to walk across.
-export const workBounds=[[1.22,.43],[1.77,.82],[1.14,.48],[1.65,.39],[1.65,.39],[1.23,.36]]
+// Half extents for solids 32-38. The grain bay shares the mill bay footprint. The threshing rim is flush enough to walk across.
+export const workBounds=[[1.22,.43],[1.77,.82],[1.14,.48],[1.65,.39],[1.65,.39],[1.23,.36],[1.77,.82]]
 
 // Negative inside the worn area. The same edge controls soil and vegetation.
 export function yardEdge(i,u,v){

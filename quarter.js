@@ -43,7 +43,7 @@ if(k===31){
  }
  return
 }
-if(k===33){
+if(k===33||k===38){
  mat('stone',.68)
  for(const x of [-1.48,1.48])for(const z of [-.59,.59])box(x,.09,z,.42,.55,.43,.036)
  mat('oak',.78)
@@ -54,7 +54,60 @@ if(k===33){
   rod([x,1.64,-.59],[x,2.39,.43],.073)
  }
  for(let n=-3;n<=3;n++)box(0,.57,n*.227,3.52,.112,.218)
- for(let n=0;n<5;n++)box(0,.78+n*.26,-.72,3.48,.235,.094)
+ if(k===33)for(let n=0;n<5;n++)box(0,.78+n*.26,-.72,3.48,.235,.094)
+ else {
+  // Lime over fieldstone. A stepped loss along the left reveals the bond.
+  mat('stone',.58)
+  box(0,1.19,-.728,3.46,2.55,.16)
+  mat('wall',.94)
+  const edge=[[-1.71,1.69],[-1.27,1.55],[-1.19,1.31],[-.87,1.26],
+   [-.97,1.03],[-.53,.97],[-.36,.72],[.39,.65]]
+  for(let i=1;i<edge.length;i++){
+   const [x,y]=edge[i-1],[X,Y]=edge[i]
+   g.quad([x,y,-.63],[X,Y,-.63],[X,2.46,-.63],[x,2.46,-.63])
+  }
+  box(1.05,1.555,-.64,1.32,1.81,.02,.004)
+  for(const [j,row] of [[.49,.52,.41,.61,.47],[.64,.42,.57],[.39,.5],[.48]].entries()){
+   let left=-1.72
+   for(const w of row){
+    mat('stone',.66+w*.36-j*.021)
+    box(left+w/2,.73+j*.245,-.624,w-.014,.234,.084,.028)
+    left+=w
+   }
+  }
+  // Fresh right-hand brace with dark, through-pegged ends.
+  mat('oak',.72)
+  box(.87,1.219,-.57,1.12,.16,.132)
+  g.surface(null);g.color(.718,.094,68)
+  g.save();g.translate(.91,1.69,-.46);g.rotate(0,0,.81)
+  box(0,0,0,1.56,.205,.145,.012)
+  for(let i=0;i<8;i++){
+   const a=-.75+(i*7%9)*.098,b=-.078+.021*i
+   g.color(.59+.036*(i%3),.088,62)
+   g.tri([a,b,.073],[a+.69,b+.007,.073],[a+.21,b+.009,.073])
+  }
+  g.restore()
+  box(1.36,1.48,-.535,.17,1.71,.155)
+  mat('oak',.46)
+  for(const s of [-1,1])rod([.91+s*.448,1.69+s*.471,-.48],[.91+s*.448,1.69+s*.471,-.362],.036)
+  // Polished runners wrap the loading lip. Keep the scuffs under the slide.
+  for(const x of [-.73,-.09]){
+   mat('oak',.54)
+   box(x,.638,.1,.218,.048,1.427,.018)
+   box(x,.57,.806,.218,.138,.026,.01)
+   g.surface(null);g.color(.726,.081,78);g.roughness(.31)
+   box(x,.664,.217,.138,.012,1.18,.005)
+   box(x,.605,.821,.138,.103,.009,.004)
+   g.roughness(1)
+   for(let i=0;i<5;i++){
+    const a=x-.057+.026*i
+    g.color(.49+.046*(i%3),.068,61)
+    g.tri([a,.671,.73],[a+.016,.671,.68],[a+.004,.671,.09+.12*((i*3)%5)])
+    g.tri([a,.65,.826],[a,.565+.012*i,.826],[a+.014,.65,.826])
+   }
+  }
+  mat('oak',.78)
+ }
  for(const z of [-.59,.59])box(0,2.49-.32*z,z,3.54,.17,.17)
  g.save();g.translate(0,2.62,0);g.rotate(.31,0,0)
  for(let n=-4;n<=4;n++)box(n*.43,0,0,.421,.105,2.42)

@@ -16,6 +16,8 @@ function refresh(x,z){
   roofs.set([o.at.x,o.at.z,Math.cos(a),Math.sin(a),w*f,d*f,o.at.y+y*f,slope],8*count++)
  }
  const at=[1,x,column(x,z),z]
+ // Negative slope denotes a single pitch falling toward local +Z.
+ for(const o of near(at,23,'quarter'))if(o.quarter===38)add(o,1.93,1.15,2.62,-.32)
  for(const o of near(at,23,'stations','procession')){
   const k=o.procession
   if(k<4)add(o,1.56,1,2.52,0)
@@ -280,7 +282,15 @@ fn underRoof(p:vec3f, margin:vec3f)->bool{
   let a=awnings[j];let b=awnings[j+1u];let d=p.xz-a.xy;
   let u=abs(vec2f(d.x*a.z-d.y*a.w,d.x*a.w+d.y*a.z))-
         (abs(a.z)*margin.xz+abs(a.w)*margin.zx);
-  if(all(u<=b.xy)&&low<=b.z-b.w*max(0.,u.x)){return true;}
+  if(all(u<=b.xy)){
+   // Windblown deposits break up the shadow below the raised floor.
+   if(b.w<0. && p.y<b.z-2.2 && margin.y==0.){
+    let edge=min(b.x-u.x,b.y-u.y);
+    if(edge<.48 && edge<.48*grained(p.xz*.061).x){continue;}
+   }
+   let rise=select(-b.w*max(0.,u.x),b.w*(d.x*a.w+d.y*a.z-margin.z),b.w<0.);
+   if(low<=b.z+rise){return true;}
+  }
  }
  return (hut.x<=3. && hut.y<=2.5 && low<=3.82-.495*max(0.,hut.y)) ||
         (shed.x<=2.55 && shed.y<=3.04 && low<=3.38-.248*(p.x+8.13-margin.x));
