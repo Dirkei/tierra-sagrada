@@ -1,6 +1,6 @@
 # Production queue
 
-**Next up · Q01 → Q02.** [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
+**In progress · Q01–06.** [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
 
 ## Find the work
 

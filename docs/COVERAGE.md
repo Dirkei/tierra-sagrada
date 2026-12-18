@@ -4,7 +4,7 @@ Start from a fresh isolated copy or identify the saved starting state. “Open�
 
 | ID | Desk | Clerk | Full return | Weather and load | Payment and marker | Rejoin | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Las Eras | Mencía | Open | — | — | — | — |
+| 0 | Las Eras | Mencía | Automated walk | Shoulder | 9 coins, 1 grave, 2 axle | Open | [Q01](BASELINE.md) |
 | 4 | Eras · mill | Gil | Open | — | — | — | — |
 | 5 | Eras · fold | Elena | Open | — | — | — | — |
 | 1 | Carboneros | Lope | Open | — | — | — | — |
