@@ -1,22 +1,22 @@
 import {woods,nextWood} from './timber.js'
 import {sprig,regrow} from './wilds.js'
 import {column} from './land/ground.js'
-import {herbs,names,pairs,base,heat,symptoms,sicknessRate} from './simples.js'
+import {herbs,names,pairs,base,heat,symptoms,sicknessRate,homeTier,recovery} from './simples.js'
 import {sound} from 'lib/sound'
 export const spots=[[-1.45,21],[-1.4,22.9],[1.55,22],[1.62,19],[-8.7,20],[-9,22.4],[-5,25.2],[-2,25],[2,25],[5,25],[8,25],[11,25],[-27,14],[-24,4],[-26,-5],[-24,-14],[-17,-24],[-7,-26],[4,-25],[13,-24],[23,-17],[24,-6],[26,4],[25,13],[10.7,32.98],[15.6,31.7],[-4,33.4],[-17,33.1],[-22,31.6],[24,31.6]]
 const pluck='cdn/sfx-hand-plucking-leaves-grass-rustle.mp3',glass='cdn/sfx-glass-potion-bottle-cork-chime.mp3',grind='cdn/sfx-stone-mortar-and-pestle-grinding-herbs.mp3',clank='cdn/sfx-small-iron-chain-pulled-two-clinks.mp3',air='cdn/sfx-leather-bellows-puff-fire-crackle.mp3',pour='cdn/sfx-water-poured-from-pottery-jug.mp3'
 let buttons=[],tag,clock=0
-export function injury(k,name,say){let i=-1;if(name==='Chop'&&k.strain%7===5)i=0;if(['Dig','Fill','Chop','Scoop'].includes(name)){k.strain=(k.strain+1)%126;if(k.strain%18===0)i=3}if(i>=0&&!k.ail[i]){k.ail[i]=12;say(i?'Strained wrist · Road cordial':'Splinter · Pilgrim wash')}
- if(name==='Rest'){k.ail[3]=0;k.ail[1]=Math.max(0,k.ail[1]-26)}}
+export function injury(k,name,say,t){let i=-1;if(name==='Chop'&&k.strain%7===5)i=0;if(['Dig','Fill','Chop','Scoop'].includes(name)){k.strain=(k.strain+1)%126;if(k.strain%18===0)i=3}if(i>=0&&!k.ail[i]){k.ail[i]=12;say(i?'Strained wrist · Road cordial':'Splinter · Pilgrim wash')}
+ if(name==='Rest'){k.ail[3]=0;k.ail[1]=Math.max(0,k.ail[1]-26*recovery(homeTier(t,k)))}}
 export function botica(t,k,dt,put,clear,say,book){const p=t.at,x=p.x,z=p.z,r=k.recipe,a=k.ail,inside=Math.abs(x+5)<2&&z>=19&&z<22,goal=heat[r],live=k.coal>0
  if(!a[0]&&Math.abs(x)>22&&Math.hypot(t.motion.move.x,t.motion.move.z)>3.1&&(!t.nextScrape||time.now>t.nextScrape))for(const rock of near(t,3,'sierra','at'))if(rock.sierra===9&&Math.hypot(rock.at.x-x,rock.at.z-z)<1.2){a[0]=9;t.nextScrape=time.now+150;say('Scraped on stone · Pilgrim wash');break}
  if(a[0])a[0]=Math.min(100,a[0]+dt*.36)
- const rate=sicknessRate(k)
+ const rate=sicknessRate(k,t)
  if(a[1]||rate>0)a[1]=Math.max(0,Math.min(100,a[1]+dt*rate))
  if(a[2])a[2]=Math.max(0,a[2]-dt*.042)
  if(t.hasCodex){if(tag&&tag.style!=='display:none')tag.style='display:none'}else{
  if(!tag)tag=spawn({style:'display:none'})
- const text=symptoms(k);if(tag.text!==text||t.lastBook!==book){tag.text=text;t.lastBook=book;tag.style=!text||book?'display:none':'position:absolute;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 119px);background:#561e1eeb;padding:2px 6px;color:#ffe4af;font:14px/16px Georgia;pointer-events:none;@media(max-height:460px) and (orientation:landscape){top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 94px);max-width:calc(100vw - 410px);font:12px/15px Georgia;}'}
+ const text=symptoms(k,t);if(tag.text!==text||t.lastBook!==book){tag.text=text;t.lastBook=book;tag.style=!text||book?'display:none':'position:absolute;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 119px);background:#561e1eeb;padding:2px 6px;color:#ffe4af;font:14px/16px Georgia;pointer-events:none;@media(max-height:460px) and (orientation:landscape){top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 94px);max-width:calc(100vw - 410px);font:12px/15px Georgia;}'}
  }
  if(live){k.coal=Math.max(0,k.coal-dt*(1+(k.blast>0?.35:0)));if(!k.coal)k.logs=0}
  if(k.blast)k.blast=Math.max(0,k.blast-dt)

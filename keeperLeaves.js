@@ -15,10 +15,10 @@ function take(c,i){
  const count=k.dose[i];applyDose(k,i)
  if(k.dose[i]<count){refresh=-1;sound('cdn/sfx-glass-potion-bottle-cork-chime.mp3');c.msg(names[i]+' · '+effects[i])}
 }
-export function condition(k){
- const a=k.ail, rate=sicknessRate(k), wet=k.wetness, snow=k.powder, temp=k.warmth
+export function condition(k,t){
+ const a=k.ail, rate=sicknessRate(k,t), wet=k.wetness, snow=k.powder, temp=k.warmth
  return {wool:(wet>=.75?'Soaked':wet>=.4?'Wet':wet>=.12?'Damp':'Dry')+(snow>=.75?' · caked':snow>=.4?' · snow':snow>=.12?' · snow dust':''),
- heat:temp<=-.79?'Shivering':temp<-.52?'Cold':temp<=-.26?'Chilly':temp>=.79?'Sweltering':temp>=.53?'Hot':temp>=.26?'Warm':'Comfortable',
+ heat:temp<=-.79?'Hypothermia':temp<-.52?'Cold':temp<=-.26?'Chilly':temp>=.79?'Sweltering':temp>=.53?'Hot':temp>=.26?'Warm':'Comfortable',
  illness:[a[0]>55?'Infected':a[0]?'Cut':'Clear',a[1]?(a[1]>55?'Fever':'Chills')+(rate<0?' easing':rate>0?' rising':' steady'):rate>0?'At risk':'Clear',a[2]?'Healing':'Clear',a[3]?'Strained':'Clear']}
 }
 function groundRows(t){
@@ -39,7 +39,7 @@ function slows(t){
  return ['Slowdowns multiply. Each factor below 1 reduces pace.',...t.drags.map(([l,v])=>({l,r:'× '+Number(v.toFixed(3))}))]
 }
 export function keeperBook(c){
- const {k,t,id,n,go}=c,{wool,heat,illness}=condition(k),a=k.ail
+ const {k,t,id,n,go}=c,{wool,heat,illness}=condition(k,t),a=k.ail
  const stock=i=>i<6?k.plants[i]:k.wildStock[i-6], first=[0,1,2,3].find(i=>a[i])??0
  const ail=i=>link(['Wound','Illness','Burn','Wrist'][i],illness[i],()=>go('remedy',i),false,!!a[i])
  const use=i=>link((k.dose[i]?session===c.session&&refresh===i&&deadline>time.now?'Refresh ':'Take ':'View recipe · ')+names[i],k.dose[i]?String(k.dose[i])+' left':'Empty',()=>take(c,i),true)

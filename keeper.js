@@ -416,7 +416,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
  if(j.label==='Open'||j.label==='Close'){let gate=j.title==='South gate',win=j.title.includes('shutters'),index=j.at[0]< -5.5?0:1;t.handle={gate,win,index,j,start:gate?k.hinge:win?k.swing[index]:k.hutHinge,until:time.now+2}}
  if(j.label==='Gather'&&s!==4)t.haul=60
  if(j.label==='Tamp')t.haul=0
- j.fn();if(j.road){waitRelease=true;returnLook=true}injury(k,j.label,say);if(j.brew||j.plant!==undefined){waitRelease=true;returnLook=true}if(k.stage!==s||k.day!==n||n>=4&&!j.repeat||['Lay log','Light','Stoke','Feed','Rest','Gather','Open','Close','Tamp','Scoop'].includes(j.label))waitRelease=true;if(k.stage!==s||k.day!==n)returnLook=true;paused=j.repeat===undefined?!j.tool:!j.repeat}}
+ j.fn();if(j.road){waitRelease=true;returnLook=true}injury(k,j.label,say,t);if(j.brew||j.plant!==undefined){waitRelease=true;returnLook=true}if(k.stage!==s||k.day!==n||n>=4&&!j.repeat||['Lay log','Light','Stoke','Feed','Rest','Gather','Open','Close','Tamp','Scoop'].includes(j.label))waitRelease=true;if(k.stage!==s||k.day!==n)returnLook=true;paused=j.repeat===undefined?!j.tool:!j.repeat}}
  else if(!work&&j.label!=='Inter'&&j.fireAction!=='kindle')progress=Math.max(0,progress-dt*1.45)
 
  if(k.stage!==10&&k.stage!==11&&!(k.stage===9&&progress>.36))clear('sling')

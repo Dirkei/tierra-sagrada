@@ -100,3 +100,5 @@ Terrace order is frozen independently from later road changes. Exclude parcels w
 2026-12-18 · Zezima asked for stamina jumps. Previously disabled for the keeper. Space / A / Jump on foot: my tuning is 20 stamina, 26 with trug or bones, 34–44 under a shoulder load. No jump during work, loaded cart travel, lowering or bier carry. Recovery waits 0.75 s after takeoff.
 
 2026-12-18 · Cottage warmth persists separately from fuel. Zezima: one window draws least (my pick 25%), two or door 50%, all 100%. These are gradual losses from sealed equilibrium. My tuning: 19–48 real play minutes per split, 5 minutes embers per fire, sealed 20-minute cooling time constant from stone, clay and timber. Existing fuel keeps its unburnt fraction. Stillroom recipe timings unchanged.
+
+2026-12-18 · Home Warmth now affects weather recovery at the displayed 25/50/75/100% per Zezima. My tuning: soaked to dry at 56/48/40/32 seconds without fresh precipitation, snow or direct radiation; unheated shelter 64. Same time factors for melting and weather illness recovery. Deep cold builds chills more slowly with each tier. Infection still demands wash; too close to flame can still overheat.

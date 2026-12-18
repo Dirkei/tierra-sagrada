@@ -1,3 +1,4 @@
+import {homeTier} from './simples.js'
 import {fireTime} from './timber.js'
 import {field} from './field.js'
 import {opening,show} from './codex.js'
@@ -27,7 +28,7 @@ function setup(){
 export function readBook(t,k){if(!route||!root||cardRevision!==1){if(root)for(const b of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,brake,endingBox])if(b)destroy(b);setup()}return opening(t,k,book.press.pressed,route.press.pressed)}
 function warning(k){
  const a=k.ail;if(a[0]>0&&a[0]<=55)return 'Cut · '+Math.ceil((55-a[0])/.36)+' s · '+(k.rolls?'bandage':'wash');const cold=k.warmth<-.52,hot=k.warmth>.53
- const w=[cold?'Cold · seek warmth':hot?'Hot · step back':null,a[0]>55?'Infection · wash':null,a[1]>55?'Fever · syrup':null,a[2]?'Burn · salve':null,a[3]?'Strain · cordial':null,a[0]&&a[0]<=55?k.rolls?'Cut · bandage':'Cut · wash':null,a[1]&&a[1]<=55?'Chills · syrup':null,k.wetness>.12?'Wet · dry off':null,k.powder>.12?'Snow · seek cover':null].filter(Boolean)
+ const w=[k.warmth<=-.79?'Hypothermia · seek warmth':cold?'Cold · seek warmth':hot?'Hot · step back':null,a[0]>55?'Infection · wash':null,a[1]>55?'Fever · syrup':null,a[2]?'Burn · salve':null,a[3]?'Strain · cordial':null,a[0]&&a[0]<=55?k.rolls?'Cut · bandage':'Cut · wash':null,a[1]&&a[1]<=55?'Chills · syrup':null,k.wetness>.12?'Wet · dry off':null,k.powder>.12?'Snow · seek cover':null].filter(Boolean)
  return w.length?w[0]+(w.length>1?'  +'+(w.length-1):''):''
 }
 const arrow=v=>['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(v*4/Math.PI)%8)+8)%8]
@@ -35,19 +36,20 @@ const arrow=v=>['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(v*
 let warmthMeter,warmthKey=''
 function showWarmth(t,k,hidden){
  const {x,z}=t.at
- if(hidden||t.at.space!==1||Math.abs(x+5.5)>3||Math.abs(z-15.5)>2.5){
+ const tier=homeTier(t,k)
+ if(hidden||tier<0){
   if(warmthKey){warmthMeter.style='display:none';warmthKey=''}
   return
  }
  const [sx,sy,w,h]=canvas.safeArea,pc=!pointer.touch&&canvas.width>=600
  const scale=pc?Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))):1
- const value=Math.round(100*k.roomHeat),key=['amber',value,sx,sy,scale,pc].join(':')
+ const value=Math.round(100*k.roomHeat),key=['tiers',value,sx,sy,scale,pc].join(':')
  if(key===warmthKey)return
  warmthKey=key
  warmthMeter??=box('display:none')
  const left=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:106)
- warmthMeter.text='Home Warmth   '+value+'%'
- warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:174px;height:29px;display:flex;align-items:center;justify-content:center;font:bold 14px Georgia;color:#fff5db;text-shadow:0 1px 2px #1d0902,0 0 4px #1d0902;border:2px solid #d4ab6c;border-radius:5px;box-shadow:0 0 0 1px #29160b,0 2px 5px #170b0799,inset 0 1px 4px #160900b3;background:linear-gradient(to bottom,#ffdc932e,transparent 45%,#210e064d),linear-gradient(to right,#ac4319 0%,#e99b30 ${value}%,#2b1c15 ${value}%);`
+ warmthMeter.text='Home Warmth '+value+'%   '+['–','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][tier]
+ warmthMeter.style=`position:absolute;pointer-events:none;left:${left}px;top:${y}px;width:176px;height:29px;display:flex;align-items:center;justify-content:center;font:bold 14px Georgia;color:#fff5db;text-shadow:0 1px 2px #1d0902,0 0 4px #1d0902;border:2px solid #d4ab6c;border-radius:5px;box-shadow:0 0 0 1px #29160b,0 2px 5px #170b0799,inset 0 1px 4px #160900b3;background:linear-gradient(to bottom,#ffdc932e,transparent 45%,#210e064d),linear-gradient(to right,#ac4319 0%,#e99b30 ${value}%,#2b1c15 ${value}%);`
 }
 export function hud(c){
  showWarmth(c.t,c.k,c.open||c.t.registerOpen)

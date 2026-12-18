@@ -1,3 +1,4 @@
+import {homeTier,recovery} from './simples.js'
 import {embers} from './timber.js'
 import {climate,airLoss} from './weather.js'
 import {sound} from 'lib/sound'
@@ -27,6 +28,7 @@ function feel(open,temp,wet,ice,hut,shed,k,d){
    k.hutOpen?'Shut the door to keep warm':
    k.shutters?'Latch the shutters for warmth':
    !fire?'Rest or tend the hearth':
+   d>=2.35?'Warming in the cottage':
    d<1.45?'Warming · step back soon':
    d<2.35?'Warming by the hearth':'Rest or move nearer the fire'
  woolTip=(status||'Draft')+' · '+tip
@@ -35,6 +37,7 @@ function feel(open,temp,wet,ice,hut,shed,k,d){
 export function wool(t,k,dt,open){
  const {x,z}=t.at,c=climate(x,z)
  const hut=c.roof===2,shed=c.roof===1
+ const tier=homeTier(t,k),rate=recovery(tier),sheltered=Math.max(0,tier)*.25
  const loss=hut?airLoss():0,rest=k.rested>0
  const d=Math.hypot(x+4,z-17.15)
  // Room warmth and direct radiation are separate. Embers dry wool, not enough to scorch.
@@ -43,9 +46,9 @@ export function wool(t,k,dt,open){
  const near=unit((2.8-d)/1.65),radiant=flame*unit((1.82-d)/.64)
  const drying=heat*near*(1-.4*loss)+(hut?.38*k.roomHeat:0)
  // Powder sits on the outer cloth. Part of the melt runs off instead of soaking in.
- const melt=Math.min(k.powder,dt*((hut?.026-.023*unit(c.flurry+loss*.38):shed?.016:.018-.015*unit(c.snow+c.flurry))+.048*drying+.02*c.rain))
+ const melt=Math.min(k.powder,dt*(hut?rate*(.052+.048*heat*near):((shed?.016:.018-.015*unit(c.snow+c.flurry))+.02*c.rain)))
  k.powder=unit(k.powder-melt+dt*.023*c.flurry)
- const dry=(hut?.016-.011*loss:shed?.011:.012*(1-.8*c.snow))+.036*drying
+ const dry=hut?rate*(1/32+.036*heat*near):shed?.011:.012*(1-.8*c.snow)
  k.wetness=unit(k.wetness+.67*melt+dt*(.028*c.rain-dry*(1-c.rain)))
  // Seek a local thermal equilibrium, not an ever-growing damage counter.
  const wind=unit(Math.hypot(c.windX,c.windZ)/8)
@@ -54,9 +57,9 @@ export function wool(t,k,dt,open){
    .13*c.rain+.47*unit(c.flurry+c.snow)+.55*k.wetness+.3*k.powder+wind*(.08+.2*k.wetness+.15*c.flurry)
  // Cold-water contact adds chill only on immersed boots. Bank frost isn't a bridge.
  const icy=t.inFord?.16*c.snow*unit(k.wetness*4):0
- const target=(hut?.18*k.roomHeat:0)+1.22*radiant*(1-.38*loss)+.13*drying-(chill+icy)*(rest?.82:1)
+ const target=(hut?.18*sheltered:0)+1.22*radiant*(1-.38*loss)+.13*drying-(chill+icy)*(rest?.82:1)*(1-.65*sheltered)
  const recovering=Math.abs(target)<Math.abs(k.warmth)||target*k.warmth<0
- const seconds=recovering?(hut?(12+11*loss)/(1+drying):shed?19:23):23
+ const seconds=recovering?(hut?8/(rate*(1+heat*near)):shed?19:23):23
  const tau=rest&&recovering?seconds*.68:seconds
  k.warmth=Math.max(-1,Math.min(1,k.warmth+(target-k.warmth)*(1-Math.exp(-dt/tau))))
  const temp=Math.sign(k.warmth)*thermal(Math.abs(k.warmth)),wet=load(k.wetness),ice=load(k.powder)

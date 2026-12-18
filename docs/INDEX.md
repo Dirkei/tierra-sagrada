@@ -68,7 +68,7 @@
 | [litter.js](../litter.js) | attributes, impact, local, mesh, pointerEvents, schema, shader, step | [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [weather.js](../weather.js) |
 | [look.js](../look.js) | detailRange, shader, textures | [weather.js](../weather.js) |
 | [mere.js](../mere.js) | attributes, bounds, buffers, local, mesh, pipeline, pointerEvents, schema, shader, under | [wade.js](../wade.js), [waters.js](../waters.js) |
-| [missal.js](../missal.js) | hud, readBook | [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [field.js](../field.js), [illumination.js](../illumination.js), [parishLeaves.js](../parishLeaves.js), [timber.js](../timber.js), [wool.js](../wool.js) |
+| [missal.js](../missal.js) | hud, readBook | [boticaLeaves.js](../boticaLeaves.js), [codex.js](../codex.js), [field.js](../field.js), [illumination.js](../illumination.js), [parishLeaves.js](../parishLeaves.js), [simples.js](../simples.js), [timber.js](../timber.js), [wool.js](../wool.js) |
 | [oakSign.js](../oakSign.js) | attributes, bounds, cutHeight, local, mesh, schema, shader | — |
 | [outlying.js](../outlying.js) | schema, step | [circuit.js](../circuit.js), [land/ground.js](../land/ground.js), [planting.js](../planting.js), [roots.js](../roots.js) |
 | [pad.js](../pad.js) | pressed | — |
@@ -90,7 +90,7 @@
 | [roots.js](../roots.js) | ridge, spaceFor, trail | [circuit.js](../circuit.js), [waters.js](../waters.js) |
 | [rushes.js](../rushes.js) | attributes, bounds, mesh, schema, shader | — |
 | [sierra.js](../sierra.js) | attributes, bounds, lods, mesh, schema, shader, step, surfaces | [grove.js](../grove.js), [land/ground.js](../land/ground.js) |
-| [simples.js](../simples.js) | applyDose, base, fields, health, heat, herbs, inventory, linenReason, names, pages, pairs, sicknessRate, symptoms, treat, wrapCut | — |
+| [simples.js](../simples.js) | applyDose, base, fields, health, heat, herbs, homeTier, inventory, linenReason, names, pages, pairs, recovery, sicknessRate, symptoms, treat, wrapCut | — |
 | [snowRump.js](../snowRump.js) | local, schema | — |
 | [soundscape.yml](../soundscape.yml) | — | — |
 | [southBank.yml](../southBank.yml) | — | — |
@@ -119,7 +119,7 @@
 | [weather.js](../weather.js) | airLoss, buffers, climate, detailRange, forecast, instances, local, pipeline, pointerEvents, roomLight, schema, setApertures, shader, step, vertexCount | [cells.js](../cells.js), [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [waters.js](../waters.js) |
 | [wilds.js](../wilds.js) | local, regrow, schema, sprig, step | [circuit.js](../circuit.js), [geometry/scatter.js](../geometry/scatter.js), [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [roots.js](../roots.js), [visitor.js](../visitor.js), [waters.js](../waters.js), [weather.js](../weather.js) |
 | [woodland.js](../woodland.js) | surfaces, textures, tree | — |
-| [wool.js](../wool.js) | wool, woolTip | [timber.js](../timber.js), [weather.js](../weather.js) |
+| [wool.js](../wool.js) | wool, woolTip | [simples.js](../simples.js), [timber.js](../timber.js), [weather.js](../weather.js) |
 | [work.yml](../work.yml) | — | — |
 | [world.config.yaml](../world.config.yaml) | — | — |
 | [world.yml](../world.yml) | — | — |

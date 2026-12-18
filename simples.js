@@ -3,17 +3,24 @@ export const pages=[['Field guide · 1475','Go between the cottage and oaks thro
 export const fields={waterUsed:"u8",wildCount:"u8",wildSites:"vec2f[128]",wildCuts:"f32[128]",wildStock:'u8[2]',plants:'u8[6]',dose:'u8[4]',cuttings:'f32[24]',southCuts:'f32[6]',ail:'f32[4]',recipe:'u8',phase:'u8',coal:'f32',logs:'u8',raised:'bool',blast:'f32',temp:'f32',sand:'f32',spoilt:'bool',strain:'u8'}
 // Infection and deep cold drive illness. Established chills need dry wool
 // and warmth before they ease, but never require a dose to recover.
-export function sicknessRate(k){
- if(k.ail[0]>55)return .64
- if(k.warmth<-.52)return .38
- if(k.ail[1]<18)return -.21
- return k.warmth>-.26&&k.wetness<.12&&k.powder<.12?-.105:0
+// Match the rounded Home Warmth display. Zero is unheated shelter, not a fifth bonus.
+export function homeTier(t,k){
+ if(!t||t.at.space!==1||Math.abs(t.at.x+5.5)>3||Math.abs(t.at.z-15.5)>2.5)return -1
+ return Math.floor(Math.round(k.roomHeat*100)/25)
 }
-export function symptoms(k){
+export function recovery(tier){return tier<0?.5:1/(2-tier*.25)}
+export function sicknessRate(k,t){
+ const tier=homeTier(t,k),boost=2*recovery(tier)
+ if(k.ail[0]>55)return .64
+ if(k.warmth<-.52)return .38*Math.max(0,1-Math.max(0,tier)*.25)
+ if(k.ail[1]<18)return -.21*boost
+ return k.warmth>-.26&&k.wetness<.12&&k.powder<.12?-.105*boost:0
+}
+export function symptoms(k,t){
  const a=k.ail,infected=a[0]>55
  let illness=a[1]>55?'Fever':a[1]?'Chills':''
  if(illness&&!infected){
-   const rate=sicknessRate(k)
+   const rate=sicknessRate(k,t)
    illness+=rate<0?' easing':rate>0||k.warmth<=-.26?' · warm up':' · dry off'
  }
  return [infected?'Infection → Wash':a[0]?'Cut':'',illness,a[2]?'Burn':'',a[3]?'Strain':''].filter(Boolean).join(' · ')

@@ -4,7 +4,7 @@
 
 | Field | Type | Declaration | Other possible users |
 | --- | --- | --- | --- |
-| roomHeat | f32 | [timber.js](../timber.js) | [boticaLeaves.js](../boticaLeaves.js), [fireside.js](../fireside.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [missal.js](../missal.js), [weather.js](../weather.js), [wool.js](../wool.js) |
+| roomHeat | f32 | [timber.js](../timber.js) | [boticaLeaves.js](../boticaLeaves.js), [fireside.js](../fireside.js), [homestead.js](../homestead.js), [keeper.js](../keeper.js), [missal.js](../missal.js), [simples.js](../simples.js), [weather.js](../weather.js), [wool.js](../wool.js) |
 | longFire | bool | [timber.js](../timber.js) | [fireside.js](../fireside.js) |
 | potStart | f32 | [timber.js](../timber.js) | [distil.js](../distil.js) |
 | pileKind | u8[8] | [timber.js](../timber.js) | [distil.js](../distil.js), [fireside.js](../fireside.js) |
