@@ -1,6 +1,20 @@
 # Production queue
 
-**Next up · Q01, then Q02.** Open unless marked built or proposed. Work top to bottom within each priority, taking the first job whose dependencies are met. A failed safeguard moves ahead of new work. Priorities are recommended here. [Original scope](checks/stages.md) remains attached to every S job. [QA](docs/QA.md) defines evidence. Close with a dated commit, observed result and outstanding limitations.
+**Next up · W01 → Q01 → Q02.** The research build is seven Spawn commits ahead of the initial private runtime. Reconcile that difference before changing game files. Keep the current gameplay baseline reproducible.
+
+## Find the work
+
+| Section | IDs | Scope |
+| --- | --- | --- |
+| [Major world systems](docs/life/WORK.md) | W01–32 | Terrain, movement, working places, memory, presentation and map |
+| [Small polish tasks](docs/life/WORK.md) | P01–24 | Individually testable details, from the gate latch to the last taper |
+| [Settlement production](docs/life/PLACES.md) | D00–23 | One original brief per saved road ID. Start D00 after W06, then D04 and D05. |
+| Existing queue below | Q01–19, S01–19 | Save protection, game systems, adaptation and release |
+| [Optional pitches](docs/IDEAS.md) | N01–06 | Candidate stories and conveniences. Related W jobs do not automatically approve them. |
+
+**124 IDs** across the register, including six optional ideas and the sampled S01. The 80 new jobs are proposed and open. D and W work sometimes share an acceptance run. Do not estimate that effort twice. [Roadmap](ROADMAP.md) sets the priority between sections. Complete prerequisites within each phase first. A site trial is evidence for that site only.
+
+Open unless marked built or proposed. Work top to bottom within each priority, taking the first job whose dependencies are met. A failed safeguard moves ahead of new work. Priorities are recommended here. [Original scope](checks/stages.md) remains attached to every S job. [QA](docs/QA.md) defines evidence. Close with a dated commit, observed result and outstanding limitations.
 
 ## P0 · Protect existing play
 

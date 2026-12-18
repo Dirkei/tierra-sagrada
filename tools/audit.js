@@ -85,9 +85,15 @@ for(const f of tracked){
    if(!url.startsWith("https://"))assert(tracked.has(posix.join(posix.dirname(f),url)),f+" -> "+url)
  }
 }
-for(const [file,prefix,count] of [["JOBS.md","Q",19],["JOBS.md","S",19],["docs/IDEAS.md","N",6]]){
+for(const [file,prefix,count] of [["JOBS.md","Q",19],["JOBS.md","S",19],["docs/IDEAS.md","N",6],["docs/life/WORK.md","W",32],["docs/life/WORK.md","P",24],["docs/life/PLACES.md","D",24]]){
  const ids=read(file).split("\n").filter(l=>l.startsWith("| "+prefix)&&/\d/.test(l[3])).map(l=>l.slice(2,5)).sort()
- assert.deepEqual(ids,Array.from({length:count},(_,i)=>prefix+String(i+1).padStart(2,"0")))
+ assert.deepEqual(ids,Array.from({length:count},(_,i)=>prefix+String(i+(prefix==="D"?0:1)).padStart(2,"0")))
 }
 for(const row of rows)assert(read("docs/COVERAGE.md").includes("| "+row.slice(0,3).join(" | ")+" |"))
-console.log("Local documentation links, 44 work IDs and coverage rows checked")
+console.log("Local documentation links, 124 work IDs and coverage rows checked")
+for(const [i,[town]] of c.roads.entries()){
+ const label="| D"+String(i).padStart(2,"0")+" · "
+ const line=read("docs/life/PLACES.md").split("\n").find(l=>l.startsWith(label))
+ assert(line.includes(town.replace(" · "," ")+" · "+c.clerks[i]+" |"),line)
+}
+await import("./atlas.js")

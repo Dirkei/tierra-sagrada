@@ -20,6 +20,12 @@ A solo first-person working life in the fictional parish of San Bartolomé. A sh
 | Where did these decisions come from? | [Design journal](design.md) · [Research](research.md) · [Spawn architecture](architecture.txt) · [Original checks](checks/stages.md) |
 | What could come next? | [Optional story and system proposals](docs/IDEAS.md) |
 
+## World development
+
+[What makes a place feel inhabited?](docs/life/RESEARCH.md) compares two playable locations, a 24-desk survey and developer accounts. [The production plan](docs/life/WORLD.md) connects geography to labor, wear, weather and memory. See [80 new jobs](docs/life/WORK.md) including [all 24 place briefs](docs/life/PLACES.md).
+
+The research uses Spawn 800fa36. The playable files here remain the initial imported snapshot. W01 records the reconciliation needed before implementation.
+
 ## Authority
 
 Private **Dirkei/tierra-sagrada** main is the project record for accepted source, decisions, work order and evidence. Spawn **@zezima/tierra-sagrada** runs the playable build. The two repositories are manually reconciled. A GitHub push alone changes no live room. The [baseline](docs/BUILD.md) is a full source snapshot. Spawn hosts its own engine, content services, account state and history.
