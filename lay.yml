@@ -1,0 +1,506 @@
+ermita:
+  at: [1,0,0,-10]
+  parish: 0
+leftVigil:
+  at: [1,-2.21,2.07,-8.84]
+  color: [.82,.16,58]
+  light/lamp: { intensity: 4.5, range: 6.3, castShadow: true }
+rightVigil:
+  at: [1,2.21,2.07,-8.84]
+  color: [.82,.16,58]
+  light/lamp: { intensity: 4.5, range: 6.3, castShadow: true }
+choirLight:
+  at: [1,0,5.35,-9.1]
+  color: [.74,.16,49]
+  light/lamp: { intensity: 1, range: 3, castShadow: true }
+west:
+  at: [1,-11,0,-.5]
+  rotation: [0,1.570796,0]
+  parish: 1
+east:
+  at: [1,11,0,-.5]
+  rotation: [0,-1.570796,0]
+  parish: 4
+south:
+  at: [1,0,0,9]
+  rotation: [0,3.141593,0]
+  parish: 2
+north:
+  at: [1,0,0,-10]
+  parish: 3
+
+eastGarden1:
+  at: [1,11.65,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden2:
+  at: [1,12.68,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden3:
+  at: [1,13.71,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden4:
+  at: [1,14.74,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden5:
+  at: [1,15.77,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden6:
+  at: [1,16.8,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden7:
+  at: [1,17.83,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden8:
+  at: [1,18.86,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden9:
+  at: [1,19.89,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden10:
+  at: [1,20.92,0,-10]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden11:
+  at: [1,11.65,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden12:
+  at: [1,12.68,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden13:
+  at: [1,13.71,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden14:
+  at: [1,14.74,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden15:
+  at: [1,15.77,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden16:
+  at: [1,16.8,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden17:
+  at: [1,17.83,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden18:
+  at: [1,18.86,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden19:
+  at: [1,19.89,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden20:
+  at: [1,20.92,0,9]
+  parish: 5
+  size: [1.03,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden21:
+  at: [1,21.5,0,-9.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden22:
+  at: [1,21.5,0,-8.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden23:
+  at: [1,21.5,0,-7.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden24:
+  at: [1,21.5,0,-6.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden25:
+  at: [1,21.5,0,-5.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden26:
+  at: [1,21.5,0,-4.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden27:
+  at: [1,21.5,0,-3.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden28:
+  at: [1,21.5,0,-2.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden29:
+  at: [1,21.5,0,-1.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden30:
+  at: [1,21.5,0,-0.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden31:
+  at: [1,21.5,0,0.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden32:
+  at: [1,21.5,0,1.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden33:
+  at: [1,21.5,0,2.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden34:
+  at: [1,21.5,0,3.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden35:
+  at: [1,21.5,0,4.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden36:
+  at: [1,21.5,0,5.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden37:
+  at: [1,21.5,0,6.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden38:
+  at: [1,21.5,0,7.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden39:
+  at: [1,21.5,0,8.5]
+  parish: 5
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden40:
+  at: [1,20.6,0,-0.5]
+  parish: 6
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden41:
+  at: [1,13,0,-8.6]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden42:
+  at: [1,13,0,7.67]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,3.14159,0]
+  passable: true
+
+eastGarden43:
+  at: [1,13,0,-7.75]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden44:
+  at: [1,13,0,6.87]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden45:
+  at: [1,15,0,-8.6]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden46:
+  at: [1,15,0,7.67]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,3.14159,0]
+  passable: true
+
+eastGarden47:
+  at: [1,15,0,-7.75]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden48:
+  at: [1,15,0,6.87]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden49:
+  at: [1,17,0,-8.6]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden50:
+  at: [1,17,0,7.67]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,3.14159,0]
+  passable: true
+
+eastGarden51:
+  at: [1,17,0,-7.75]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden52:
+  at: [1,17,0,6.87]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden53:
+  at: [1,19,0,-8.6]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden54:
+  at: [1,19,0,7.67]
+  parish: 7
+  size: [1,1,1]
+  rotation: [0,3.14159,0]
+  passable: true
+
+eastGarden55:
+  at: [1,19,0,-7.75]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden56:
+  at: [1,19,0,6.87]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,0,0]
+  passable: true
+
+eastGarden57:
+  at: [1,12,0,-6]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden58:
+  at: [1,12,0,-4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden59:
+  at: [1,12,0,-2]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden60:
+  at: [1,12,0,1.4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden61:
+  at: [1,12,0,3.4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden62:
+  at: [1,12,0,5.4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden63:
+  at: [1,20.52,0,-6]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden64:
+  at: [1,20.52,0,-4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden65:
+  at: [1,20.52,0,-2]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden66:
+  at: [1,20.52,0,1.4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden67:
+  at: [1,20.52,0,3.4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true
+
+eastGarden68:
+  at: [1,20.52,0,5.4]
+  parish: 8
+  size: [1,1,1]
+  rotation: [0,1.5708,0]
+  passable: true

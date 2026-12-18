@@ -1,0 +1,4 @@
+import {build,material} from 'lib/mesh'
+export {attributes} from 'lib/mesh'
+export const schema='bool',bounds=4,shader=material().replace('c.normal = worldNormal',`let h=max(v.at.y,0.);let bow=.022*h*h*(.68+.53*sin(camera.time*2.4+dot(c.at.xz,vec2f(.91,1.34))));c.at+=vec3f(squall.wind.x*bow,0.,squall.wind.y*bow);c.normal = worldNormal`)
+export function mesh(m){build(m,g=>{for(let i=0;i<21;i++){let a=i*2.4,x=.46*Math.sin(a),z=.45*Math.cos(a),h=.68+.34*Math.sin(i*15);g.color(.48+.08*Math.cos(i),.09,111);let u=.039*Math.cos(a),v=.039*Math.sin(a),m=[x*1.12,h*.54,z*1.16],l=[m[0]-u*.64,m[1],m[2]-v*.64],r=[m[0]+u*.64,m[1],m[2]+v*.64];g.quad([x-u,-.24,z-v],[x+u,-.24,z+v],r,l);g.color(.58,.093,102);g.tri(l,r,[x*1.42,h,z*1.5]);if(i%4===0){g.cylinder([x,-.2,z],[x,h,z],.015,.009,5);g.color(.38,.068,49);g.cylinder([x,h-.16,z],[x,h+.025,z],.034,.026,6)}}})}

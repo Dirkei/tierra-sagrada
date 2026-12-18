@@ -1,0 +1,8 @@
+botica:
+  at: [1,-5,0,21]
+  stillroom: 0
+  passable: true
+worklamp:
+  at: [1,-5,2.15,20.8]
+  light/lamp: {intensity: 3,range: 4}
+  color: [.84,.12,68]

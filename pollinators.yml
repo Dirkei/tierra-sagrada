@@ -1,0 +1,60 @@
+visitor0:
+  at: [1,1.6,0.7,19]
+  pollinator: 1
+  rotation: [0,0,0]
+  passable: true
+visitor1:
+  at: [1,-1,0.7,22]
+  pollinator: 1
+  rotation: [0,0,0]
+  passable: true
+visitor2:
+  at: [1,4,0.7,25]
+  pollinator: 1
+  rotation: [0,0,0]
+  passable: true
+visitor3:
+  at: [1,-9,0.7,22]
+  pollinator: 1
+  rotation: [0,0,0]
+  passable: true
+visitor4:
+  at: [1,-24,0.7,4]
+  pollinator: 1
+  rotation: [0,0,0]
+  passable: true
+visitor5:
+  at: [1,25,0.7,-6]
+  pollinator: 1
+  rotation: [0,0,0]
+  passable: true
+visitor6:
+  at: [1,0,0.05,26]
+  pollinator: 2
+  rotation: [0,0,0]
+  passable: true
+visitor7:
+  at: [1,7,0.05,25]
+  pollinator: 2
+  rotation: [0,0,0]
+  passable: true
+visitor8:
+  at: [1,-10,0.05,20]
+  pollinator: 2
+  rotation: [0,0,0]
+  passable: true
+visitor9:
+  at: [1,24,0.05,4]
+  pollinator: 2
+  rotation: [0,0,0]
+  passable: true
+visitor10:
+  at: [1,-25,0.05,-7]
+  pollinator: 2
+  rotation: [0,0,0]
+  passable: true
+visitor11:
+  at: [1,-9,0.05,-25]
+  pollinator: 2
+  rotation: [0,0,0]
+  passable: true

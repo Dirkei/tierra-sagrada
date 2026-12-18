@@ -1,0 +1,37 @@
+name: "Tierra Sagrada"
+engine:
+  core: 2
+description: Castile, 1475. Keep four burial wishes and walk the roads to 24 contract desks. Bring the dead home, tend the graves and shelter by your own fire.
+places:
+  approach: { at: [1,0,0,3.65], size: 2, is: start }
+  chapel: { at: [1,1.85,0,-7.15], size: 2, is: goal }
+  camposanto: { at: [1,16,0,-0.5], size: 5, is: goal }
+  workshop: { at: [1,-8,0,4.6], size: 2, is: rest }
+  ossuary: { at: [1,-8,0,-4], size: 2, is: sight }
+  southGate: { at: [1,0,0,9], size: 1.4, is: way }
+  home: { at: [1,-5.5,0,15.5], size: 3, is: rest }
+  woodlot: { at: [1,7,0,15], size: 4, is: sight }
+  eras: { at: [1,0,10.8,110], size: 4, is: way }
+  camp: { at: [1,-276,10.8,262], size: 6, is: way }
+  market: { at: [1,746,10.8,722], size: 6, is: way }
+  court: { at: [1,-1290,10.8,935], size: 6, is: way }
+  valhondo: { at: [1,-133,10.8,535], size: 5, is: way }
+  hospice: { at: [1,588,10.8,1510], size: 5, is: way }
+  Pinar: { at: [1,-450,10.8,-90], size: 5, is: way }
+  Penalba: { at: [1,-820,10.8,-605], size: 6, is: way }
+  SantaLuz: { at: [1,-210,10.8,-1320], size: 6, is: way }
+  RioSeco: { at: [1,310,10.8,-245], size: 6, is: way }
+  Alcazar: { at: [1,870,10.8,-520], size: 6, is: way }
+  Nieves: { at: [1,1370,10.8,-1080], size: 6, is: way }
+  Atalaya: { at: [1,-1510,10.8,-320], size: 5, is: way }
+  Robledo: { at: [1,60,10.8,-695], size: 5, is: way }
+  mill: { at: [1,-52,10.8,132], size: 4, is: way }
+  fold: { at: [1,35,10.8,173], size: 4, is: way }
+  kiln: { at: [1,-432,10.8,258], size: 4, is: way }
+  quay: { at: [1,681,10.8,512], size: 4, is: way }
+  hall: { at: [1,970,10.8,671], size: 4, is: way }
+  tower: { at: [1,-1550,10.8,927], size: 4, is: way }
+  abbey: { at: [1,-1040,10.8,1420], size: 4, is: way }
+  vegaFord: { at: [1,-315,10.8,580], size: 4, is: way }
+  vegaInn: { at: [1,-82,10.8,777], size: 4, is: way }
+  sanBlas: { at: [1,325,10.8,1480], size: 4, is: way }

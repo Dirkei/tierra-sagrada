@@ -1,0 +1,224 @@
+grove1:
+  at: [1,0,0,0]
+  grove: {kind: 1}
+  size: [1,1,1]
+  rotation: [0,0,0]
+grove2:
+  at: [1,-9.4,0,-8.4]
+  grove: {kind: 2}
+  size: [0.97,0.97,0.97]
+  rotation: [0,0.08,0]
+grove3:
+  at: [1,-9,0,-7.2]
+  grove: {kind: 3}
+  size: [1,1,1]
+  rotation: [0,-0.13,0]
+grove4:
+  at: [1,-9.1,0,-0.99]
+  grove: {kind: 4}
+  size: [0.78,0.78,0.78]
+  rotation: [0,-0.08,0]
+grove5:
+  at: [1,6.76,0,-8.65]
+  grove: {kind: 3}
+  size: [1,1,1]
+  rotation: [0,0.09,0]
+grove6:
+  at: [1,6.58,0,-7.31]
+  grove: {kind: 2}
+  size: [0.97,0.97,0.97]
+  rotation: [0,-0.09,0]
+grove7:
+  at: [1,7.29,0,-0.75]
+  grove: {kind: 3}
+  size: [0.9,0.9,0.9]
+  rotation: [0,0.07,0]
+grove8:
+  at: [1,6.56,0,1.56]
+  grove: {kind: 4}
+  size: [0.81,0.81,0.81]
+  rotation: [0,-0.12,0]
+grove9:
+  at: [1,6.73,0,2.87]
+  grove: {kind: 3}
+  size: [1,1,1]
+  rotation: [0,0.11,0]
+grove10:
+  at: [1,6.9,0,4.14]
+  grove: {kind: 2}
+  size: [0.83,0.83,0.83]
+  rotation: [0,0.04,0]
+grove11:
+  at: [1,7.6,0,6.78]
+  grove: {kind: 3}
+  size: [1.1,1.1,1.1]
+  rotation: [0,-0.04,0]
+grove12:
+  at: [1,9.28,0,4.68]
+  grove: {kind: 5}
+  size: [1,1,1]
+  rotation: [0,0,0]
+grove13:
+  at: [1,-6.6,0,-9]
+  grove: {kind: 6}
+  size: [0.94,0.94,0.94]
+  rotation: [0,-1.9799999999999998,0]
+  passable: true
+grove14:
+  at: [1,-7.72,0,-9.46]
+  grove: {kind: 6}
+  size: [0.69,0.69,0.69]
+  rotation: [0,-2.316,0]
+  passable: true
+grove15:
+  at: [1,9.53,0,-8.35]
+  grove: {kind: 6}
+  size: [0.9,0.9,0.9]
+  rotation: [0,2.8589999999999995,0]
+  passable: true
+grove16:
+  at: [1,6,0,-12]
+  grove: {kind: 6}
+  size: [1.13,1.13,1.13]
+  rotation: [0,1.7999999999999998,0]
+  passable: true
+grove17:
+  at: [1,7.34,0,-12]
+  grove: {kind: 6}
+  size: [0.92,0.92,0.92]
+  rotation: [0,2.202,0]
+  passable: true
+grove18:
+  at: [1,-13,0,-2]
+  grove: {kind: 6}
+  size: [0.82,0.82,0.82]
+  rotation: [0,-3.9,0]
+  passable: true
+grove19:
+  at: [1,-12,0,13]
+  grove: {kind: 6}
+  size: [0.77,0.77,0.77]
+  rotation: [0,-3.5999999999999996,0]
+  passable: true
+grove20:
+  at: [1,13.8,0,13]
+  grove: {kind: 6}
+  size: [0.85,0.85,0.85]
+  rotation: [0,1.7999999999999998,0]
+  passable: true
+grove21:
+  at: [1,18,0,14]
+  grove: {kind: 6}
+  size: [0.72,0.72,0.72]
+  rotation: [0,5.3999999999999995,0]
+  passable: true
+grove22:
+  at: [1,-23,0,16]
+  grove: {kind: 6}
+  size: [0.76,0.76,0.76]
+  rotation: [0,-6.8999999999999995,0]
+  passable: true
+grove23:
+  at: [1,25,0,3]
+  grove: {kind: 6}
+  size: [0.85,0.85,0.85]
+  rotation: [0,7.5,0]
+  passable: true
+grove24:
+  at: [1,19,0,-24]
+  grove: {kind: 6}
+  size: [1.07,1.07,1.07]
+  rotation: [0,5.7,0]
+  passable: true
+grove25:
+  at: [1,19,0,11]
+  grove: {kind: 7}
+  size: [1,1,1]
+  rotation: [0,-1.1,0]
+  passable: true
+grove26:
+  at: [1,21,0,16]
+  grove: {kind: 7}
+  size: [0.81,0.81,0.81]
+  rotation: [0,0.2,0]
+  passable: true
+grove27:
+  at: [1,17,0,26]
+  grove: {kind: 7}
+  size: [1.15,1.15,1.15]
+  rotation: [0,0.44,0]
+  passable: true
+grove28:
+  at: [1,5,0,31]
+  grove: {kind: 7}
+  size: [0.83,0.83,0.83]
+  rotation: [0,0.2,0]
+  passable: true
+grove29:
+  at: [1,-7,0,29]
+  grove: {kind: 7}
+  size: [1,1,1]
+  rotation: [0,-0.42,0]
+  passable: true
+grove30:
+  at: [1,-18,0,19]
+  grove: {kind: 7}
+  size: [1.2,1.2,1.2]
+  rotation: [0,-0.45,0]
+  passable: true
+grove31:
+  at: [1,-19,0,3]
+  grove: {kind: 7}
+  size: [0.92,0.92,0.92]
+  rotation: [0,-0.27,0]
+  passable: true
+grove32:
+  at: [1,-25,0,11]
+  grove: {kind: 7}
+  size: [0.98,0.98,0.98]
+  rotation: [0,1,0]
+  passable: true
+grove33:
+  at: [1,-21,0,-7]
+  grove: {kind: 7}
+  size: [0.88,0.88,0.88]
+  rotation: [0,1.35,0]
+  passable: true
+grove34:
+  at: [1,24,0,-12]
+  grove: {kind: 7}
+  size: [1.19,1.19,1.19]
+  rotation: [0,-0.88,0]
+  passable: true
+grove35:
+  at: [1,24,0,-21]
+  grove: {kind: 7}
+  size: [1,1,1]
+  rotation: [0,0.3,0]
+  passable: true
+grove36:
+  at: [1,17,0,-20]
+  grove: {kind: 7}
+  size: [0.94,0.94,0.94]
+  rotation: [0,0,0]
+  passable: true
+workLamp0:
+  at: [1,-8.24,2.255,2.405]
+  light/lamp: {intensity: 3.5, range: 5.6, castShadow: true}
+  color: [.83,.145,65]
+workLamp1:
+  at: [1,-8.24,2.255,6.595]
+  light/lamp: {intensity: 3.5, range: 5.6, castShadow: true}
+  color: [.83,.145,65]
+hearth0:
+  at: [1,16.56,7.57,8.35]
+  size: [.65,.7,.65]
+  fx/emit: { smoke: .45, push: [.3,2,0] }
+hearth1:
+  at: [1,18,7.12,-19]
+  size: [.65,.7,.65]
+  fx/emit: { smoke: .45, push: [.3,2,0] }
+hearth2:
+  at: [1,-6.5,7.57,30.32]
+  size: [.65,.7,.65]
+  fx/emit: { smoke: .45, push: [.3,2,0] }

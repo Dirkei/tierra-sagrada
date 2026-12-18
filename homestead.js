@@ -1,0 +1,73 @@
+import {forestTime,treeJob} from './forest.js'
+import {store} from './timber.js'
+import {cutHeight} from './oakSign.js'
+import {windows,windowJob} from './postigo.js'
+import {setApertures,airLoss} from './weather.js'
+import {doorStep,doorJob} from './hutdoor.js'
+import {prepareFire,hearthJob} from './fireside.js'
+import {sound} from 'lib/sound'
+const creak='cdn/sfx-old-heavy-oak-double-gate-creak-metal-latch.mp3',cut='cdn/sfx-sharp-axe-chop-into-hardwood-tree.mp3',twine='cdn/sfx-short-heavy-firewood-bundle-pickup.mp3',tumble='cdn/sfx-small-oak-tree-cracking-creaking-falling-branches-crash.mp3',hush='cdn/sfx-cot-straw-bedding-rustle-soft-breath.mp3'
+
+export function homestead(t,k,dt,put,clear,say){
+ forestTime(k,dt)
+ doorStep(t,k,dt,put,clear)
+ windows(t,k,dt,put)
+ setApertures(k,dt)
+ prepareFire(t,k,dt,put,clear,say)
+ if(t.gateDraw!==k.hinge||k.hinge!==(k.gateOpen?1:0)){
+ k.hinge=Math.min(1,Math.max(0,k.hinge+dt*(k.gateOpen?1.12:-1.12)))
+ for(const s of [-1,1]){const leaf=put('door'+s,{croft:s<0?1:2},s*.955,0,9.15);leaf.rotation.y=s*1.68*(k.hinge*k.hinge*(3-2*k.hinge))}
+ t.gateDraw=k.hinge
+ }
+ if(k.rested>0)k.rested=Math.max(0,k.rested-dt)
+ if(k.felled)for(let i=0;i<12;i++)if(k.felled&(1<<i)){k.sprout[i]=Math.max(0,k.sprout[i]-dt);if(k.sprout[i]<=120){k.taken|=1<<i;k.oakLeft[i]=0}if(!k.sprout[i]){k.felled&=~(1<<i);k.taken&=~(1<<i)}}
+}
+export function chores(t,k,primary,say){
+ const p=t.at,s=k.stage,door=windowJob(t,k,say)||doorJob(t,k,say)
+ if(door)return door
+ if(s===9)return null
+ const dist=(x,z)=>Math.hypot(x-p.x,z-p.z)
+ const job=(at,label,title,tip,duration,sound,fn,targetY=.68,tool=0,repeat=false,reach=2.15)=>({at,label,title,tip,duration,sound,fn,targetY,tool,repeat,reach,dist:dist(...at)})
+ const home=[-4,17.25],cot=[-7.45,16.5],doors=[0,9.15]
+ if(dist(...doors)<2.14&&(!k.gateOpen||p.z<8.27||p.z>10.54)&&k.hinge===(k.gateOpen?1:0)){
+   return job(doors,k.gateOpen?'Close':'Open','South gate',k.gateOpen?'Hut to the west · oaks east':'Your hut and the oak close',.45,creak,()=>{k.gateOpen=!k.gateOpen;say(k.gateOpen?'Left as you enter · oaks. Right · home':'Latch fastened')},1.25)
+ }
+ if(!k.freight&&s!==5&&s!==7&&s!==18){let wood=treeJob(t,k,job,say,cut,tumble,twine);if(wood)return wood}
+ if(p.z<8.54||p.z>32||Math.abs(p.x)>18)return null
+ if(s===5||s===7||s===18)return null
+ const inside=p.x< -2.47&&p.x> -8.53&&p.z>12.95&&p.z<18.1
+ let nearest=null,range=Infinity,closest=null,ready=null,d=Infinity,dr=Infinity,score=Infinity
+ const room=!k.freight
+ if(room)for(const tr of having('coppice','at')){const i=tr.coppice.id-1;if(i<0||i>=12||k.taken&(1<<i))continue
+ const a=dist(tr.at.x,tr.at.z);if(a<range){nearest=tr;range=a}const facing=((p.x-tr.at.x)*Math.sin(t.rotation.y)+(p.z-tr.at.z)*Math.cos(t.rotation.y))/Math.max(.01,a)
+ const rank=a<2.15&&facing>.82?(t.cutting===i?-1:a*.1+1-facing):Infinity
+ if(rank<score){closest=tr;d=a;score=rank}if(k.felled&(1<<i)&&a<dr&&facing>.82){ready=tr;dr=a}}
+ const sleep=()=>Math.round(45+100*(k.heat>20?1-.74*airLoss():0))
+ if(inside&&dist(...cot)<2.08&&dist(...cot)<dist(...home)){
+   return job(cot,'Rest','Straw bed',k.heat>20?airLoss()>.1?'Drafty · shut door and shutters':'Warm sleep · faster work':'Cold rest · light the fire for more',2.6,hush,()=>{const warm=k.heat>20;k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(warm?k.rested<140?'Drafty sleep · shorter rest':'Well rested · quicker strokes':'A brief rest · cold hearth')},.6)
+ }
+ if(inside){const tending=hearthJob(k,say)
+   if(tending)return {...tending,at:home,dist:dist(...home),tool:0,repeat:false,reach:2.33}
+   if(k.laid===3)return job(cot,'Rest','The hearth is full','Rest on your straw bed',2.6,hush,()=>{k.rested=sleep();k.heat=Math.max(0,k.heat-15);say(k.rested<140?'Drafty sleep · shorter rest':'Well rested · quicker strokes')},.55,0,false,2.08)
+ }
+ if(!inside&&room&&(closest||dr<1.85)&&(d<2.15||!k.wood||p.x>2||p.z>18.3)){
+   const tr=ready&&dr<1.85?ready:closest,i=tr.coppice.id-1,bit=1<<i,at=[tr.at.x,tr.at.z]
+   if(k.felled&bit&&k.sprout[i]>598.55)return job(at,'Wait','Stand clear','Let the branches settle',2,twine,()=>{},.32,0,false,0)
+   if(k.felled&bit)return job(at,'Gather','Gather the oak','Up to '+(k.oakLeft[i]||3)+' · '+Math.ceil(k.sprout[i]-120)+' s · '+k.wood+'/8',1.02,twine,()=>{if(k.sprout[i]>597.6){say('Wait for the boughs to settle');return}if(k.wood>=8)return say('Pile full · use a billet')
+ k.oakLeft[i]=store(k,k.oakLeft[i]||3,0);if(!k.oakLeft[i])k.taken|=bit;say('Split fuel · '+k.wood+'/8 · '+k.oakLeft[i]+' left')},.32)
+   const action=job(at,'Chop','Holm oak  ·  '+k.chops[i]+' / 4','Dense · 3 billets · 90 s each',.72,cut,()=>{k.chopSide[i]=Math.atan2(p.x-at[0],p.z-at[1]);if(++k.chops[i]>=4){k.felled|=bit;k.chops[i]=0;k.sprout[i]=600;sound(tumble,[1,at[0],1,at[1]],{gain:.66});say('Timber · gather when settled')}},cutHeight,11,true);action.oak=i;return action
+ }
+ // Guidance only. Never create a work target or replace the active writ.
+ if(!room)return null
+ if(!nearest){
+  let left=600
+  for(let i=0;i<12;i++)left=Math.min(left,k.sprout[i])
+  return {hint:(left>45?'Shoots in '+Math.ceil(left-45)+'s':'Sprouting')+' · cut in '+Math.ceil(left)+'s'}
+ }
+ if(!k.wood||range<3.5){
+  const a=Math.atan2(p.x-nearest.at.x,p.z-nearest.at.z)-t.rotation.y
+  const arrow=['↑','↖','←','↙','↓','↘','→','↗'][(8+Math.round(a*4/Math.PI))%8]
+  return {hint:(k.felled&(1<<(nearest.coppice.id-1))?'Felled oak ':'Oak ')+arrow+' '+Math.ceil(range)+' m · pile '+k.wood+'/8'}
+ }
+ return null
+}

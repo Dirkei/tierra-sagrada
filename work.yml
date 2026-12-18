@@ -1,0 +1,32 @@
+bench:
+  at: [1,-8,0,4.6]
+  size: [1,1,1]
+  relics: {kind: 5}
+  matter: wood
+gardenPot:
+  at: [1,-7.82,.738,4.08]
+  size: [1,1,1]
+  relics: {kind: 9}
+  passable: true
+chest:
+  at: [1,-8,0,-4]
+  size: [1,1,1]
+  relics: {kind: 8}
+  matter: stone
+gutter:
+  at: [1,7.9,0,-4]
+  size: [1,1,1]
+  yard: 2
+  matter: stone
+credence:
+  at: [1,1.85,0,-7.15]
+  size: [1,1,1]
+  yard: 8
+  matter: wood
+sconce:
+  at: [1,2.44,1.19,-7.15]
+  size: [1,1,1]
+  yard: 5
+  color: [.83,.15,63]
+  light/lamp: {intensity: 3,range: 3.35,castShadow: true}
+  passable: true

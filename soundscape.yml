@@ -1,0 +1,2 @@
+choir:
+  sound/source: { name: "cdn/music-medieval-castile-solemn-male-plainchant-low-fiddle-soft-metallic-ticking-and-plucked-lute-minimal-dark-ambient-loop.mp3", gain: .21 }

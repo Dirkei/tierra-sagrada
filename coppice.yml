@@ -1,0 +1,48 @@
+encina1:
+  at: [1,4.65,0,11.85]
+  coppice: {id: 1, yaw: 1.08}
+  passable: true
+encina2:
+  at: [1,8,0,12.26]
+  coppice: {id: 2, yaw: 1.25}
+  passable: true
+encina3:
+  at: [1,11.83,0,11.58]
+  coppice: {id: 3, yaw: 1.44}
+  passable: true
+encina4:
+  at: [1,6.08,0,15.77]
+  coppice: {id: 4, yaw: 1.18}
+  passable: true
+encina5:
+  at: [1,10.53,0,15.43]
+  coppice: {id: 5, yaw: 1.7}
+  passable: true
+encina6:
+  at: [1,4.32,0,18.85]
+  coppice: {id: 6, yaw: 0.43}
+  passable: true
+encina7:
+  at: [1,8.27,0,18.45]
+  coppice: {id: 7, yaw: 1.08}
+  passable: true
+encina8:
+  at: [1,11.8,0,19.25]
+  coppice: {id: 8, yaw: 1.42}
+  passable: true
+encina9:
+  at: [1,6.57,0,21.79]
+  coppice: {id: 9, yaw: 0.29}
+  passable: true
+encina10:
+  at: [1,10.12,0,22]
+  coppice: {id: 10, yaw: 0.78}
+  passable: true
+encina11:
+  at: [1,-11.86,0,20.49]
+  coppice: {id: 11, yaw: -1.23}
+  passable: true
+encina12:
+  at: [1,-8.16,0,21.64]
+  coppice: {id: 12, yaw: -0.18}
+  passable: true

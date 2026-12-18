@@ -1,0 +1,63 @@
+keeperHouse:
+  at: [1,-5.5,0,15.5]
+  cottage: true
+  passable: true
+candil:
+  at: [1,-6.05,1.53,17.08]
+  color: [.87,.14,62]
+  light/lamp: { intensity: .66, range: 2.85, castShadow: true }
+hutFloor:
+  at: [1,-5.5,-.05,15.5]
+  size: [6,.2,5]
+  matter: stone
+  physics/body: { fixed: true, shape: box }
+hutWest:
+  at: [1,-8.28,1.45,15.5]
+  size: [.44,3,5]
+  matter: stone
+  physics/body: { fixed: true, shape: box }
+hutEast:
+  at: [1,-2.72,1.45,15.5]
+  size: [.44,3,5]
+  matter: stone
+  physics/body: { fixed: true, shape: box }
+hutRear:
+  at: [1,-5.5,1.38,17.79]
+  size: [5.12,2.8,.42]
+  matter: stone
+  physics/body: { fixed: true, shape: box }
+hutNW:
+  at: [1,-7.475,1.38,13.21]
+  size: [2.05,2.8,.42]
+  matter: stone
+  physics/body: { fixed: true, shape: box }
+hutNE:
+  at: [1,-3.525,1.38,13.21]
+  size: [2.05,2.8,.42]
+  matter: stone
+  physics/body: { fixed: true, shape: box }
+hutLintel:
+  at: [1,-5.5,2.42,13.21]
+  size: [1.9,.5,.42]
+  matter: wood
+  physics/body: { fixed: true, shape: box }
+hutCeiling:
+  at: [1,-5.5,2.76,15.5]
+  size: [5.12,.32,4.16]
+  matter: wood
+  physics/body: { fixed: true, shape: box }
+hutBed:
+  at: [1,-7.45,.345,16.5]
+  size: [1.08,.59,2.1]
+  matter: wood
+  physics/body: { fixed: true, shape: box }
+hutHearth:
+  at: [1,-4,1.28,17.15]
+  size: [1.69,2.56,1.06]
+  matter: stone
+  physics/body: { fixed: true, shape: box }
+hutChest:
+  at: [1,-5.99,.65,17.41]
+  size: [1.13,1.3,.44]
+  matter: wood
+  physics/body: { fixed: true, shape: box }

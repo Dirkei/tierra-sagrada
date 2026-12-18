@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "basedOnSpecVersion": 351,
+  "updatedAt": "2026-12-18T03:48:49.992Z",
+  "summary": "Tierra Sagrada is a persistent first-person Castilian parish and countryside game: a solo keeper carries out commissioned burials, tends a home and fire, harvests woodland, and travels a 24-desk road circuit. world.yml orders shared environment and gameplay tools; keeper.js coordinates per-player work, register.js owns career state, and local systems dress settlements, wildlife and forests.",
+  "scriptPaths": [],
+  "places": [
+    "space 1 — parish yard, chapel, workshop and ossuary; you.yml starts the keeper here, lay.yml and work.yml seed church and work fixtures, and land/ground.js supplies terrain.",
+    "space 1 — East Camposanto and southern burial terraces; keeper.js initializes family plots, register.js adds memorials, and land/ground.js shapes grave earth.",
+    "space 1 — south gate, cottage and woodlot; croft.yml, cottage.yml, husbandry.yml, botica.yml, coppice.yml, fauna.yml and pollinators.yml seed domestic life, coppice oaks and wildlife.",
+    "space 1 — roads and settlements; circuit.js defines the 24-desk route network, cantons.js districts, stations.js clerk fixtures, and life.js local courts, residents and encounters.",
+    "space 1 — countryside around roads and camera, with outer named waypoints including mill, fold, kiln, quay, hall, tower, abbey, vegaFord, vegaInn and sanBlas; wilds.js and geometry/scatter.js place nearby ecology and cover."
+  ],
+  "kit": [
+    "interface — missal.js box() draws parchment HUD and Book/Roads controls in cream, wine and gold; codex.js part()/nav() draws shared panels/tabs; field.js is desktop HUD.",
+    "screens — missal.js HUD; codex.js Book panes/navigation; roadLeaves.js Roads, market and accounts; keeperLeaves.js inventory/care; boticaLeaves.js stillroom; parishLeaves.js parish book.",
+    "mods — no mods/<name> folders or mod catalogs in this package.",
+    "characters/models — anatomy.js skin()/beast() supplies shared cross-section body construction; faunaSkin.js and visitor.js render animals, bearer.js attendants, procession.js settlement/memorial/freight models, quarter.js architecture.",
+    "pictures — illumination.js holds UI atlas images and hand font; palette: worn limestone, chestnut, red clay, bone linen, copper eclipse. Example: cdn/texture-dark-oak-bark-deep-vertical-cracks-lichen.png.pbr.json.",
+    "sounds — soundscape.yml sets low Castilian plainchant; lib/sound cues include cdn/sfx-deep-heavy-tree-trunk-slams-into-forest-floor-branches-snap.mp3 and animal calls/scurries in fauna.js.",
+    "effects/materials — fx/emit draws fire, smoke, mist, dust, glow and push; lib/mesh material() palettes and PBR surfaces are reused by grove.js, parish.js, relics.js, woodland.js and land/ground.js.",
+    "repeated play parts — coppice.js handles twelve regrowing oaks; forest.js harvests standing trees into timber stored via timber.js and burned by fireside.js; wilds.js regrows forage, keeper.js repeats burial/path work, life.js rolls road encounters."
+  ],
+  "roots": [
+    "world.yml — tool order: lib/land, lib/light, lib/sky, lib/geometry, lib/sdf, lib/light/indirect, lib/sound, lib/physics, lib/clouds, lib/fog, lib/tone, weather, outlying, stations, life, wilds, canopy, powder, arrival, follow.",
+    "you.yml — player's thing carries walk, keeper, motion/move and physics/body; keeper.js sets room.solo=true.",
+    "walk.js and lib/motion/move — read keeper movement input, check doors and footing, then move the player through terrain.",
+    "eye.js and follow.js — find the local player's person and pose, then place this device's first-person camera.",
+    "keeper.js — per-player coordinator for burial work, routes, homestead, fire, timber, botica, exposure, linen and book controls; delegates to focused helpers.",
+    "land/ground.js — chunked terrain and soil data; lib/land draws it, keeper.js/register.js edit graves and paths, and scenery queries ground height.",
+    "register.js and missal.js — register owns account, route, job and convoy logic; missal presents HUD and codex.js book, road, inventory and trade interfaces, with field.js desktop HUD.",
+    "world.config.yaml — Tierra Sagrada identity and named destination anchors; design.md and research.md record game choices and historical framing."
+  ],
+  "shared": [
+    "circuit.js — canonical roads, ids, destinations, rank, hubs, shops, clerks/vendors and fare queries; imports cantons.js; used by register.js, stations.js, wilds.js and roadLeaves.js.",
+    "cantons.js — 24 district records: trade/approach, neighbour and street parameters, canopy, focal craft and local footprints; circuit.js, land/ground.js, life.js and roadLeaves.js consume them.",
+    "waters.js and hydro.js — bank/waterway queries and shared water level/depth from cells.js catchment input; terrain, wilds.js, visitor.js, wade.js and scenery consume them.",
+    "cells.js — deterministic rain/snow paths and lightning; weather.js climate/deposits and hydro.js inflow use its tracks.",
+    "land/ground.js — loam, grass, cut and shingle surfaces, 2 m chunks, matter/dye and column/land/lying queries; lib/land renders it and gameplay/scenery query or edit it.",
+    "weather.js — climate, forecast, apertures, precipitation buffers/instances and room lighting; keeper.js, homestead.js, fireside.js, wool.js and life.js consume climate.",
+    "roots.js and geometry/scatter.js — shared trail/stand placement, site and forest-site queries, terrain-adjusted scatter and footprint checks used by stations.js, coppice.js, outlying.js and wilds.js.",
+    "timber.js — shared wood species profiles and keeper field schema; keeper.js, forest.js, homestead.js, fireside.js and boticaLeaves.js use timber storage, fuel and pile rows."
+  ],
+  "ownership": [
+    "keeper.js — owns per-player commission/day/stage, burial work, movement/job, domestic/fire/botica, exposure and timber fields; includes timberFields and calls register and helper systems.",
+    "register.js account fields (spread into keeper schema) — approach, legBest, earned, rite, route, phaseRoad, freight, burials, coins, cart, gear, stock, records, duty, assigned, manifest and receipt-ring state.",
+    "forest.js — per-device cut-tree patches synchronize keeper.cutX/cutZ/cutEnd/cutState with attached tree, stump, logs and scar visuals; treeJob selects and harvests nearby eligible stands.",
+    "timber.js — woods species profiles plus timberFields: potStart, pileKind, fireKind, potKind, cutClock, cutX/Z, cutEnd, cutState and oakLeft; store(), nextWood() and pileRows() manage wood types.",
+    "fauna.js — local=true wildlife state/behavior for fauna.kind; faunaSkin.js draws its kind-specific body using anatomy.js skin().",
+    "life.js — local=true generated settlement dressing, residents, actors and transient roadside episode; imports circuit, cantons, ground, weather and sound.",
+    "wilds.js — local=true nearby cover, harvest markers and generated critters/plants; regrow()/sprig() manage recovery and keeper harvest records sites.",
+    "weather.js — owns local precipitation buffers/instances and room-light/weather state; fireside.js ages fire and billets and spawns sparks."
+  ],
+  "flows": [
+    "you.yml gives each player walk/keeper/motion/move and physics/body → walk.js reads movement input, checks doors and footing, requests motion; physics/body resolves contact.",
+    "eye.js finds the local player's person and writes eye.own → follow.js reads eye.own and player pose to place the device camera.",
+    "keeper.js reads commission, work/care and climate → advances burial stages, edits shared grave/path terrain through lib/land, and coordinates work props and East Camposanto plots.",
+    "keeper.js calls register.ledger() → register.js writes account fields and advances route, trade, delivery and burial jobs; codex.js menu state gates work and ledger movement.",
+    "register.js reads circuit.js road/order/rank/shop/distance/fare data → determines stops, pay, unlocks, fees and freight; stations.js and roadLeaves.js use circuit/canton geography.",
+    "register.js writes keeper.records/burials and spawns memorial/interred/tribute things → procession.js, relics.js and tribute.js draw them; keeper.js calls convoy() for transient freight and grave props.",
+    "keeper.js calls homestead() → homestead.js invokes forestTime()/treeJob(); forest.js writes keeper cut arrays, animates felling and uses timber.store() → keeper carries billets to fireside.js fuel.",
+    "timber.js wood profiles and pileKind/fireKind → fireside.js calculates fire duration/combustion; boticaLeaves.js reads pileRows() for the stored wood list.",
+    "fauna.yml seeds local fauna → fauna.js updates hare/owl movement and calls sounds; faunaSkin.js reads faunaSkin kind and anatomy.js builds the mesh.",
+    "wilds.js spawns visitor kinds and harvestable growth → visitor.js reads climate, wind, snow and water to move/dress animals; keeper harvest state suppresses/regrows sites.",
+    "life.js scans roads/cantons around mainCamera → places local courts, hedges and actors; roadside() offers keeper.js an optional wood-spill help job.",
+    "cells.js front tracks → weather.js climate, precipitation, lightning and ground weather; footingWeather.js supplies keeper/tread/wade contact values, while visitor.js calls powder.shed()."
+  ],
+  "behaviorFamilies": [
+    "relics.js — relics.kind selects burials/shrouds, bier, fixtures, crosses, tools and loose earth; keeper.js changes kinds through burial work.",
+    "grove.js — grove.kind selects tree/planting meshes; grove.yml and stations.js place varied kinds and transforms; LOD 88 simplifies distant forms.",
+    "parish.js — parish u8 selects church and boundary architecture; lay.yml places chapel and boundaries, and yard.js draws keeper-created fixtures.",
+    "coppice.js — coppice.id/yaw distinguishes twelve coppice.yml oaks; keeper.chops/felled/taken/sprout govern cutting and regrowth; coppiceWood.form selects wood pieces.",
+    "canopy.js — canopy id selects woodland.tree forms and sway shader with LOD; woodland.js shares tree geometry/materials and forest.js enables standing trees to be harvested.",
+    "procession.js — u8 selects route signs, settlement furniture, memorials, freight, cart and horse parts; register.js supplies kinds, stations.js seeds desks; bearer.js supplies attendants.",
+    "quarter.js — u8 selects district hall, chapel, tower, house, stall and other forms; life.js places from cantons.js footprints; footing.js resolves nearby solid forms.",
+    "forest.js/timber.js — tree species select different fuel profiles, cut counts, heights and fall behavior; keeper cut arrays preserve regrowth and visible fallen timber; fauna.kind and visitor u8 likewise select animal behavior/models."
+  ],
+  "probableOrphans": [
+    "look.js — exports detailRange, textures and shader and imports weather.js/lib/clouds, but no tools list, data file, import or spawn names look.js itself.",
+    "instinct.js — exports a local schema of stride, bow and rush, but no tools list, data file, import or spawn names it."
+  ],
+  "migrationNotes": [
+    "world.yml tool order is significant: lib/light/indirect follows lib/sdf; life follows stations and precedes wilds; weather and scenery precede follow, which remains last.",
+    "keeper.js sets room.solo=true; keeper/account state is per-player, route stations and lib/land grave/path edits are shared, and life.js/wilds.js/fauna.js generated ecology is local.",
+    "circuit.js's first four road ids are permanent save data; keep them stable. District records in cantons.js are indexed by road id and shared by circuit, terrain, life and Roads UI.",
+    "register.plot(i) and memorial scans share grave-row sequence/spacing with land/ground.js; preserve indexing and guard records to valid job indices within the 65,536-entry register; slips is a separate 16-receipt ring.",
+    "cells.js weather tracks and weather.js CPU buffers/WGSL storm layouts stay aligned with frontTime()/stretch(), local deposits and hydro.js inflow; footingWeather.js contact helpers serve keeper, tread and wade.",
+    "forest.js's 512-entry cut arrays and cutClock live on the keeper; keep them aligned with stump/log visuals and timber.js species indices. Coppice's twelve saved chop/regrowth slots remain separate."
+  ],
+  "basedOnManifest": "18f36383b879ddcbc52454456582159237d13a890875ff630c21c9bf18c331b9"
+}

@@ -1,0 +1,170 @@
+verge0:
+  at: [1,-28,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge1:
+  at: [1,-25.8,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge2:
+  at: [1,-23.6,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge3:
+  at: [1,-16,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge4:
+  at: [1,-13.8,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge5:
+  at: [1,-11.6,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge6:
+  at: [1,-6,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge7:
+  at: [1,-3.8,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge8:
+  at: [1,2,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge9:
+  at: [1,4.2,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge10:
+  at: [1,6.4,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge11:
+  at: [1,9,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge12:
+  at: [1,16.7,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge13:
+  at: [1,18.9,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge14:
+  at: [1,21.1,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge15:
+  at: [1,26,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge16:
+  at: [1,28.2,0,34.1]
+  size: [1,1,1]
+  sierra: 10
+  passable: true
+verge17:
+  at: [1,-26,0,31.4]
+  size: [0.76,0.76,0.76]
+  sierra: 7
+  passable: true
+verge18:
+  at: [1,-19.9,0,34]
+  size: [0.83,0.83,0.83]
+  sierra: 8
+  passable: true
+verge19:
+  at: [1,-14,0,31.1]
+  size: [0.63,0.63,0.63]
+  sierra: 8
+  passable: true
+verge20:
+  at: [1,-8,0,33.8]
+  size: [0.8,0.8,0.8]
+  sierra: 7
+  passable: true
+verge21:
+  at: [1,-3,0,31]
+  size: [0.65,0.65,0.65]
+  sierra: 8
+  passable: true
+verge22:
+  at: [1,1,0,34]
+  size: [0.71,0.71,0.71]
+  sierra: 8
+  passable: true
+verge23:
+  at: [1,6,0,31]
+  size: [0.65,0.65,0.65]
+  sierra: 7
+  passable: true
+verge24:
+  at: [1,8.5,0,33.55]
+  size: [0.65,0.65,0.65]
+  sierra: 8
+  passable: true
+verge25:
+  at: [1,10.2,0,34.6]
+  size: [0.77,0.77,0.77]
+  sierra: 7
+  passable: true
+verge26:
+  at: [1,15.9,0,33.7]
+  size: [0.82,0.82,0.82]
+  sierra: 8
+  passable: true
+verge27:
+  at: [1,18,0,31]
+  size: [0.68,0.68,0.68]
+  sierra: 8
+  passable: true
+verge28:
+  at: [1,23,0,33.8]
+  size: [0.71,0.71,0.71]
+  sierra: 7
+  passable: true
+verge29:
+  at: [1,27,0,31]
+  size: [0.68,0.68,0.68]
+  sierra: 8
+  passable: true
+verge30:
+  at: [1,10,0,36]
+  size: [0.96,0.96,0.96]
+  sierra: 6
+  passable: true
+verge31:
+  at: [1,17,0,36]
+  size: [0.78,0.78,0.78]
+  sierra: 6
+  passable: true
+verge32:
+  at: [1,15.7,0,35]
+  size: [0.55,0.55,0.55]
+  sierra: 9
+  passable: true
+verge33:
+  at: [1,-11,0,35.9]
+  size: [0.89,0.89,0.89]
+  sierra: 6
+  passable: true

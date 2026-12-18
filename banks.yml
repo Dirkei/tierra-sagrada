@@ -1,0 +1,528 @@
+bank1:
+  at: [1,29.57,0,-32.28]
+  size: [1.00,1.00,1.00]
+  sierra: 7
+  rotation: [0,2.40,0]
+  passable: true
+bank2:
+  at: [1,-34.41,0,3.02]
+  size: [0.96,0.96,0.96]
+  sierra: 9
+  rotation: [0,4.80,0]
+  passable: true
+bank3:
+  at: [1,34.16,0,26.18]
+  size: [0.83,0.83,0.83]
+  sierra: 6
+  rotation: [0,7.20,0]
+  passable: true
+bank4:
+  at: [1,-6.45,0,-36.46]
+  size: [0.91,0.91,0.91]
+  sierra: 6
+  rotation: [0,9.60,0]
+  passable: true
+bank5:
+  at: [1,-22.19,0,34.90]
+  size: [0.98,0.98,0.98]
+  sierra: 8
+  rotation: [0,12.00,0]
+  passable: true
+bank6:
+  at: [1,34.03,0,-9.16]
+  size: [1.19,1.19,1.19]
+  sierra: 6
+  rotation: [0,14.40,0]
+  passable: true
+bank7:
+  at: [1,-34.98,0,-18.16]
+  size: [1.11,1.11,1.11]
+  sierra: 7
+  rotation: [0,16.80,0]
+  passable: true
+bank9:
+  at: [1,15.09,0,-36.59]
+  size: [1.19,1.19,1.19]
+  sierra: 7
+  rotation: [0,21.60,0]
+  passable: true
+bank10:
+  at: [1,-32.60,0,15.27]
+  size: [1.15,1.15,1.15]
+  sierra: 7
+  rotation: [0,24.00,0]
+  passable: true
+bank11:
+  at: [1,36.63,0,11.47]
+  size: [1.07,1.07,1.07]
+  sierra: 7
+  rotation: [0,26.40,0]
+  passable: true
+bank12:
+  at: [1,-21.75,0,-37.49]
+  size: [0.96,0.96,0.96]
+  sierra: 7
+  rotation: [0,28.80,0]
+  passable: true
+bank14:
+  at: [1,36.49,0,-25.68]
+  size: [1.04,1.04,1.04]
+  sierra: 6
+  rotation: [0,33.60,0]
+  passable: true
+bank15:
+  at: [1,-32.34,0,-4.17]
+  size: [0.77,0.77,0.77]
+  sierra: 9
+  rotation: [0,36.00,0]
+  passable: true
+bank16:
+  at: [1,28.89,0,34.24]
+  size: [1.12,1.12,1.12]
+  sierra: 8
+  rotation: [0,38.40,0]
+  passable: true
+bank18:
+  at: [1,-32.22,0,32.42]
+  size: [0.75,0.75,0.75]
+  sierra: 8
+  rotation: [0,43.20,0]
+  passable: true
+bank19:
+  at: [1,34.00,0,-1.60]
+  size: [1.04,1.04,1.04]
+  sierra: 6
+  rotation: [0,45.60,0]
+  passable: true
+bank20:
+  at: [1,-37.81,0,-31.51]
+  size: [0.91,0.91,0.91]
+  sierra: 7
+  rotation: [0,48.00,0]
+  passable: true
+bank22:
+  at: [1,22.70,0,-32.68]
+  size: [1.12,1.12,1.12]
+  sierra: 6
+  rotation: [0,52.80,0]
+  passable: true
+bank23:
+  at: [1,-34.84,0,7.87]
+  size: [1.14,1.14,1.14]
+  sierra: 7
+  rotation: [0,55.20,0]
+  passable: true
+bank24:
+  at: [1,33.89,0,19.38]
+  size: [0.73,0.73,0.73]
+  sierra: 8
+  rotation: [0,57.60,0]
+  passable: true
+bank25:
+  at: [1,-10.00,0,-31.23]
+  size: [0.75,0.75,0.75]
+  sierra: 6
+  rotation: [0,60.00,0]
+  passable: true
+bank26:
+  at: [1,-16.33,0,35.43]
+  size: [0.97,0.97,0.97]
+  sierra: 7
+  rotation: [0,62.40,0]
+  passable: true
+bank27:
+  at: [1,34.83,0,-14.62]
+  size: [1.03,1.03,1.03]
+  sierra: 6
+  rotation: [0,64.80,0]
+  passable: true
+bank28:
+  at: [1,-33.27,0,-11.93]
+  size: [0.75,0.75,0.75]
+  sierra: 7
+  rotation: [0,67.20,0]
+  passable: true
+bank29:
+  at: [1,19.00,0,36.06]
+  size: [1.15,1.15,1.15]
+  sierra: 7
+  rotation: [0,69.60,0]
+  passable: true
+bank30:
+  at: [1,9.85,0,-37.52]
+  size: [0.91,0.91,0.91]
+  sierra: 7
+  rotation: [0,72.00,0]
+  passable: true
+bank31:
+  at: [1,-35.76,0,23.05]
+  size: [1.14,1.14,1.14]
+  sierra: 9
+  rotation: [0,74.40,0]
+  passable: true
+bank32:
+  at: [1,33.83,0,5.77]
+  size: [0.70,0.70,0.70]
+  sierra: 7
+  rotation: [0,76.80,0]
+  passable: true
+bank33:
+  at: [1,-28.87,0,-37.19]
+  size: [0.97,0.97,0.97]
+  sierra: 7
+  rotation: [0,79.20,0]
+  passable: true
+bank35:
+  at: [1,33.69,0,-31.24]
+  size: [0.75,0.75,0.75]
+  sierra: 6
+  rotation: [0,84.00,0]
+  passable: true
+bank36:
+  at: [1,-33.89,0,0.21]
+  size: [0.89,0.89,0.89]
+  sierra: 9
+  rotation: [0,86.40,0]
+  passable: true
+bank37:
+  at: [1,32.38,0,29.29]
+  size: [0.87,0.87,0.87]
+  sierra: 8
+  rotation: [0,88.80,0]
+  passable: true
+bank39:
+  at: [1,-24.36,0,32.20]
+  size: [0.85,0.85,0.85]
+  sierra: 8
+  rotation: [0,93.60,0]
+  passable: true
+bank40:
+  at: [1,34.68,0,-6.36]
+  size: [0.83,0.83,0.83]
+  sierra: 6
+  rotation: [0,96.00,0]
+  passable: true
+bank41:
+  at: [1,-35.71,0,-22.40]
+  size: [1.01,1.01,1.01]
+  sierra: 6
+  rotation: [0,98.40,0]
+  passable: true
+bank43:
+  at: [1,18.09,0,-35.38]
+  size: [1.14,1.14,1.14]
+  sierra: 7
+  rotation: [0,103.20,0]
+  passable: true
+bank44:
+  at: [1,-37.29,0,13.89]
+  size: [0.94,0.94,0.94]
+  sierra: 8
+  rotation: [0,105.60,0]
+  passable: true
+bank45:
+  at: [1,36.41,0,14.75]
+  size: [0.80,0.80,0.80]
+  sierra: 6
+  rotation: [0,108.00,0]
+  passable: true
+bank46:
+  at: [1,-16.67,0,-35.03]
+  size: [0.72,0.72,0.72]
+  sierra: 6
+  rotation: [0,110.40,0]
+  passable: true
+bank48:
+  at: [1,36.42,0,-21.43]
+  size: [0.74,0.74,0.74]
+  sierra: 7
+  rotation: [0,115.20,0]
+  passable: true
+bank49:
+  at: [1,-34.52,0,-7.35]
+  size: [1.09,1.09,1.09]
+  sierra: 7
+  rotation: [0,117.60,0]
+  passable: true
+bank50:
+  at: [1,24.52,0,34.38]
+  size: [0.69,0.69,0.69]
+  sierra: 7
+  rotation: [0,120.00,0]
+  passable: true
+bank52:
+  at: [1,-32.32,0,27.62]
+  size: [1.00,1.00,1.00]
+  sierra: 8
+  rotation: [0,124.80,0]
+  passable: true
+bank53:
+  at: [1,35.79,0,1.24]
+  size: [0.78,0.78,0.78]
+  sierra: 8
+  rotation: [0,127.20,0]
+  passable: true
+bank54:
+  at: [1,-32.06,0,-31.47]
+  size: [1.11,1.11,1.11]
+  sierra: 6
+  rotation: [0,129.60,0]
+  passable: true
+bank56:
+  at: [1,27.89,0,-33.90]
+  size: [1.05,1.05,1.05]
+  sierra: 6
+  rotation: [0,134.40,0]
+  passable: true
+bank57:
+  at: [1,-31.62,0,4.48]
+  size: [1.21,1.21,1.21]
+  sierra: 7
+  rotation: [0,136.80,0]
+  passable: true
+bank58:
+  at: [1,23.69,0,16.24]
+  size: [1.15,1.15,1.15]
+  sierra: 7
+  rotation: [0,139.20,0]
+  passable: true
+bank61:
+  at: [1,22.42,0,-7.33]
+  size: [0.96,0.96,0.96]
+  sierra: 6
+  rotation: [0,146.40,0]
+  passable: true
+bank62:
+  at: [1,-22.46,0,-10.18]
+  size: [1.07,1.07,1.07]
+  sierra: 8
+  rotation: [0,148.80,0]
+  passable: true
+bank64:
+  at: [1,8.39,0,-23.88]
+  size: [1.08,1.08,1.08]
+  sierra: 7
+  rotation: [0,153.60,0]
+  passable: true
+bank65:
+  at: [1,-23.37,0,12.50]
+  size: [0.82,0.82,0.82]
+  sierra: 6
+  rotation: [0,156.00,0]
+  passable: true
+bank66:
+  at: [1,22.43,0,5.74]
+  size: [0.82,0.82,0.82]
+  sierra: 7
+  rotation: [0,158.40,0]
+  passable: true
+bank67:
+  at: [1,-14.60,0,-22.35]
+  size: [1.12,1.12,1.12]
+  sierra: 7
+  rotation: [0,160.80,0]
+  passable: true
+bank69:
+  at: [1,23.01,0,-18.10]
+  size: [0.74,0.74,0.74]
+  sierra: 7
+  rotation: [0,165.60,0]
+  passable: true
+bank70:
+  at: [1,-22.86,0,-1.72]
+  size: [1.06,1.06,1.06]
+  sierra: 7
+  rotation: [0,168.00,0]
+  passable: true
+bank71:
+  at: [1,21.27,0,22.65]
+  size: [1.18,1.18,1.18]
+  sierra: 8
+  rotation: [0,170.40,0]
+  passable: true
+bank73:
+  at: [1,-19.68,0,22.03]
+  size: [0.93,0.93,0.93]
+  sierra: 8
+  rotation: [0,175.20,0]
+  passable: true
+bank74:
+  at: [1,23.32,0,-2.34]
+  size: [0.94,0.94,0.94]
+  sierra: 8
+  rotation: [0,177.60,0]
+  passable: true
+bank75:
+  at: [1,-22.06,0,-16.48]
+  size: [0.81,0.81,0.81]
+  sierra: 9
+  rotation: [0,180.00,0]
+  passable: true
+bank77:
+  at: [1,13.68,0,-22.11]
+  size: [0.83,0.83,0.83]
+  sierra: 7
+  rotation: [0,184.80,0]
+  passable: true
+bank78:
+  at: [1,-22.04,0,6.23]
+  size: [0.99,0.99,0.99]
+  sierra: 7
+  rotation: [0,187.20,0]
+  passable: true
+bank79:
+  at: [1,22.62,0,11.39]
+  size: [0.94,0.94,0.94]
+  sierra: 6
+  rotation: [0,189.60,0]
+  passable: true
+bank80:
+  at: [1,-9.04,0,-23.81]
+  size: [1.02,1.02,1.02]
+  sierra: 7
+  rotation: [0,192.00,0]
+  passable: true
+bank82:
+  at: [1,17,0,-12]
+  size: [0.86,0.86,0.86]
+  sierra: 9
+  rotation: [0,196.80,0]
+  passable: true
+bank83:
+  at: [1,-22.23,0,-6.66]
+  size: [1.14,1.14,1.14]
+  sierra: 7
+  rotation: [0,199.20,0]
+  passable: true
+bank86:
+  at: [1,-23.78,0,17.18]
+  size: [0.99,0.99,0.99]
+  sierra: 9
+  rotation: [0,206.40,0]
+  passable: true
+bank87:
+  at: [1,23.27,0,2.71]
+  size: [0.86,0.86,0.86]
+  sierra: 9
+  rotation: [0,208.80,0]
+  passable: true
+bank88:
+  at: [1,-19.48,0,-22.51]
+  size: [0.77,0.77,0.77]
+  sierra: 6
+  rotation: [0,211.20,0]
+  passable: true
+bank90:
+  at: [1,22.15,0,-22.85]
+  size: [0.70,0.70,0.70]
+  sierra: 7
+  rotation: [0,216.00,0]
+  passable: true
+bank91:
+  at: [1,-22.65,0,1.35]
+  size: [1.09,1.09,1.09]
+  sierra: 9
+  rotation: [0,218.40,0]
+  passable: true
+bank92:
+  at: [1,23.01,0,18.69]
+  size: [0.83,0.83,0.83]
+  sierra: 8
+  rotation: [0,220.80,0]
+  passable: true
+bank94:
+  at: [1,-15.58,0,23.03]
+  size: [1.01,1.01,1.01]
+  sierra: 7
+  rotation: [0,225.60,0]
+  passable: true
+bank95:
+  at: [1,22.47,0,-5.37]
+  size: [0.76,0.76,0.76]
+  sierra: 8
+  rotation: [0,228.00,0]
+  passable: true
+bank96:
+  at: [1,-23.07,0,-12.81]
+  size: [1.20,1.20,1.20]
+  sierra: 9
+  rotation: [0,230.40,0]
+  passable: true
+bank98:
+  at: [1,10.63,0,-23.85]
+  size: [0.77,0.77,0.77]
+  sierra: 6
+  rotation: [0,235.20,0]
+  passable: true
+bank99:
+  at: [1,-23.35,0,10.14]
+  size: [1.19,1.19,1.19]
+  sierra: 7
+  rotation: [0,237.60,0]
+  passable: true
+bank100:
+  at: [1,22.04,0,7.59]
+  size: [0.89,0.89,0.89]
+  sierra: 7
+  rotation: [0,240.00,0]
+  passable: true
+bank101:
+  at: [1,-12.76,0,-23.50]
+  size: [1.16,1.16,1.16]
+  sierra: 9
+  rotation: [0,242.40,0]
+  passable: true
+bank103:
+  at: [1,22.64,0,-14.99]
+  size: [0.90,0.90,0.90]
+  sierra: 7
+  rotation: [0,247.20,0]
+  passable: true
+bank104:
+  at: [1,-23.61,0,-3.73]
+  size: [0.96,0.96,0.96]
+  sierra: 6
+  rotation: [0,249.60,0]
+  passable: true
+bank105:
+  at: [1,18.68,0,23.45]
+  size: [1.05,1.05,1.05]
+  sierra: 9
+  rotation: [0,252.00,0]
+  passable: true
+bank107:
+  at: [1,-23.43,0,22.28]
+  size: [1.01,1.01,1.01]
+  sierra: 9
+  rotation: [0,256.80,0]
+  passable: true
+bank108:
+  at: [1,22.64,0,-0.42]
+  size: [0.70,0.70,0.70]
+  sierra: 7
+  rotation: [0,259.20,0]
+  passable: true
+bank109:
+  at: [1,-23.30,0,-20.56]
+  size: [0.79,0.79,0.79]
+  sierra: 7
+  rotation: [0,261.60,0]
+  passable: true
+bank111:
+  at: [1,17.08,0,-23.17]
+  size: [0.94,0.94,0.94]
+  sierra: 9
+  rotation: [0,266.40,0]
+  passable: true
+bank112:
+  at: [1,-23.05,0,4.52]
+  size: [0.81,0.81,0.81]
+  sierra: 6
+  rotation: [0,268.80,0]
+  passable: true
+bank113:
+  at: [1,22.29,0,13.60]
+  size: [1.11,1.11,1.11]
+  sierra: 6
+  rotation: [0,271.20,0]
+  passable: true

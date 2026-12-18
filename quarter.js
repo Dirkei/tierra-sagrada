@@ -1,0 +1,28 @@
+import {build,material} from 'lib/mesh'
+import {surfaces} from './grove.js'
+export {attributes} from 'lib/mesh'
+export {surfaces}
+export const schema='u8',bounds=34,lods=[85],shader=material(surfaces)
+export function mesh(m,lod,t){const k=t.quarter;build(m,g=>{
+const mat=(s,v=.9)=>{g.surface(s,1.85);g.color(v)},box=(x,y,z,w,h,d,b=.016)=>g.box([x-w/2,y-h/2,z-d/2],[x+w/2,y+h/2,z+d/2],lod>1?0:b),rod=(a,b,r)=>g.cylinder(a,b,r,r,8),dye=(l,h)=>{g.surface(null);g.color(l,.108,h)}
+if(k>=20&&k<=23){const tower=k===22,church=k===23,H=[3,5.8,10,5][k-20],w=tower?2:2.68,d=church?3.85:2.32
+ mat('stone');box(0,.05,0,2*w,3.4,2*d,.06);mat(tower?'stone':'wall',k===20?.78:.98);box(0,(H+1.4)/2,0,2*w+.06,H-1.4,2*d+.05,.04)
+ for(let s of [-1,1]){mat('stone');if(tower){for(let i=-2;i<=2;i++){box(i*.85,H+.45,s*1.85,.55,.95,.43);if(Math.abs(i)<2)box(s*1.85,H+.45,i*.85,.43,.95,.55)}}else{mat('wall');g.tri([-w,H,s*d],[w,H,s*d],[0,H+1.65,s*d]);mat('roof');g.quad([0,H+1.79,-d-.4],[0,H+1.79,d+.4],[s*(w+.42),H-.08,d+.4],[s*(w+.42),H-.08,-d-.4]);mat('oak');box(s*(w+.27),H-.16,0,.17,.22,2*d+.76);box(s*(w-.09),H*.5,-d-.07,.15,H,.16)}
+ if(!tower&&!church&&k===21){mat('oak');box(0,2.96,s*(d+.08),w*2,.26,.17);for(let i=-1;i<=1;i++)box(i*1.31,4.36,s*(d+.08),.135,2.74,.14)}
+ for(let j=tower?0:1;j<H-1;j+=3){mat('oak',.54);box(s*w*.55,j+1,-d-.09,.74,1.1,.14);if(lod===1){dye(.72,66);g.emissive(.85,.11,68,.55);box(s*w*.55,j+1,-d-.17,.58,.89,.026);g.emissive(0,0,0,0);mat('oak');for(let i of [-1,0,1])box(s*w*.55+.18*i,j+1,-d-.2,.045,1,.05);box(s*w*.55,j+.45,-d-.24,.94,.09,.35)}}}
+ mat('oak',.55);box(0,1,-d-.13,1.33,2.24,.23);mat('stone');box(0,2.24,-d-.2,1.75,.28,.33);if(lod===1){for(let i=-3;i<=3;i++){mat('oak',.72+.04*Math.sin(i));box(i*.17,1,-d-.26,.164,2,.09)}mat('stone');box(0,.04,-d-.43,1.92,.17,.81);g.torus([.41,1,-d-.33],[0,0,1],.086,.02,10)}
+ if(church){mat('stone');for(let s of [-1,1])box(s*.51,7,-d,.35,2,.6);box(0,8,-d,1.54,.38,.75);mat('oak');box(0,8.68,-d,.12,1.47,.18);box(0,8.88,-d,.91,.13,.15);dye(.58,74);g.cylinder([0,6.72,-d],[0,7.48,-d],.36,.15,12)}else if(!tower){mat('clay');box(-1.36,H+1,1,.71,2.38,.67);box(-1.36,H+2.1,1,.84,.24,.8)}return}
+ if(k===24){mat('stone');box(0,.3,0,3.6,2,.75,.08);for(let i=-2;i<=2;i++)box(i*.68,1.35,0,.62,.25,.81,.04);return}
+ if(k===25){mat('stone');box(0,2,0,5,7,1.2);for(let i=-2;i<=2;i++)box(i,6,0,.59,1,1.21);return}
+ if(k===26){mat('oak');for(let x of [-1.45,1.45])rod([x,-.6,0],[x,1.26,0],.084);for(let y of [.41,.99])box(0,y,0,3.06,.14,.12);return}
+ if(k===27){mat('stone');for(let i=0;i<6;i++)g.sphere([Math.sin(i*4)*.38,.09,Math.cos(i*4)*.29],[.24,.15+.06*i,.21],7);return}
+ if(k===28){mat('oak');for(let i=0;i<7;i++)rod([-.84,.14+i%3*.22,Math.floor(i/3)*.23],[.85,.14+i%3*.22,Math.floor(i/3)*.23],.116);return}
+ if(k===29){mat('oak');g.cylinder([0,0,0],[0,.9,0],.36,.36,14);for(let h of [.14,.75]){g.surface(null);g.color(.27);g.torus([0,h,0],[0,1,0],.364,.032,16)}return}
+ if(k===30){dye(.78,79);for(let i=-1;i<=1;i++)g.sphere([i*.52,.41,0],[.32,.5,.31],10);return}
+ if(k===0||k===5){for(let i=0;i<5;i++){let x=i*.63-1.26;dye(k?.86:.68,k?76:85);g.cylinder([x,0,0],[x,.8,0],.39,.23,10);g.cylinder([x,.8,0],[x,1.32,0],.23,.37,10);mat('oak');g.torus([x,.79,0],[0,1,0],.25,.048,12)}return}
+ if(k===1||k===14){mat(k===1?'soil':'stone',k===1?.47:1);g.sphere([0,0,0],[2.21,2.1,2.21],17);mat('clay');g.cylinder([0,1.4,0],[0,2.68,0],.58,.45,12);mat('oak',.28);box(0,.42,-2.05,.8,.89,.3);return}
+ if([4,10,16].includes(k)){mat('stone');g.torus([0,.4,0],[0,1,0],.95,.23,18);g.cylinder([0,-.5,0],[0,.36,0],1.11,1.11,16);for(let x of [-1,1]){mat('oak');box(x,1.2,0,.19,2.68,.22)}box(0,2.38,0,2.6,.25,.32);rod([0,2.3,0],[0,.74,0],.04);mat('clay');g.cylinder([0,.74,0],[0,1.16,0],.22,.29,12);return}
+ if([8,9,15,17,18].includes(k)){mat('stone');box(0,.2,0,1.45,.8,1.45);box(0,1.5,0,.53,2.4,.52);box(0,2.6,0,1,.25,.9);mat('oak');box(0,3.32,0,.16,1.4,.17);box(0,3.55,0,.89,.14,.16);if(k!==18)for(let i=0;i<6;i++){dye(.79,89);let x=i*.21-.53;rod([x,.6,-.49],[x,.89,-.49],.049);g.emissive(.92,.13,58,3);g.sphere([x,.94,-.49],[.034,.083,.034],6);g.emissive(0,0,0,0)}return}
+ mat('oak');for(let x of [-1.8,1.8])rod([x,-.5,0],[x,2.55,0],.075);rod([-2,2.43,0],[2,2.43,0],.087)
+ for(let j=0;j<7;j++){let x=-1.5+j*.5;if(k===13||k===12){mat('oak');rod([x,2.44,0],[x,1.83,0],.015);dye(.46,k===12?116:58);g.cylinder([x,1.14,0],[x,1.93,0],.23,.05,9)}else{dye(.44+.18*(j%2),[25,245,73,140,34][(j+k)%5]);g.parametric((u,v)=>[x+.46*u,2.44-v*(1.25+.38*Math.sin(j)),.047*Math.sin(18*u+j)+.15*v*v],9,4)}}
+},surfaces,undefined,lod)}

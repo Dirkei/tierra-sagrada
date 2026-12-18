@@ -1,0 +1,40 @@
+import {skyAt,frontTime} from './cells.js'
+import {build,material} from 'lib/mesh'
+export {attributes} from 'lib/mesh'
+export const schema='bool',local=true,pointerEvents='none'
+export const shader=material()+`
+fn powderLayer(k:Thing)->f32{
+ return coatLoad(k);
+}`
+export function mesh(m){build(m,g=>{g.color(.79,.018,239);g.sphere([0,0,0],[.53,.36,.48],5)})}
+export function shed(t,h,n){
+ for(let i=0;i<n;i++){
+ const q=.014+.032*Math.random(),a=i*2.4
+ let o=spawn({at:[1,t.at.x,h,t.at.z],size:[q,q,q],powder:true,passable:true,ends:time.now+.48})
+ o.dx=Math.cos(a)*(.32+Math.random());o.dz=Math.sin(a)*.77;o.dy=.16+1.04*Math.random()
+ }
+}
+let last=-1
+export function step(dt){
+ for(const o of having('powder','at')){if(o.dx===undefined)continue;o.at.x+=o.dx*dt;o.at.z+=o.dz*dt;o.dy-=8*dt;o.at.y+=o.dy*dt;o.size.y*=1-dt*2}
+ const c=mainCamera;if(!c?.at)return
+ if(time.now<last)return
+ last=time.now+.13
+ for(const prop of ['visitor','faunaSkin'])for(const o of near([1,c.at.x,c.at.y,c.at.z],37,prop,'at')){
+ const k=o.visitor,p=o.at
+ if(prop==='faunaSkin'?o.faunaSkin!==1&&o.faunaSkin!==5:![0,3,4,5].includes(k))continue
+ const speed=Math.hypot(p.x-(o.px??p.x),p.z-(o.pz??p.z))/.13
+ o.px=p.x;o.pz=p.z
+ if(time.now>=(o.sampleAt||0)){
+ let a=skyAt(p.x,p.z,frontTime(time.now));o.snowy=a.snow;o.sprinkle=a.flurry;o.sampleAt=time.now+1
+ if(o.coatLoad===undefined)o.coatLoad=Math.min(1,a.snow*3)
+ }
+ if(o.coatLoad===undefined)continue
+ o.coatLoad=Math.min(1,Math.max(0,o.coatLoad+.13*(o.sprinkle*.031-(o.snowy<.02?.055:0))))
+ const range=Math.hypot(c.x-p.x,c.z-p.z),startled=prop==='visitor'?!!o.fright:range<(k===5?9:5)
+ if((startled&&!o.startled||speed>.86&&!o.fast)&&range<20&&o.snowy>.06&&o.coatLoad>.19&&k!==0){
+ shed(o,p.y+(k===5?1.21:k===4?.47:k===3?.18:k===0?.26:.12),k===5?23:13);o.coatLoad=.015;o.scatterAt=time.now
+ }
+ o.fast=speed>.86;o.startled=startled
+ }
+}
