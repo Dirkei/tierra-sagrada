@@ -1,6 +1,6 @@
 # Hosted art and sound
 
-124 literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
+125 literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
 
 | Reference | Used by |
 | --- | --- |
@@ -17,7 +17,7 @@
 | cdn/sfx-distant-sheep-bells-and-bleating-outdoors.mp3 | [life.js](../life.js) |
 | cdn/sfx-dreamy-ethereal-wordless-choir-swell-harp-shimmering-bells.mp3 | [siesta.js](../siesta.js) |
 | cdn/sfx-dry-tinder-starts-crackling-quiet-fire-ignites.mp3 | [fireside.js](../fireside.js) |
-| cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3 | [fireside.js](../fireside.js) |
+| cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3 | [fireside.js](../fireside.js), [life.js](../life.js) |
 | cdn/sfx-fire-sharp-resin-pop-short-sizzle.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-flint-steel-short-metallic-scrape-spark.mp3 | [keeper.js](../keeper.js), [stroke.js](../stroke.js) |
 | cdn/sfx-gentle-stream-running-over-stones-distant-frogs.mp3 | [wilds.js](../wilds.js) |
@@ -43,7 +43,7 @@
 | cdn/sfx-one-distant-wild-barn-owl-raspy-screech-outdoor-night.mp3 | [fauna.js](../fauna.js) |
 | cdn/sfx-one-horse-hoof-plunges-into-shallow-water-short-splash.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-one-man-shivering-in-cold-short-trembling-exhale-close-no-words.mp3 | [wool.js](../wool.js) |
-| cdn/sfx-pick-up-single-oak-billet-from-woodpile-wood-scrape.mp3 | [fireside.js](../fireside.js) |
+| cdn/sfx-pick-up-single-oak-billet-from-woodpile-wood-scrape.mp3 | [fireside.js](../fireside.js), [life.js](../life.js) |
 | cdn/sfx-quick-short-scurry-small-animal-bounding-through-dry-grass.mp3 | [fauna.js](../fauna.js) |
 | cdn/sfx-quiet-dry-single-coal-pop-and-tick.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-resonant-heavy-medieval-single-church-bell-toll-long-outdoor-echo.mp3 | [arrival.js](../arrival.js), [keeper.js](../keeper.js), [register.js](../register.js) |
@@ -124,6 +124,7 @@
 | cdn/value.6a13d243b5428bb8944bc69342cc62d5589b099aca6f0ab0eeedd20cfd1fa534.webp | [illumination.js](../illumination.js) |
 | cdn/value.780800d06d8beba65e422673c24f633d930ed03c369e0d43e400b19d7a526b00.png | [woodland.js](../woodland.js) |
 | cdn/value.7ffe59390300253134cb89d4e61cee7d5b7706aa37915e850b523807abe4632b.webp | [illumination.js](../illumination.js) |
+| cdn/value.8948145ab016e63eae6bd4069bac5c030dbe6649f9926ea775193aa4c91223a9.webp | [field.js](../field.js) |
 | cdn/value.91490b78c443290519e9f26e68949303361a3346ed14098a45475ad84f808d3a.webp | [belt.js](../belt.js) |
 | cdn/value.aa9dfeda3a2ca562a15649f87aaea7ff60bfa5103fed3f13475d99d0a1c3deb6.png | [look.js](../look.js) |
 | cdn/value.b7e30a9973def2110a6907c7088e4e065319f87d40c3c8ac16cd7c2f69b69f69.webp | [illumination.js](../illumination.js) |

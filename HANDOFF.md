@@ -46,3 +46,12 @@ Spawn 4cb8b41 landed in the build room. Private mirror includes concurrent chang
 - Service 16/16, courts 6/6, Las Eras route 22/22, bun tools/yards.js and bun tools/audit.js passed. Run plays sequentially if Spawn local cache writes contend.
 - Spawn flagged device-local state. This matches the local court actors. No shared multiplayer state, reconnect persistence, precise finger contact or inventory transfer claimed. Also repaired the corrupted woodcutter prompt in life.js.
 - Next W06 in docs/life/WORK.md. Test dry to rain to dry and entering mid-storm. Observe placement under cover, pose and sound, including a carrier already in transit.
+
+## W06 · Las Eras storm handoff complete
+
+Spawn 2885c19 landed as 90b452e in the build room. Concurrent changes mirrored through ced7775. No public release. Preview stopped. [Private WebGPU storm view](docs/life/W06.jpg) used a scratch weather override outside both repos.
+
+- life.js covers grain, assigns a worker to recover a parked basket or diverts its carrier, sets it on the raised shelf and remembers the interrupted leg. A wet arrival starts under cover. bearer.js adds a sheltered stance and verge.js draws the oilcloth. Existing local court lifetime applies. Multiplayer synchronization and reconnect persistence remain untested.
+- From the playable checkout run Get-Content ../source/tools/storm.play.js -Raw | spawn play --seconds 320 in isolation. For a fresh rainy arrival replace const rainOnly=false with const rainOnly=true in the input stream. Never stage in dev.
+- Storm 14/14. Rain interrupted the bench trip at 5.5 game seconds. The basket was sheltered by 11.4 and back on the intended bench at 27.6 after clearing. Bench and source recovery, shelf unload, occupied shelter, snow and inventory passed. Independent wet entry 2/2 had one covered basket, three sheltered workers, two scrape starts and no bench or folding sound. The transition run logged folding, scraping and a bench knock. These are sound-start checks only. Listening and mix review remain open.
+- Service 16/16, basket 27/27, courts 6/6 and route 22/22. Bun tools/yards.js and bun tools/audit.js passed. Next W07 in docs/life/WORK.md. Keep clerk service responsive and use only backed delivery evidence for acknowledgment.

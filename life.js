@@ -23,6 +23,7 @@ function loadGrain(arr,X,Z){
   return [X+x+dx,column(X+x,Z+z)+y,Z+z+dz]
  })
  grain.o=make(X,Z,{verge:3})
+ grain.arriving=false;grain.active=false;grain.cloth=null;grain.runner=null
  arr.push(grain.o)
  grain.from=null
  placeGrain()
@@ -45,14 +46,76 @@ function placeGrain(){
   if(u===1)grain.from=null
  }
  o.at=[1,x,y,z];o.rotation.y=a
+ if(grain.cloth){
+  const spread=Math.min(1,(time.now-grain.fold)/.75)
+  grain.cloth.size.z=Math.max(.01,spread)
+  grain.cloth.at=[1,x,y,z-.22*(1-spread)]
+  grain.cloth.rotation.y=a
+ }
 }
 function transfer(l,take){
  const p=grain.o.at
  grain.from=[p.x,p.y,p.z];grain.start=time.now
  grain.carrier=take?l.j:-1
- if(take)grain.stop=nextStop[grain.stop]
+ if(take){
+  grain.stop=grain.resume??nextStop[grain.stop]
+  grain.resume=null
+ }
  l.o.size.y=l.o.size.x+(take ? .008 : 0)
  l.wait=time.now+(take ? .82 : 3.2)
+}
+const foldSound='cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3'
+const scrapeSound='cdn/sfx-pick-up-single-oak-billet-from-woodpile-wood-scrape.mp3'
+const benchSound='cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3'
+// A storm is a detour. Preserve the unfinished leg, even through an unload.
+function stow(){
+ if(grain.stop!==2)grain.resume=grain.carrier<0?nextStop[grain.stop]:grain.stop
+ grain.stop=2
+}
+function grainWeather(p,people){
+ if(!grain.o)return
+ const [,X,Z]=roads[0],h=time.now
+ if(Math.hypot(p.x-X,p.z-Z)>43){grain.active=false;return}
+ if(grain.active&&h<grain.check)return
+ const entering=!grain.active
+ const w=climate(X,Z,true),wet=w.rain+w.flurry>.18
+ grain.check=h+.4;grain.active=true
+ const crew=actors.filter(l=>l.i===0)
+ if(entering||wet!==grain.wet){
+  grain.wet=wet;grain.runner=null;grain.scrape=h+2
+  if(wet&&!grain.cloth){
+   grain.cloth=make(X,Z,{verge:4})
+   grain.fold=entering?h-1:h
+   if(!entering)sound(foldSound,grain.o,{gain:.26})
+  }else if(!wet&&grain.cloth){
+   destroy(grain.cloth);grain.cloth=null
+   if(!entering)sound(foldSound,grain.o,{gain:.19})
+  }
+  for(const l of crew){
+   l.wet=wet
+   if(wet||l.sheltered){l.wait=0;l.probe=0}
+   if(!wet&&l.sheltered){l.sheltered=false;l.o.size.y=l.o.size.x}
+  }
+  if(entering&&wet){
+   grain.arriving=true;stow();grain.carrier=-1;grain.from=null
+   for(const l of crew){
+    l.dest=null;l.stand=null;l.exit=null;l.sheltered=false;l.o.size.y=l.o.size.x
+   }
+  }
+ }
+ if(!wet)return
+ if(grain.carrier<0&&grain.stop!==2&&!grain.runner){
+  const [u,v]=yards[0].stops[grain.stop]
+  const gap=l=>Math.hypot(l.o.at.x-X-u,l.o.at.z-Z-v)
+  const l=crew.sort((a,b)=>gap(a)-gap(b)).find(m=>freeStop(m,[X+u,Z+v],h,people))
+  if(l){
+   grain.runner=l;l.dest=null;l.wait=0;l.sheltered=false;l.o.size.y=l.o.size.x
+  }
+ }
+ if(grain.carrier<0&&grain.stop===2&&h>=grain.scrape&&crew.some(l=>l.sheltered&&!l.dest)){
+  sound(scrapeSound,grain.o,{gain:.16,rate:.88})
+  grain.scrape=h+7.5
+ }
 }
 function court(i){let [,x,z]=roads[i],d=districts[i],arr=[],seed=829+i*4513,R=()=>(seed=seed*16807%2147483647)/2147483647
  function put(u,v,k,a=0,f=1){if(k?.upland!==undefined||k>=20&&k<=30){let gap=(k?.upland!==undefined?3:k===23?4.9:k<=22?3.65:k>26?1:2.5)*f+1.65
@@ -145,6 +208,7 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  }
  const people=[]
  for(const t of having("keeper","at"))if(t.at.space===1)people.push(t.at)
+ grainWeather(p,people)
  for(let l of actors){let o=l.o;if(!o.at)continue;let x=o.at.x,z=o.at.z,d=Math.hypot(x-p.x,z-p.z);if(d>43)continue
  if(!roads[l.i]){let i=0;for(let j=1;j<roads.length;j++)if(Math.hypot(l.x-roads[j][1],l.z-roads[j][2])<Math.hypot(l.x-roads[i][1],l.z-roads[i][2]))i=j;l.i=i;l.j=actors.indexOf(l);l.cx=roads[i][1]+4;l.cz=roads[i][2]-4}
  let h=time.now,[,X,Z]=roads[l.i]
@@ -159,14 +223,17 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
   l.shelter=[X+u+(l.j-(districts[l.i][2]-1)/2)*.98,Z+v+1.83*Math.cos(yaw),'shelter'];l.apron=true
  }
  if(!l.shelter){let side=(l.j%2?1:-1);l.shelter=[X+side*.94,Z-.76,'shelter']}
- if(h>=(l.weatherAt||0)){let w=climate(X,Z,!!yard);l.wet=w.rain+w.flurry>.18;l.weatherAt=h+2}
+ const rescue=l===grain.runner
+ if(l.i===0)l.wet=grain.wet
+ else if(h>=(l.weatherAt||0)){let w=climate(X,Z,!!yard);l.wet=w.rain+w.flurry>.18;l.weatherAt=h+2}
  if(l.i===0){
   const target=l.dest||l.stand
   if(target&&people.some(p=>Math.hypot(target[0]-p.x,target[1]-p.z)<.9)||
-     l.dest&&l.wet!==(l.dest[2]==='shelter')){
+     l.dest&&(l.wet&&!rescue)!==(l.dest[2]==='shelter')){
    if(l.dest&&l.dest[2]==='collect')l.order=1
    if(l.dest&&l.dest[2]==='trade')l.order=0
    l.dest=null;l.sheltered=false;l.wait=0;l.probe=0
+   if(grain.carrier!==l.j)o.size.y=o.size.x
   }
  }
  if(h>=(l.wait||0)&&!l.dest){
@@ -181,14 +248,14 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
   }
  }else if(l.bundle)job=2
  else if(job===2)job=1
- let style=Math.floor(Math.abs(X)*.39+Math.abs(Z)*.71)%5;let hide=(yard||style!==0&&style!==3)&&l.wet&&!l.sheltered&&depthAt(l.shelter[0],l.shelter[1])<=0
+ let style=Math.floor(Math.abs(X)*.39+Math.abs(Z)*.71)%5;let hide=(yard||style!==0&&style!==3)&&l.wet&&!rescue&&!l.sheltered&&depthAt(l.shelter[0],l.shelter[1])<=0
  let goal=hide?l.shelter:places[job];if(yard&&l.wet&&l.sheltered){l.wait=h+1;continue}
  if(!hide){l.order=job+1;l.sheltered=false}
  if(hide&&l.cover){
   let best=Infinity
   goal=null
   for(const stop of l.cover){
-   const cost=Math.hypot(stop[0]-x,stop[1]-z)+Math.abs(stop[1]-l.shelter[1])*2
+   const cost=(grain.carrier===l.j?Math.hypot(stop[0]-grain.rest[2][0],stop[1]-grain.rest[2][2]):Math.hypot(stop[0]-x,stop[1]-z))+Math.abs(stop[1]-l.shelter[1])*2
    if(cost<best&&freeStop(l,stop,h,people)&&depthAt(stop[0],stop[1])<=0&&!blocked(o,stop[0],stop[1])){
     best=cost;goal=stop
    }
@@ -202,6 +269,11 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
   goal=queue.find(stop=>freeStop(l,stop,h,people)&&!blocked(o,stop[0],stop[1]))
   if(goal&&Math.hypot(x-goal[0],z-goal[1])<.1)goal=null
  }
+ if(hide&&goal&&grain.arriving&&l.i===0){
+  o.at=[1,goal[0],column(goal[0],goal[1]),goal[1]]
+  l.stand=goal;l.sheltered=true;o.size.y=o.size.x-.008;o.errand='waiting';o.rotation.y=0
+  continue
+ }
  if(freeStop(l,goal,h,people)){l.exit=l.stand;l.release=h+1.6;l.stand=null;l.dest=goal;o.errand=goal[2];l.until=h+20}else {l.wait=h+1+l.speed;if(hide&&!yard)l.sheltered=true}
  }
  let step=0,b=o.rotation.y
@@ -209,7 +281,13 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  else if(l.dest){let dx=l.dest[0]-x,dz=l.dest[1]-z,L=Math.hypot(dx,dz)
  const reach=l.i===0 ? .075 : .21
  if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(l.i!==0&&l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'
- if(l.i===0&&!l.wet&&l.stand[2]===workLabels[grain.stop]){
+ if(l.i===0&&l.sheltered){
+  if(grain.carrier===l.j){stow();transfer(l,false);sound(foldSound,o,{gain:.2})}
+  o.size.y=o.size.x-.008
+ }else if(rescue&&l.stand[2]===workLabels[grain.stop]){
+  transfer(l,true);grain.runner=null
+ }else if(l.i===0&&!l.wet&&l.stand[2]===workLabels[grain.stop]){
+  if(grain.stop===0)sound(benchSound,o,{gain:.21})
   if(grain.carrier===l.j)transfer(l,false)
   else if(grain.carrier<0)l.wait=h+1
  }
@@ -226,13 +304,15 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  b=Math.atan2(-dx,-dz);step=l.speed*dt;let u=x-step*Math.sin(b),v=z-step*Math.cos(b);if(h>=(l.probe||0)){l.probe=h+.21;l.turn=0;for(let off of [0,.86,-.86,1.59,-1.59,2.36,-2.36]){let A=b+off;if(!blocked(o,x-.49*Math.sin(A),z-.49*Math.cos(A))){l.turn=off;break}l.turn=3.14}}
  b+=l.turn||0;u=x-step*Math.sin(b);v=z-step*Math.cos(b);if(actors.some(m=>m!==l&&m.i===l.i&&m.o.at&&Math.abs(u-m.o.at.x)<.61&&Math.abs(v-m.o.at.z)<.61&&Math.hypot(u-m.o.at.x,v-m.o.at.z)<Math.min(.61,Math.hypot(x-m.o.at.x,z-m.o.at.z)))){step=0;l.until+=dt*.4}else if(bank(u,v)>.2){o.at=[1,u,column(u,v),v];l.phaseWalk=(l.phaseWalk||0)+step*5.9}else{l.dest=null;l.wait=h+1}
  }}
- if(l.i===0&&!l.dest&&l.stand&&workLabels.includes(l.stand[2])&&l.stand[2]!=='home'){
+ if(l.i===0&&l.sheltered)b=Math.atan2(x-grain.rest[2][0],z-grain.rest[2][2])
+ else if(l.i===0&&!l.dest&&l.stand&&workLabels.includes(l.stand[2])&&l.stand[2]!=='home'){
   const [u,,v]=grain.rest[workLabels.indexOf(l.stand[2])]
   b=Math.atan2(x-u,z-v)
  }
  o.rotation.y+=Math.atan2(Math.sin(b-o.rotation.y),Math.cos(b-o.rotation.y))*Math.min(1,dt*6);o.size.z=o.size.x+(step?.001*Math.sin(l.phaseWalk||0):0)
  if(l.bundle){let a=o.rotation.y;l.bundle.at=[1,o.at.x-.265*Math.sin(a),o.at.y+.89*o.size.y,o.at.z-.265*Math.cos(a)];l.bundle.rotation.y=a}
  }
+ grain.arriving=false
  placeGrain()
  if(time.now<scan)return;scan=time.now+.32;let wanted=new Set(),best=9,leg
  function keep(id,fn){wanted.add(id);if(!parcels.has(id))parcels.set(id,fn())}
@@ -250,5 +330,8 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  for(let j=Math.max(0,Math.floor((l-77)/32));j<=Math.min(Math.floor(len/32),Math.floor((l+77)/32));j++)keep(100+i*1000+m*100+j,()=>hedges(i,j,u,w,dx,dz,len))
  if(b<best&&l>12&&l<len-11){best=b;leg=[i,u,w,dx,dz,l,len]}}}
  if(leg&&!episode&&time.now>=rollAt){let [i,u,w,dx,dz,l,len]=leg,L=l+(mainCamera.rotation&&Math.cos(mainCamera.rotation.y)*dz+Math.sin(mainCamera.rotation.y)*dx>0?-1:1)*17,x=u+L*dx,z=w+L*dz;if(L>18&&L<len-12&&clearing(x,z)>12&&bank(x,z)>3&&!(z<57&&z> -78)){if(Math.random()<.54)encounter(p,i,x,z,dx,dz);else rollAt=time.now+10}}
- for(let [id,arr] of parcels)if(!wanted.has(id)){if(id===0)grain.o=null;if(id<24)actors=actors.filter(l=>{if(!arr.includes(l.o))return true;errands.set(l.i*32+l.j,[l.o.at.x,l.o.at.z,l.order,l.dest,!!l.bundle,Math.max(5,(l.until||0)-time.now)]);if(l.bundle)destroy(l.bundle);return false});for(let o of arr)destroy(o);parcels.delete(id)}
+ for(let [id,arr] of parcels)if(!wanted.has(id)){if(id===0){
+  if(grain.cloth)destroy(grain.cloth)
+  grain.cloth=null;grain.o=null;grain.runner=null
+ }if(id<24)actors=actors.filter(l=>{if(!arr.includes(l.o))return true;errands.set(l.i*32+l.j,[l.o.at.x,l.o.at.z,l.order,l.dest,!!l.bundle,Math.max(5,(l.until||0)-time.now)]);if(l.bundle)destroy(l.bundle);return false});for(let o of arr)destroy(o);parcels.delete(id)}
 }

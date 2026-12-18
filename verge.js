@@ -8,6 +8,17 @@ export {attributes} from 'lib/mesh'
 export {surfaces}
 export const schema='u8',shader=material(surfaces)
 export function mesh(m,lod,t){let k=t.verge;build(m,g=>{
+ if(k===4){
+  // A bound oilcloth cap with a scalloped skirt below the basket rim.
+  g.color(.41,.065,167);g.roughness(.84)
+  g.parametric((u,v)=>{
+   const a=u*6.283185,r=Math.min(1,v*1.32)*(.247+.009*Math.cos(a*12))
+   return [r*Math.cos(a),.337-.061*v*v-Math.max(0,v-.76)*(.37+.081*Math.sin(9*a)),r*Math.sin(a)]
+  },36,9)
+  g.color(.72,.093,78)
+  g.torus([0,.245,0],[0,1,0],.252,.009,32)
+  return
+ }
  if(k===3){
   // Coiled straw over darker stakes, with a pair of loop grips.
   g.color(.56,.094,63)

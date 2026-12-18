@@ -7,6 +7,12 @@ export const surfaces={roughlinen:'cdn/texture-natural-ivory-linen-coarse-woven-
 export const shader=material(surfaces).replace('roughness, metalness, c.emissive','roughness, 28. / 255., c.emissive').replace("toWorld(v.at, k)","toWorld(porterFoot(v.at,k), k)")+`
 fn porterFoot(point:vec3f,k:Thing)->vec3f{
  var p=point;
+ if(bearer(k)>=12.&&size_x(k)-size_y(k)>.007){
+  let lean=smoothstep(.72,1.7,p.y);
+  p.z-=.15*lean;p.y-=.065*lean;
+  let hands=smoothstep(.69,.74,point.y)*(1.-smoothstep(.83,1.26,point.y))*smoothstep(.21,.24,abs(point.x));
+  p.z-=.2*hands;p.y+=.12*hands;
+ }
  let basket=bearer(k)>=12.&&size_y(k)-size_x(k)>.007;
  if(basket){
   let grip=smoothstep(.69,.735,point.y)*smoothstep(.209,.235,abs(point.x))*(1.-smoothstep(.81,1.23,point.y));
