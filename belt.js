@@ -4,21 +4,28 @@ import {hand} from './illumination.js'
 const art='cdn/value.91490b78c443290519e9f26e68949303361a3346ed14098a45475ad84f808d3a.webp'
 const names=['Bandage','Wash','Syrup','Salve','Cordial'],tips=['Fresh cuts','Infection','Fever','Burns','Strain']
 const frame='background:linear-gradient(#41231df5,#211413fa);border:3px double #d2a665;box-shadow:0 3px 7px #120b08a0;',mid='display:flex;align-items:center;justify-content:center;',gold='#ffdda0'
-let parts=[],last='',i=0
+let hints,parts=[],last='',i=0
 function put(x,y,w,h,style,text='',hit=false){const b=parts[i]??(parts[i]=spawn({style:'display:none',text:'',...hit?{press:{}}:{}}));i++;const css=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;color:${gold};${hit?'':'pointer-events:none;'}${style}`;if(b.style!==css)b.style=css;if(b.text!==text)b.text=text}
 function icon(n,x,y,d){const width=[144,178,150,192,120,198][n],cx=[72,237,410,593,763,926][n];put(x,y,d,d,`background:url('${art}') ${d/2-cx*d/282}px center / ${1024*d/282}px ${341*d/282}px no-repeat;clip-path:inset(0 ${(1-width/282)*50}%);`)}
 export function belt(t,k,on,mass,run,confirm){
+ if(hints&&!on)hints.style="display:none"
  if(!on){if(last){last='';for(const b of parts)b.style='display:none'}return -1}
  const [sx,sy,w,h]=canvas.safeArea,small=w<970,scale=Math.max(.48,Math.min(1.44,w/1190,h/650)),d=Math.max(53,Math.round(73*scale)),x=sx+Math.round((w-d*5)/2),bottom=sy+h-(h<495?162:42),y=bottom-d-16,fs=Math.max(12,Math.round(d*.19)),font=`font:bold ${fs}px Georgia,serif;`,script=`font:${Math.round(d*.225)}px "${hand}",serif;`,hp=Math.max(0,health(k)),st=Math.ceil(100-k.fatigue),load=k.freight?(k.cart?k.freight+' aboard':pounds(k.burials)+' lb'):k.stage===9?mass+' kg':'No load',state=t.shortOfBreath?'Recovering':pointer.touch?k.rushing?'Sprinting':'Walking':run?k.rushing?'T   Walk':'Shift   Sprint':'Walking',desc=[k.ail[0]>55?'Infection':k.ail[0]?'Cut':'',k.ail[1]>55?'Fever':k.ail[1]?'Chills':'',k.ail[2]?'Burn':'',k.ail[3]?'Strain':''].filter(Boolean).join(' · ')
- const key=['touchbelt',pointer.touch,linenReason(k),sx,sy,w,h,k.rolls,hp,st,load,state,desc,k.coins,t.beltHelp,confirm,Math.ceil(k.rested),...names.slice(1).map((_,j)=>k.dose[j]+':'+Math.ceil(k.boons[j]))].join('|')
+ if(pointer.touch){
+ hints??=spawn({style:'display:none',text:'',press:{}})
+ if(hints.press.pressed)t.beltHelp=!t.beltHelp
+ const st=`position:absolute;left:${sx+(w<610?5:(w-209)/2)}px;top:${sy+h-35}px;width:${Math.min(209,w*.54)}px;height:35px;z-index:3;`
+ if(hints.style!==st)hints.style=st
+ }else if(hints)hints.style='display:none'
+ const key=['touchbelt3',pointer.touch,linenReason(k),sx,sy,w,h,k.rolls,hp,st,load,state,desc,k.coins,t.beltHelp,confirm,Math.ceil(k.rested),...names.slice(1).map((_,j)=>k.dose[j]+':'+Math.ceil(k.boons[j]))].join('|')
  let hit=-1;for(let j=0;j<5;j++)if(parts[j*5]?.press?.pressed)hit=j
  if(key===last)return hit;last=key;i=0
  for(let j=31;j<parts.length;j++)if(parts[j].style!=='display:none')parts[j].style='display:none'
- const touch=pointer.touch,W=touch?Math.min(209,w*.54):Math.round(310*scale),X=touch?sx+7:sx+(w-W)/2,Y=touch?sy+h-43:sy+h-68*scale-(scale<.83?15:0),H=touch?36:45*scale,sz=touch?45:Math.max(27,Math.round(42*scale)),shade='text-shadow:0 1px 3px black,1px 1px 2px black;',F=`font:bold ${Math.max(11,Math.round(13*scale))}px Georgia;`
+ const touch=pointer.touch,W=touch?Math.min(209,w*.54):Math.round(310*scale),X=touch?sx+(w<610?7:(w-W)/2):sx+(w-W)/2,Y=touch?sy+h-34:sy+h-68*scale-(scale<.83?15:0),H=touch?32:45*scale,sz=touch?Math.min(46,Math.floor((w-Math.min(157,w*.405)-4)/5)):Math.max(27,Math.round(42*scale)),shade='text-shadow:0 1px 3px black,1px 1px 2px black;',F=`font:bold ${Math.max(11,Math.round(13*scale))}px Georgia;`
  const baseY=Y
  for(let j=0;j<5;j++){
- const Y=touch?baseY-58:baseY
- const l=touch?sx+(w-5*sz)/2+j*sz:X-sz*(5-j)-10,n=j?k.dose[j-1]:k.rolls,s=j?Math.ceil(k.boons[j-1]):0,active=j&&confirm===j-1,clock=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):''
+ const Y=touch?baseY-54:baseY
+ const l=touch?sx+(w<610?w-5*sz-4:(w-5*sz)/2)+j*sz:X-sz*(5-j)-10,n=j?k.dose[j-1]:k.rolls,s=j?Math.ceil(k.boons[j-1]):0,active=j&&confirm===j-1,clock=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):''
  put(l,Y,sz-2,sz,`border-radius:50%;border:3px double #b99a5e;background:${s?'#acc794':'#d4bb87'};box-shadow:inset 0 0 8px #351906,0 2px 5px #120904;`,'',true)
  icon(j,l,Y,sz)
  put(l-2,Y-4,16,16,mid+F+'background:#311b11;border:1px solid #bc964e;',touch?names[j][0]:String(j+1))
@@ -31,7 +38,8 @@ export function belt(t,k,on,mass,run,confirm){
  put(X+W*.138,Y+H*(j?.56:.21),W*.724,H*(j?.21:.35),`background:linear-gradient(to right,${j?'#e9b944':'#ae2723'} ${v}%,#271816 ${v}%);box-shadow:inset 0 1px 3px #210f08;`)
  put(X+(j?.87:0)*W,Y,W*.13,H,mid+shade+F,String(v))
  }
- put(X+W+12,Y,touch?w-W-22:Math.min(260*scale,X-25),H,shade+F+'white-space:pre-line;',(desc||state)+'\n'+load+' · '+k.coins+' coins'+(k.rested?' · '+Math.ceil(k.rested)+'s':''))
+ put(X+W+12,Y,touch?w<610?w-W-22:(w-W)/2-15:Math.min(260*scale,X-25),H,shade+F+'white-space:pre-line;',(desc||state)+'\n'+load+' · '+k.coins+' coins'+(k.rested?' · '+Math.ceil(k.rested)+'s':''))
+ if(t.beltHelp&&touch)put(sx+w/2-132,sy+h-(w<610?302:193),264,62,mid+frame+F+'white-space:pre-line;text-align:center;', 'Bandage · cuts    Wash · infection\nSyrup · fever    Salve · burns    Cordial · strain')
  if(t.beltHelp&&!touch)put(sx,sy+h-19,w,16,mid+F+shade+'white-space:nowrap;',names.map((v,j)=>(j+1)+' '+v+' · '+(j?tips[j]:linenReason(k)||tips[j])).join('     |     '))
  return hit
 }

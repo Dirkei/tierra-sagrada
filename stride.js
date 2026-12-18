@@ -51,12 +51,12 @@ export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
  else if(k.fatigue&&!t.motion.move.airborne&&!(time.now<t.jumpRest)){k.fatigue=Math.max(0,k.fatigue-dt*(1+.2*strength(k))*(t.roadStep?3:7)*(k.boons[0]?2:1));}
  if(road&&k.boons[3])k.speed*=1.2
  if(road&&k.freight&&k.boons[2])k.speed*=1.17
- let val=Math.ceil(100-k.fatigue),key=["pcbelt",t.jumpCost,ready,k.rolls,show,opened,confirm,pointer.touch,canvas.safeArea[3],canvas.height,canvas.width,k.rushing,val,t.shortOfBreath,...labels.map((_,i)=>k.dose[i]+':'+Math.ceil(k.boons[i]/(opened?1:60)))].join('|');if(key===last)return;last=key
+ let val=Math.ceil(100-k.fatigue),key=["mobileBelt3",t.jumpCost,ready,k.rolls,show,opened,confirm,pointer.touch,canvas.safeArea[3],canvas.height,canvas.width,k.rushing,val,t.shortOfBreath,...labels.map((_,i)=>k.dose[i]+':'+Math.ceil(k.boons[i]/(opened?1:60)))].join('|');if(key===last)return;last=key
  if(pointer.touch){
  if(!leap)leap=spawn({text:'Jump',style:'display:none',press:{}})
- const [x,y,w,h]=canvas.safeArea,st=base+`border:3px double #d2a665;border-radius:7px;top:${y+h-180}px;width:73px;height:46px;`
- leap.style=canJump?st+`left:${x+w-233}px;`:'display:none'
- run.style=show?st+`left:${x+w-233}px;top:${y+h-230}px;`:'display:none';run.text=k.rushing?'Walk':'Sprint'
+ const [x,y,w,h]=canvas.safeArea,st=base+`border:3px double #d2a665;border-radius:7px;top:${y+h-(w<610?159:99)}px;width:73px;height:46px;`
+ leap.style=canJump?st+`left:${x+w-237}px;`:'display:none'
+ run.style=show?st+`left:${x+w-237}px;top:${y+h-(w<610?210:149)}px;`:'display:none';run.text=k.rushing?'Walk':'Sprint'
  for(const b of [dressing,gauge,pouch,...flasks])if(b.style!=='display:none')b.style='display:none'
  return
  }

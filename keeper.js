@@ -429,7 +429,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
 }
 let traces=[],showTrace=false
 function survey(t,k){
- if(k.traceKey.pressed&&me.builds&&room.build&&!bookOpen&&!t.registerOpen)showTrace=!showTrace
+ if((k.traceKey.pressed||t.tapTrace)&&me.builds&&room.build&&!bookOpen&&!t.registerOpen)showTrace=!showTrace;t.tapTrace=false
  if(!me.builds||!room.build)showTrace=false
  if(!showTrace&&!traces.length)return
  let n=0

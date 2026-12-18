@@ -33,7 +33,7 @@ function warning(k){
 }
 const arrow=v=>['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(v*4/Math.PI)%8)+8)%8]
 
-let warmthMeter,fireClock,warmthKey=''
+let inspect, warmthMeter,fireClock,warmthKey=''
 function showWarmth(t,k,hidden){
  const {x,z}=t.at
  const tier=homeTier(t,k)
@@ -48,7 +48,7 @@ function showWarmth(t,k,hidden){
  if(key===warmthKey)return
  warmthKey=key
  warmthMeter??=box('display:none')
- const left=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:w<610?191:112)
+ const left=sx+(pc?17*scale:13),y=sy+(pc?123*scale+10:w<610?171:112)
  warmthMeter.text='Home Warmth '+value+'%  '+['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][tier]+(tier<4?' → '+(tier+1)*25+'%':'')
  fireClock??=box('display:none')
  fireClock.text=clock
@@ -62,7 +62,8 @@ export function hud(c){
  if(pointer.touch&&!open&&resume.press.pressed&&resume.style!=='display:none'){t.visitingPlot=undefined;t.herbPin=null;t.stallPin=null}
  if((open||!pointer.touch)&&resume.style!=='display:none')resume.style='display:none'
  const controls={open,release:act.press.released,work:near&&(act.press.held||act.press.pressed),care:!!(climb||pit||service)&&alt.press.pressed}
- if(open||pointer.touch||canvas.width<600)field(c,false)
+ if(inspect&&open)inspect.style="display:none"
+ if(open||!pointer.touch&&canvas.width<600)field(c,false)
  if(open){if(lastHud!=='off'){for(const i of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake])i.style='display:none';lastHud='off'}show(c,warning(k));return controls}
  const help=climb||pit?'Step out':service?'Clean':''
  ending=t.watchUntil||0
@@ -77,12 +78,13 @@ export function hud(c){
  const fire=j.brew?k.wood+' billets · '+(k.coal?Math.ceil(k.coal)+' s fire':'Cold pot'):j.fireAction?k.wood+' billets · '+fireTime(k.heat)+' · room '+Math.round(k.roomHeat*100)+'%':''
  const end=time.now<ending
  if(pointer.touch){
- const [sx,sy,w,h]=canvas.safeArea,topM=sy+(w<610?96:17),bottomM=sy+h
+ const [sx,sy,w,h]=canvas.safeArea,topM=sy+(w<610?75:17),bottomM=sy+h+(w<610?0:60)
  function tap(b,x,y,width,text,on=true){const css=on?`position:absolute;left:${x}px;top:${y}px;width:${width}px;height:45px;${center}background:linear-gradient(#492a20f5,#231511ef);border:3px double #c69f60;color:#fff0c7;font:bold 15px Georgia;border-radius:6px;box-shadow:0 2px 5px #10070688;&:active{background:#864129;}`:'display:none';if(b.style!==css)b.style=css;if(b.text!==text)b.text=text}
- tap(book,sx+w-98,topM,88,'Book');tap(route,sx+w-98,topM+47,88,'Roads');tap(resume,sx+w-98,topM+124,88,'Resume',!!pin)
- tap(act,sx+w-154,bottomM-179,142,'Hold · '+j.label,near&&!j.blocked&&j.auto===undefined)
- tap(alt,sx+w-154,bottomM-230,142,help,!!help)
- bar.style=progress?`position:absolute;left:${sx+w-152}px;top:${bottomM-185}px;height:6px;width:${138*Math.min(1,progress)}px;background:#ffd977;`:'display:none'
+ tap(book,sx+w-146,topM,88,'Book');tap(route,sx+w-146,topM+47,88,'Roads');tap(resume,w<610?sx+w-146:sx+w-240,w<610?topM+124:topM,88,'Resume',!!pin)
+ if(me.builds&&room.build){inspect??=box('display:none','',true);tap(inspect,sx+w-53,topM,44,'◎');t.tapTrace=inspect.press.pressed}
+ tap(act,sx+w-157,bottomM-158,149,'Hold · '+j.label,near&&!j.blocked&&j.auto===undefined)
+ tap(alt,sx+w-162,bottomM-210,106,help,!!help)
+ bar.style=progress?`position:absolute;left:${sx+w-152}px;top:${bottomM-164}px;height:6px;width:${138*Math.min(1,progress)}px;background:#ffd977;`:'display:none'
  }
  field(guide?{...c,delta:Math.atan2(-dx,-dz)-t.rotation.y}:c,true,[risk,fire,pointer.touch&&near?j.blocked:null].filter(Boolean).join(' · '),brakeText,help,guide?guide.label+' · '+Math.ceil(Math.hypot(dx,dz))+' m':'',guide?'Work '+arrow(delta)+' '+Math.ceil(j.dist)+(pointer.touch?' m':' m · L resume'):'',end);return controls
  }
@@ -120,6 +122,6 @@ export function hud(c){
 
 export function bedtime(){
  field(null,false)
- for(const i of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake,resume,warmthMeter,fireClock])if(i)i.style='display:none'
+ for(const i of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake,resume,inspect,warmthMeter,fireClock])if(i)i.style='display:none'
  lastHud='off';warmthKey=''
 }

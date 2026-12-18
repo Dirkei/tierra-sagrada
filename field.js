@@ -7,9 +7,9 @@ function item(x,y,w,h,s,v=''){
 }
 export function field(c,active,detail='',brake='',help='',pin='',resume='',end=false){
  if(!active){if(stamp){for(const b of pool)b.style='display:none';stamp=''}return}
- const {j,k,t,near,delta,progress,notice,weather}=c,[sx,sy,w,h]=canvas.safeArea,mobile=pointer.touch,portrait=mobile&&w<610,S=mobile?.87:Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))),cx=sx+w/2,Y=sy+Math.round(18*S),W=Math.round(280*S),H=Math.round(34*S),fs=Math.round(16*S),right=sx+w-62,F=`font:bold ${fs}px Georgia,serif;`,label=F+shadow,aligned=label+'text-align:right;',short=w<940
+ const {j,k,t,near,delta,progress,notice,weather}=c,[sx,sy,w,h]=canvas.safeArea,mobile=pointer.touch,portrait=mobile&&w<610,S=mobile?.87:Math.min(1.6,Math.max(.76,Math.min(w/1300,h/710))),cx=sx+w/2,Y=sy+Math.round(18*S),W=mobile&&!portrait?Math.min(w-478,240):Math.round(280*S),H=Math.round(34*S),fs=Math.round(16*S),right=sx+w-62,F=`font:bold ${fs}px Georgia,serif;`,label=F+shadow,aligned=label+'text-align:right;',short=w<940
  const lower=near&&j.label==='Lower'&&k.stage===10,inter=near&&j.label==='Inter'&&j.tip.includes('Release')
- const sig=[mobile,resume,end,lower?Math.round(k.v*100):0,3,sx,sy,w,h,detail,brake,help,pin,j.title,j.tip,j.label,near,Math.ceil(j.dist),notice,weather,Math.floor(progress*100),k.coins,k.rite].join('|')
+ const sig=[5,mobile,resume,end,lower?Math.round(k.v*100):0,3,sx,sy,w,h,detail,brake,help,pin,j.title,j.tip,j.label,near,Math.ceil(j.dist),notice,weather,Math.floor(progress*100),k.coins,k.rite].join('|')
  if(sig!==stamp){stamp=sig;pos=0;lastAngle=999
  item(cx-W/2,Y,W,H,`background:url('cdn/value.3e79a00dd8676cba3b83cb52ab28c36fd2651ad6405f6b2a5e7cd1cb7e201aa9.webp') center/100% 100%;`)
  for(let n=0;n<8;n++)rose[n]=item(cx,Y,36,H,mid+`font:bold ${fs*.85}px Georgia;color:${ink};`,['N','NE','E','SE','S','SW','W','NW'][n])
@@ -17,7 +17,7 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  mark=item(cx,Y-10,24,22,mid+shadow+'font:bold 21px Georgia;color:#ffd36b;','◆')
  item(cx-Math.min(W,w*.47),Y+H+3,Math.min(W*2,w*.94),fs*1.6,mid+label,pin||(near?'':(j.way||j.title)+'   ·   '+Math.ceil(j.dist)+' m'))
  if(resume||j.promise&&near)item(cx-Math.min(W,w*.47),Y+H+fs*1.85,Math.min(W*2,w*.94),fs*1.3,mid+label+'color:#ffe097;',resume||j.tip)
- const A=mobile?Math.min(240,w-119):Math.floor(Math.min(295*S,w*.275)),T=Math.round(15*S),B=sy+(portrait?96:20*S),L=sx+17*S
+ const A=mobile?Math.min(226,w-171):Math.floor(Math.min(295*S,w*.275)),T=Math.round(15*S),B=sy+(portrait?75:20*S),L=sx+17*S
  item(L,B,A,103*S,`background:linear-gradient(95deg,#cab285,#fbefd3 23%,#ebdab7 85%,#cdb588);border:5px double #523419;box-shadow:0 0 0 2px #21150e,0 4px 8px #10080788;`)
  item(L+14*S,B+10*S,A-28*S,41*S,`font:bold ${Math.min(19*S,(A-26*S)/(j.title.length*.43))}px Georgia;color:#56271d;border-bottom:1px solid #a58450;display:flex;align-items:center;`,j.title)
  item(L+14*S,B+56*S,A-28*S,55*S,`font:${T}px/1.13 Georgia;color:${ink};`,brake||j.tip)
@@ -27,18 +27,18 @@ export function field(c,active,detail='',brake='',help='',pin='',resume='',end=f
  item(right-325*S,y,325*S,26*S,aligned,near?j.blocked||j.title:'')
  for(const [j2,name,key] of [[0,near&&!j.blocked&&j.auto===undefined?'Hold · '+j.label:'','E'],[1,help,'R']])if(name){const y2=y+(30+j2*34)*S;item(right-306*S,y2,262*S,30*S,aligned+'display:flex;align-items:center;justify-content:flex-end;',name);item(right-35*S,y2,35*S,27*S,mid+F+'background:#e8dfc9;color:#231815;border:2px outset #bcac89;',key)}
  if(progress)item(right-185*S,y-10,185*S*Math.min(1,progress),5,'background:#ffd370;border:1px solid #583819;')}
- }else item(sx+w-116,B+96,109,28,aligned+`font-size:12px;color:#ffdb97;`,weather)
+ }else item(sx+w-161,B+94,101,28,aligned+`font-size:12px;color:#ffdb97;`,weather)
  if(j.promise&&near){let l=(j.center-.136)*100,h2=l+27.2
- item(cx-W/2,sy+h*(mobile?.51:.65),W,13,`border:2px solid #edc687;background:linear-gradient(to right,#503023 ${l}%,#ffd36b ${l}%,#ffd36b ${h2}%,#503023 ${h2}%);`)
- item(cx-W/2+progress*W-2,sy+h*(mobile?.51:.65)-3,4,19,'background:white;')}
+ item(cx-W/2,sy+h*(mobile?portrait?.51:.6:.65),W,13,`border:2px solid #edc687;background:linear-gradient(to right,#503023 ${l}%,#ffd36b ${l}%,#ffd36b ${h2}%,#503023 ${h2}%);`)
+ item(cx-W/2+progress*W-2,sy+h*(mobile?portrait?.51:.6:.65)-3,4,19,'background:white;')}
  if(lower||inter){const v=Math.min(1,lower?k.v/1.6:k.sink)
- item(cx-W/2,sy+h*(mobile?.51:.65),W,13,'border:2px solid #edc687;background:linear-gradient(to right,'+(lower?'#54885a 52.5%,#982f21 52.5%':'#822e21 28%,#54885a 28%,#54885a 88%,#822e21 88%')+');')
- item(cx-W/2+v*W-2,sy+h*(mobile?.51:.65)-3,4,19,'background:white;')}
+ item(cx-W/2,sy+h*(mobile?portrait?.51:.6:.65),W,13,'border:2px solid #edc687;background:linear-gradient(to right,'+(lower?'#54885a 52.5%,#982f21 52.5%':'#822e21 28%,#54885a 28%,#54885a 88%,#822e21 88%')+');')
+ item(cx-W/2+v*W-2,sy+h*(mobile?portrait?.51:.6:.65)-3,4,19,'background:white;')}
  if(end)item(cx-W,sy+h*.29,W*2,40,mid+label+'color:#ffdc94;font-size:22px;','The watch is kept')
  // Leave the clerk and the timing bar clear. Keep room for the compass tip.
- const lineY=mobile?sy+(portrait?254:145):Math.max(B+108*S,Y+H+fs*3.25)
- item(cx-w*.31,lineY,w*.62,fs*2.55,mid+label,notice)
- item(cx-w*.3,mobile?lineY+36:sy+h-110*S-22,w*.6,26*S,mid+label,detail)
+ const lineY=mobile?sy+(portrait?254:106):Math.max(B+108*S,Y+H+fs*3.25)
+ item(cx-w*(mobile&&!portrait?.155:.31),lineY,w*(mobile&&!portrait?.31:.62),fs*2.55,mid+label,notice)
+ item(cx-w*(mobile&&!portrait?.16:.3),mobile?lineY+36:sy+h-110*S-22,w*(mobile&&!portrait?.32:.6),26*S,mid+label,detail)
  for(let a=pos;a<pool.length;a++)pool[a].style='display:none'
  }
  const yaw=t.rotation.y,ang=Math.round(yaw*W),d=Math.atan2(Math.sin(delta),Math.cos(delta)),dx=Math.round(Math.max(-1,Math.min(1,-d/1.05))*W*.42)
