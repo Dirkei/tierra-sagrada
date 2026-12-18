@@ -1,6 +1,6 @@
 # Source atlas
 
-133 tracked game and evidence files. 103 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
+134 tracked game and evidence files. 103 scripts. Only static relative imports are shown. Spawn also discovers components by name and YAML. An empty row does not establish dead code.
 
 | Path | Exports | Local imports |
 | --- | --- | --- |
@@ -27,6 +27,7 @@
 | [checks/roads.md](../checks/roads.md) | — | — |
 | [checks/stages.md](../checks/stages.md) | — | — |
 | [checks/valley.md](../checks/valley.md) | — | — |
+| [checks/watch.md](../checks/watch.md) | — | — |
 | [circuit.js](../circuit.js) | ahead, band, bends, bonus, clearing, clerks, fare, fork, hubs, legs, lengths, miles, order, parcel, rank, remaining, reserve, road, roads, shops, vendors, ward | [cantons.js](../cantons.js) |
 | [coatLoad.js](../coatLoad.js) | local, schema | — |
 | [codex.js](../codex.js) | opening, show | [boticaLeaves.js](../boticaLeaves.js), [illumination.js](../illumination.js), [inspect.js](../inspect.js), [keeperLeaves.js](../keeperLeaves.js), [parishLeaves.js](../parishLeaves.js), [roadLeaves.js](../roadLeaves.js) |

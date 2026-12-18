@@ -1,6 +1,6 @@
 # Production queue
 
-**[S02 lighting tested](docs/S02.md) · Las Eras S11 trial next · P01–04 in the build room.** [Field notes and limits](docs/life/COURTS.md). Q01–06 remain partially verified. [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
+**[Q08 chapel watch verified with staged travel](checks/watch.md) · [S02 lighting tested](docs/S02.md) · P01–04 in the build room.** [Field notes and limits](docs/life/COURTS.md). Q01–06 remain partially verified. [Evidence and limits](docs/BASELINE.md). [W01 reconciled](docs/BUILD.md) at Spawn 800fa36. Keep the current gameplay baseline reproducible.
 
 ## Find the work
 

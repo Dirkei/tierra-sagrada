@@ -19,10 +19,10 @@ const queue=[
  {id:'S10',title:'Routines',verified:true,detail:'Gil, hare and two workers resumed after repeated interruptions.'},
  {id:'S17',title:'Animal senses',verified:true,detail:'Hare fled on dry land, fed again and collected fresh snow.'},
  {id:'S18',title:'Hands and footing',verified:true,detail:'Both bearers follow the rails with separate steps.'},
- {id:'Q08',title:'Chapel watch',detail:'Follow the four wills and tapers, then return to the road.'}
+ {id:'Q08',title:'Chapel watch',verified:true,detail:'Four gentle landings and four tapers. Las Eras paid once and the burial earned two axle stock. Travel staged.'}
 ]
 let sheet,tab,shape
-const revision='rails-1'
+const revision='watch-1'
 function box(style,text){return spawn({style,text})}
 function frame(style,text,children){return spawn({style,children,press:{}})}
 function draw(){
