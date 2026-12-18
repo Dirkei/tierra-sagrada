@@ -324,10 +324,16 @@ fn vertex(v:VertexInput,k:Thing,i:u32)->VertexOutput{
   if(load<=.002 || aperture<.55 || r.w>load){return VertexOutput(camera.at-camera.forward,vec4f(0.),q,0.);}
   let f=fract(sec*select(3.9+r.z*1.7,.65+r.z*.33,cold)+r.y);
   let top=select(1.28+r.y*.6,.41+1.62*r.y,door);
-  let dz=f*select(1.09,1.82,cold)*sqrt(top*.58)*(.8+.35*r.z);
+  let fall=select(min(f/.87,1.),f,cold);
+  let dz=fall*select(1.09,1.82,cold)*sqrt(top*.58)*(.8+.35*r.z);
   let weave=select(0.,.105*f*sin(sec*4.+r.x*80.),cold);
   let off=(2.*r.x-1.)*select(.345,.846,door);
-  let pos=vec3f(x0+off+dz*squall.damp.w+weave,mix(top,.069,select(f,f*.73+f*f*.27,cold)),13.491+dz);
+  if(!cold && f>=.87){
+   let age=(f-.87)/.13;
+   let strike=vec3f(x0+off+dz*squall.damp.w,.058+.022*sin(age*3.14159),13.491+dz);
+   return VertexOutput(strike+camera.right*q.x*(.008+.031*age)+vec3f(0.,.014*q.y,0.),vec4f(.68,.82,1.,.34*(1.-age)),q,3.);
+  }
+  let pos=vec3f(x0+off+dz*squall.damp.w+weave,mix(top,.069,select(fall,f*.73+f*f*.27,cold)),13.491+dz);
   let axis=normalize(vec3f(-squall.damp.w,top,-1.));
   let sz=select(.0035,.006+.012*r.x,cold);
   let up=select(axis*min(.089,.44*(pos.y-.064)),camera.up*sz,cold);

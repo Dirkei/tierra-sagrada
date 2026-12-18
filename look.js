@@ -224,6 +224,24 @@ fn lit(s:Lit)->vec4f{
  sheen*=mix(.19,1.,contact.y)*(1.-.61*slush);
  var c=dye*(1.-metal)*light+s.emissive;
  if(polish<.999||metal>0.){c+=sheen*specular(p,n,polish,mix(vec3f(.04),dye,metal));}
+ // Water on the unglazed cottage pavers. The damp fringe soaks in
+ // first; the broken reflective film needs a deeper deposit.
+ if(wet>.0001 && p.y>.0 && p.y<.076 && p.z>13.19 && p.z<15.72 && abs(q.x)<2.59 && n.y>.55){
+  let clay=grained(p.xz*.042);
+  let bead=grained(p.xz*.29);
+  let edgeWet=.45*clay.x+.32*rough+.23*bead.y;
+  let soaked=smoothstep(.0,.26,wet*(1.48-edgeWet))*(1.-frost);
+  let film=smoothstep(.04,.44,wet-.56*edgeWet)*soaked;
+  c*=mix(vec3f(1.),vec3f(.42,.35,.31),soaked);
+  let view=normalize(camera.at-p);
+  let glint=reflect(-view,normalize(vec3f(.12*(clay.x-.5),1.,.12*(bead.x-.5))));
+  let hit=p+glint*clamp((p.z-13.23)/max(.01,-glint.z),0.,7.);
+  let doorLight=squall.clock.z*(1.-smoothstep(.6,1.,abs(hit.x+5.5)))*(1.-smoothstep(1.86,2.25,hit.y));
+  let paneLight=dot(squall.openings.xy,1.-smoothstep(vec2f(.23),vec2f(.48),abs(hit.xx+vec2f(7.45,3.55))))*(1.-smoothstep(.27,.52,abs(hit.y-1.58)));
+  let outsideLight=(doorLight+paneLight)*smoothstep(.08,.4,-glint.z);
+  let sparkle=pow(saturate(dot(glint,normalize(vec3f(-6.05,1.53,17.08)-p))),32.);
+  c+=film*(vec3f(.54,.73,1.)*(.002+.009*bead.x+.047*outsideLight*(.16+.58*clay.y+.46*bead.x)*(.42+.58*pow(1.-saturate(view.y),2.)))*(1.+squall.cell.y)+vec3f(.22,.12,.047)*sparkle);
+ }
  return vec4f(fogged(c,p),1.);
 }
 fn pbr(color:vec3f,at:vec3f,normal:vec3f,roughness:f32,metalness:f32,emissive:vec3f)->vec3f{return lit(Lit(color,at,normal,roughness,metalness,emissive)).rgb;}
