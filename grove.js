@@ -65,10 +65,11 @@ export function mesh(m,lod,t){const k=t.grove.kind;build(m,g=>{
  }else if(k===5){ // old oak, articulated crooked scaffold and forked twigs
  paint('bark',.96,1.2);g.tube([[0,-.3,0],[0,.27,0],[-.16,1.36,.06],[.12,2.33,.08],[.02,2.94,.15]],[.77,.51,.391,.47,.31],14)
  for(let i=0;i<9;i++){place(0,0,0,0,i*2.4);g.tube([[0,1.54*r()+.43,0],[.38,.37,0],[.65,.095,.085],[1.29,-.09,0]],[.27,.21,.13,.023],7);end()}
+ let prune=t.prune||0,skip=false
  function limb(start,a,b,len,w,n){let path=[start],p=start;for(let i=0;i<4;i++){let d=len*.25,h=d*Math.cos(b)*1.27;p=[p[0]+h*Math.cos(a),p[1]+d*Math.sin(b),p[2]+h*Math.sin(a)];path.push(p);a+=r()*.98-.49;b+=(r()-.46)*.77}
- g.tube(path,[w,w*.77,n?w*.45:.002],n>1?8:n?5:3)
+ if(!skip)g.tube(path,[w,w*.77,n?w*.45:.002],n>1?8:n?5:3)
  if(n){limb(p,a,b*.67+.47,len*.68,w*.52,n-1);limb(path[2],a+.95,b*.49+r(),len*.67,w*.5,n-1);if(n>1||r()<.44)limb(path[3],a-.94,b*.4+r(),len*.45,w*.39,n-1)}}
- for(let i=0;i<8;i++)limb([.05,2.29+i*.088,.09],i*2.4,i<4?.38:1.07,1.93+r()*.84,.21+r()*.06,3)
+ for(let i=0;i<8;i++){skip=i<2*prune;limb([.05,2.29+i*.088,.09],i*2.4,i<4?.38:1.07,1.93+r()*.84,.21+r()*.06,3)}
  }else if(k===6){return
  }else{paint('wall',.92,3);box(0,1,0,6,8,5);g.extrude([[-3,5],[0,6.48],[3,5]],5)
  for(let i of [-1,1]){place(i*1.58,5.75,0,0,0,-i*.46);paint('roof',1,2);box(0,0,0,3.67,.15,5.49);end()}

@@ -1,6 +1,6 @@
 # Hosted art and sound
 
-125 literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
+128 literal CDN references in runtime source. These are paths, not redistributed files. Dynamic names and underlying PBR layers need separate runtime checks. Record maker, license, permitted uses and replacement before external distribution.
 
 | Reference | Used by |
 | --- | --- |
@@ -17,7 +17,7 @@
 | cdn/sfx-distant-sheep-bells-and-bleating-outdoors.mp3 | [life.js](../life.js) |
 | cdn/sfx-dreamy-ethereal-wordless-choir-swell-harp-shimmering-bells.mp3 | [siesta.js](../siesta.js) |
 | cdn/sfx-dry-tinder-starts-crackling-quiet-fire-ignites.mp3 | [fireside.js](../fireside.js) |
-| cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3 | [fireside.js](../fireside.js), [life.js](../life.js) |
+| cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3 | [bankwork.js](../bankwork.js), [fireside.js](../fireside.js), [homestead.js](../homestead.js), [life.js](../life.js) |
 | cdn/sfx-fire-sharp-resin-pop-short-sizzle.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-flint-steel-short-metallic-scrape-spark.mp3 | [keeper.js](../keeper.js), [stroke.js](../stroke.js) |
 | cdn/sfx-gentle-stream-running-over-stones-distant-frogs.mp3 | [wilds.js](../wilds.js) |
@@ -43,6 +43,7 @@
 | cdn/sfx-one-distant-wild-barn-owl-raspy-screech-outdoor-night.mp3 | [fauna.js](../fauna.js) |
 | cdn/sfx-one-horse-hoof-plunges-into-shallow-water-short-splash.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-one-man-shivering-in-cold-short-trembling-exhale-close-no-words.mp3 | [wool.js](../wool.js) |
+| cdn/sfx-one-small-rain-drop-plip-on-stone.mp3 | [life.js](../life.js) |
 | cdn/sfx-pick-up-single-oak-billet-from-woodpile-wood-scrape.mp3 | [fireside.js](../fireside.js), [life.js](../life.js) |
 | cdn/sfx-quick-short-scurry-small-animal-bounding-through-dry-grass.mp3 | [fauna.js](../fauna.js) |
 | cdn/sfx-quiet-dry-single-coal-pop-and-tick.mp3 | [fireside.js](../fireside.js) |
@@ -80,10 +81,12 @@
 | cdn/sfx-soft-wood-fire-hearth-crackling-loop.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-steel-blade-grinding-on-hone-two-scrapes.mp3 | [keeper.js](../keeper.js) |
 | cdn/sfx-stone-mortar-and-pestle-grinding-herbs.mp3 | [distil.js](../distil.js) |
+| cdn/sfx-stream-rushing-past-turning-mill-paddles-loop.mp3 | [bankwork.js](../bankwork.js) |
 | cdn/sfx-taut-hemp-rope-straining-wood-creak-short.mp3 | [keeper.js](../keeper.js), [register.js](../register.js), [tread.js](../tread.js) |
 | cdn/sfx-thick-paper-page-turned.mp3 | [codex.js](../codex.js), [keeper.js](../keeper.js) |
 | cdn/sfx-thick-paper-sheet-turned.mp3 | [register.js](../register.js) |
 | cdn/sfx-tiny-hot-oil-lamp-spits-faint-hiss.mp3 | [fireside.js](../fireside.js) |
+| cdn/sfx-two-castilian-field-workers-brief-quiet-indistinct-exchange.mp3 | [life.js](../life.js) |
 | cdn/sfx-water-poured-from-pottery-jug.mp3 | [distil.js](../distil.js), [stroke.js](../stroke.js) |
 | cdn/sfx-water-slosh-in-bowl.mp3 | [keeper.js](../keeper.js) |
 | cdn/sfx-water-splashes-in-stone-gutter.mp3 | [keeper.js](../keeper.js) |

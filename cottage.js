@@ -75,6 +75,28 @@ export function mesh(m){build(m,g=>{
  for(let s of S){let x=-.49+s*.293;box(x,.855,2.05,.076,.33,.083,.009);rod([x,.884,2.023],[x,1.17,1.784],.04)}
  oak(.61);box(-.49,1.7,2.061,.068,.61,.058,.009);box(-.49,2.07,2.06,.42,.07,.064,.008)
  g.save();g.translate(-.55,1.246,1.839);clay(.46);g.lathe([[0,0],[.083,0],[.124,.059],[.117,.082],[.065,.104],[.064,.124],[.047,.124],[.047,.098]],18);rod([0,.05,0],[0,.11,-.165],.064,.024);iron();rod([0,.1,-.154],[0,.14,-.165],.012);g.emissive(.89,.15,61,6);g.sphere([0,.177,-.165],[.019,.052,.019],10);g.restore()
+ // Blacksmith's paired billet stops, with turned finials catching the fire.
+ g.save();g.translate(1.5,0,1.75);iron();g.metalness(.78);g.roughness(.47)
+ for(let s of S){let x=s*.299
+  box(x,.206,-.168,.045,.043,.534,.006)
+  for(let j of S)rod([x+.068*j,.207,-.422],[x,.302,-.42],.016)
+  rod([x,.263,-.42],[x,.462,-.42],.018)
+  for(let y of [.319,.432])g.cylinder([x,y,-.42],[x,y+.016,-.42],.028,.026,10)
+  g.sphere([x,.482,-.42],[.038,.045,.038],12)
+ }
+ g.restore()
+ // Oak cradle with splayed feet, mortised cross rails and proud pegs
+ g.save();g.translate(.13,0,1.62);oak()
+ for(let z of [-.241,.241]){
+ box(0,.082,z,.733,.075,.106,.009)
+ for(let side of [-1,1]){
+ let x=.309*side;box(x,.023,z,.13,.046,.162,.008);box(x,.04,z,.071,.865,.085,.008)
+ g.save();g.translate(x,.905,z);g.lathe([[.047,0],[.045,.027],[.034,.046],[.013,.065],[0,.066]],9);g.restore()
+ for(let h of [.12,.762]){g.color(.46,.078,66);g.cylinder([x,h,z-.057],[x,h,z+.057],.015,.014,9);oak()}
+ }}
+ for(let side of [-1,1]){for(let h of [.18,.74])box(.31*side,h,0,.055,.063,.64,.006)}
+ for(let i=-2;i<=2;i++)box(.114*i,.15,0,.101,.034,.633,.004)
+ g.restore()
  // Water jug and wood stacked in the lee of the fireplace
  g.save();g.translate(-.54,.05,1.74);clay();g.lathe([[0,0],[.12,0],[.19,.17],[.194,.31],[.17,.38],[.084,.46],[.075,.56],[.092,.58],[.091,.602],[.067,.602],[.066,.51]],22);g.torus([.145,.43,0],[0,0,1],.104,.02,16);g.restore()
 },surfaces)}

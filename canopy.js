@@ -11,7 +11,7 @@ export const shader=material(surfaces,textures).replace('c.normal = worldNormal'
  }
  c.at+=woodBend(c.at,v.at.y,v.material.z>.49);c.normal = worldNormal`)
 .replace('return meshTexel_',`if(abs(c.material.y*255.-29.)<.2 && distance(c.at,camera.at)>mix(7.,13.,saturate(camera.detail))){return false;}return meshTexel_`)
-export function mesh(m,lod,t){let id=t.canopy;build(m,g=>tree(g,id,Math.min(2,lod-1)),surfaces,textures,lod)}
+export function mesh(m,lod,t){let id=t.canopy;build(m,g=>tree(g,id,Math.min(2,lod-1),false,t.prune||0),surfaces,textures,lod)}
 function dress(o,k){if(k<0){if(o.canopy!==undefined)delete o.canopy;return}
  let n=k*4+(Math.abs(Math.floor(o.at.x*71+o.at.z*231))%4);if(o.canopy!==n)o.canopy=n}
 export function step(){

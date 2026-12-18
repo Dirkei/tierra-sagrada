@@ -4,7 +4,7 @@ import {change} from "lib/land"
 import {ward,parcel,remaining,ahead,fork,bonus,fare,band,lengths,clerks,vendors,miles,roads,order,rank,shops,hubs} from './circuit.js'
 import {column} from './land/ground.js'
 import {sound} from 'lib/sound'
-export const account={measured:'bool',movingTime:'f32',activeTime:'f32[8]',activePay:'u32[8]',activeCount:'u32[8]',activeLoads:'u32[8]',legacy:'u32',laidOut:'bool',creditPath:'bool',wish:'u8',tripTime:'f32',tripFare:'u32',sampleTime:'f32[8]',samplePay:'u32[8]',sampleCount:'u16[8]',sealStage:"u8",sealCount:"u8",sealRow:"u32",sealRoad:"u8",signedRate:"u32",signedBonus:"u32",steady:"bool",approach:"f32",legBest:"f32",earned:"f32",rite:"u8",sink:"f32",met:'bool',fitted:"bool",route:'u8',phaseRoad:'u8',freight:'u8',received:'u8',burials:'u32',coins:'u32',cart:'u8',gear:'u8',stock:'u32[4]',records:'u8[65536]',duty:'f32',assigned:'u8',manifest:'u8',slips:'u32[96]',slipCount:'u8',slipNext:'u8'}
+export const account={erasThanks:"bool",measured:'bool',movingTime:'f32',activeTime:'f32[8]',activePay:'u32[8]',activeCount:'u32[8]',activeLoads:'u32[8]',legacy:'u32',laidOut:'bool',creditPath:'bool',wish:'u8',tripTime:'f32',tripFare:'u32',sampleTime:'f32[8]',samplePay:'u32[8]',sampleCount:'u16[8]',sealStage:"u8",sealCount:"u8",sealRow:"u32",sealRoad:"u8",signedRate:"u32",signedBonus:"u32",steady:"bool",approach:"f32",legBest:"f32",earned:"f32",rite:"u8",sink:"f32",met:'bool',fitted:"bool",route:'u8',phaseRoad:'u8',freight:'u8',received:'u8',burials:'u32',coins:'u32',cart:'u8',gear:'u8',stock:'u32[4]',records:'u8[65536]',duty:'f32',assigned:'u8',manifest:'u8',tripParts:'u32[16]',slips:'u32[96]',slipCount:'u8',slipNext:'u8'}
 const tiers=['Common','Rare','Super rare','Legendary'],goods=['Axle stock','Iron','Silk','Gold'],rig=['Shoulder','Handcart','Wagon','Carriage'],cap=[1,1,2,4],unlock=[0,3,18,75],prices=[4,17,62,180],cost=[[27,6,0,0,0],[510,30,18,0,0],[9200,90,60,50,30]],jobs=['Labourer','Farmer','Collier','Merchant','Royal heir'],names=['Aldonza','Juan','María','Gil','Leonor','Nuño','Elvira','Pedro','Clara','Lope','Ana','Martín'],family=['Pérez','de Lara','Ortega','Gil','García','de Vega','Bravo','del Río','Vidal','Herrero','de León']
 const bell='cdn/sfx-single-boot-step-in-crunchy-snow.mp3',cloth='cdn/sfx-heavy-linen-cloth-shuffle-and-fold.mp3',paper='cdn/sfx-thick-paper-sheet-turned.mp3',rope='cdn/sfx-taut-hemp-rope-straining-wood-creak-short.mp3',dig='cdn/sfx-heavy-shovelful-dirt-stones-tumbling-dull-thump.mp3',ring='cdn/sfx-resonant-heavy-medieval-single-church-bell-toll-long-outdoor-echo.mp3'
 // Stable weight per person; changing roads does not reroll the load.
@@ -28,6 +28,7 @@ export {name,jobs,stones,goods,rig,cap,unlock,profile,parts,fees,prices,cost,wil
 // Six words per receipt, oldest replaced first. No replay of account writes.
 export function record(k,type,item,value,count=1,person=0){
  const slot=k.slipNext%16,i=slot*6
+ k.tripParts[slot]=type===1?1+(k.signedRate?k.signedBonus:bonus(item)):0
  k.slips[i]=type;k.slips[i+1]=item;k.slips[i+2]=value;k.slips[i+3]=count;k.slips[i+4]=person;k.slips[i+5]=Math.floor(k.duty)
  k.slipNext=(slot+1)%16;k.slipCount=Math.min(16,k.slipCount+1)
 }
@@ -40,8 +41,23 @@ export function access(k,p){
  return {shop,merchant}
 }
 function pageMoment(title){page.moment(title,6,3)}
+// W07: only a surviving gate receipt proves origin. A plot alone never does.
+function erasReturn(k){
+ if(k.erasThanks||k.slipCount>16||k.slipNext>=16)return false
+ for(let j=0;j<k.slipCount;j++){
+  const i=((k.slipNext+15-j)%16)*6,s=k.slips
+  if(s[i]!==1||s[i+1]!==0||!s[i+2])continue
+  const count=s[i+3],first=s[i+4]
+  if(!count||count>4||first+count>Math.min(k.burials,65536)||s[i+5]>k.duty)return false
+  for(let n=first;n<first+count;n++)if(!k.records[n]||k.records[n]>jobs.length)return false
+  return true
+ }
+ return false
+}
 export function ledger(t,k,dt,say,book,put,clear,nextWill){
- if(!k.laidOut){k.legacy=Math.max(152,k.burials+(k.phaseRoad>=4?Math.max(k.received,k.manifest,1):0));k.laidOut=true}
+ if(!k.laidOut){k.legacy=Math.max(152,k.burials+(k.phaseRoad>=4?k.received:0));k.laidOut=true}
+ // Preserve a valid old boundary; a damaged offset must never move the first graves into the terraces.
+ if(k.legacy<152||k.legacy>65536)k.legacy=Math.min(65536,Math.max(152,k.legacy))
  if(!book&&(k.phaseRoad||k.approach))k.tripTime+=dt;else if(!k.phaseRoad&&!k.approach)k.tripTime=0
  const {shop,merchant}=access(k,t.at),counter=shop<0?null:shops[vendors.indexOf(merchant)].slice(0,2)
  t.vendor=merchant
@@ -108,7 +124,11 @@ export function ledger(t,k,dt,say,book,put,clear,nextWill){
  if(!q&&wing&&outer&&p.z>34&&Math.abs(p.x-wing)>2.6&&p.x*wing<55*52)return job('Walk',[wing,37],wing<0?'West lane':'East lane',reason,1,paper,()=>{},0,0)
  if(!q&&wing&&!outer&&p.z>=35.6)return job('Walk',[wing,37],wing<0?'West lane':'East lane',reason,1,paper,()=>{},0,0)
  if(!q&&p.x>10.1&&p.x<21.5&&p.z<9&&p.z> -10)return job('Walk',[9,-.5],'Cemetery arch',reason,1,paper,()=>{},0,0)
- if(!q&&!outer&&p.z<22.6)return job('Walk',[0,p.z<8?9.15:24],p.z<8?'South gate':'Stone gap',reason,1,paper,()=>{},0,0);if(!q&&!outer&&p.z<35.6)return job('Walk',[0,37],'Outer lane',reason,1,paper,()=>{},0,0);if(!q&&!k.met&&D(X,Z)>12&&ahead(r,p.x,p.z,false))return job('Walk',ahead(r,p.x,p.z,false),'Bend · '+town,reason,1,paper,()=>{},0,0);if(!q&&!k.met)return job('Speak',[X-.22,Z],clerks[r]+' · '+town,who+' · '+fare(r)+' coins at gate',.8,paper,()=>{k.met=true;say(clerks[r]+': Take '+who+' home to the parish.',4)},1.42,2.55);if(!q)return job('Sign',[X,Z],clerks[r]+(cap[c]>1?' · group writ · up to '+Math.min(cap[c],65536-n):' · parish writ'),'Gate → plot ~'+fieldWalk(n,1,k)+' m · '+pendingTime(k)+' credit',1,paper,()=>{k.wish=1+n%3;k.signedRate=pay;k.signedBonus=bonus(r);k.met=false;k.phaseRoad=1;k.manifest=0;k.legBest=.00001;k.rite=0;k.duty=Math.min(36000,k.duty+k.approach);k.earned=k.approach;k.approach=0;say(clerks[r]+': '+request(r,k),3)},.84)
+ if(!q&&!outer&&p.z<22.6)return job('Walk',[0,p.z<8?9.15:24],p.z<8?'South gate':'Stone gap',reason,1,paper,()=>{},0,0);if(!q&&!outer&&p.z<35.6)return job('Walk',[0,37],'Outer lane',reason,1,paper,()=>{},0,0);if(!q&&!k.met&&D(X,Z)>12&&ahead(r,p.x,p.z,false))return job('Walk',ahead(r,p.x,p.z,false),'Bend · '+town,reason,1,paper,()=>{},0,0);if(!q&&!k.met)return job('Speak',[X-.22,Z],clerks[r]+' · '+town,who+' · '+fare(r)+' coins at gate',.8,paper,()=>{k.met=true
+ if(r===0&&erasReturn(k)){
+  k.erasThanks=true
+  say('Mencía: You kept your word. Thank you for bringing our dead home.',4)
+ }else say(clerks[r]+': Take '+who+' home to the parish.',4)},1.42,2.55);if(!q)return job('Sign',[X,Z],clerks[r]+(cap[c]>1?' · group writ · up to '+Math.min(cap[c],65536-n):' · parish writ'),(r===0?who+' · ':'')+'Gate → plot ~'+fieldWalk(n,1,k)+' m · '+pendingTime(k)+' credit',1,paper,()=>{k.wish=1+n%3;k.signedRate=pay;k.signedBonus=bonus(r);k.met=false;k.phaseRoad=1;k.manifest=0;k.legBest=.00001;k.rite=0;k.duty=Math.min(36000,k.duty+k.approach);k.earned=k.approach;k.approach=0;say(clerks[r]+': '+request(r,k),3)},.84)
  if(q===1){let h=rank[r];if(h&&!k.rite)return job(['','Brush','Read','Light wick'][h],[X,Z],town,['','Clean soot before wrapping','Inspect the seal','Light the vigil taper'][h],1.6,h===2?paper:cloth,()=>{k.rite=1},1)
  const wash=h!==1&&label==='Wash'
  const j=job(h===1?'Wrap':label,[X,Z],request(r,k),'Release in gold · hold again',2+h,wash?'cdn/sfx-small-clay-bowl-set-down-on-wooden-table-short-knock.mp3':cloth,()=>{k.phaseRoad=2;k.rite=0},wash?1.04:.75);j.promise=true;j.center=.29+.042*((k.wish||1)-1)+((r*7+12)%24)*.02;j.gesture=/Bow|Pause/.test(j.title)?1:/Press/.test(j.title)?2:/Tie|Cross|Bind/.test(j.title)?3:4;return j}
@@ -116,7 +136,7 @@ export function ledger(t,k,dt,say,book,put,clear,nextWill){
  if(q===3&&k.freight<cap[c]&&k.burials+k.freight<65536&&D(X,Z)<2.2){
   const rider=name(n+k.freight)
   if(!k.rite)return job('Bind',[X,Z],rider,'Bind another or leave for church',1.5,cloth,()=>{k.rite=1})
-  return job('Load',[X,Z],rider,pounds(n+k.freight)+' lb · +'+pay+' coins',2,rope,()=>{k.freight++;k.rite=0})
+  return job('Load',[X,Z],rider,pounds(n+k.freight)+' lb · +'+(k.signedRate||pay)+' coins',2,rope,()=>{k.freight++;k.rite=0})
  }
  if(q===3&&ahead(r,p.x,p.z,true))return job('Return',ahead(r,p.x,p.z,true),'Bend toward home','Keep to the worn lane',1,rope,()=>{},0,0)
  const south=p.z>25.4,inside=p.z<22.6
@@ -146,7 +166,11 @@ export function convoy(t,k,j,u,working,dt,put,clear){
  let a=t.rotation.y
  if(c){let edge=Math.abs(p.x)<1.28&&p.z>8&&p.z<26
  let heading=t.trackHeading??a
- let angle=edge?(Math.cos(heading)>=0?0:Math.PI):heading
+ // Back through the lane on the same side of the hitch. A reversal
+ // changes the wheel travel, not which end of the rig leads.
+ const prior=t.drawbar??a
+ const reverse=Math.cos(heading-prior)<-.35&&(edge||Math.cos(heading-a)<-.15)
+ let angle=edge?(Math.cos(prior)>=0?0:Math.PI):heading+(reverse?Math.PI:0)
  if(t.drawbar===undefined||edge||t.firstPull&&t.roadStep)t.drawbar=angle
  else if(t.roadStep)t.drawbar+=Math.atan2(Math.sin(angle-t.drawbar),Math.cos(angle-t.drawbar))*Math.min(1,t.roadStep*1.7)
  t.firstPull=!t.roadStep&&t.trackHeading===undefined
@@ -154,13 +178,18 @@ export function convoy(t,k,j,u,working,dt,put,clear){
  let s=Math.sin(a),d=Math.cos(a)
  t.grip=null;const live=new Set(),add=(id,type,x,y,z,turn=0)=>{id='road'+id;live.add(id);let o=put(id,type?{procession:type}:{relics:{kind:1}},x,y,z);if(type&&o.procession!==type)o.procession=type;o.at=[1,x,y,z];o.rotation=[0,turn,0];return o}
  if(q&&q<=3&&k.freight<cap[c]&&k.burials+k.freight<65536&&Math.hypot(X-p.x,Z-p.z)<24){let f=['Load','Hoist'].includes(j.label)?v:0;t.grip=add('load',0,X+(p.x-X)*f,g+.74+(p.y+.52-g-.74)*f,Z+(p.z-Z)*f+(roads[k.route][4]==='Wash'?.09*(1-f):0),a*f)}
- if(q===3&&!c){let o=add('bundle',0,p.x+.324*d-.12*s,p.y+.46+.015*Math.sin(time.now*6),p.z-.324*s-.12*d,a+1.57);o.rotation.x=.09}
- if((q&&q<=3||!q&&(p.z>24||Math.abs(p.x)>32||p.z< -25))&&c){distance+=t.roadStep||0;let pos=(id,type,l,f,h)=>{let x=p.x+l*d+f*s,z=p.z-l*s+f*d;if(Math.abs(p.x)<1.32&&(Math.abs(z-9.2)<1.8||Math.abs(z-24)<1.8))x=l*d;return add(id,type,x,column(x,z)+h,z,a)}
+ if(q===3&&!c){let o=add('bundle',0,p.x+.324*d-.12*s,p.y+.46+.002*Math.sin(time.now*2),p.z-.324*s-.12*d,a+1.57);o.rotation.x=.09}
+ if((q&&q<=3||!q&&(p.z>24||Math.abs(p.x)>32||p.z< -25))&&c){distance+=(t.roadStep||0)*Math.cos((t.trackHeading??a)-a);let pos=(id,type,l,f,h)=>{let x=p.x+l*d+f*s,z=p.z-l*s+f*d;if(Math.abs(p.x)<1.32&&(Math.abs(z-9.2)<1.8||Math.abs(z-24)<1.8))x=l*d;return add(id,type,x,column(x,z)+h,z,a)}
  let wheels=[];for(let i of [-1,1]){let wheel=pos('wheel'+i,16,i*(c===1?.46:.75),1.86,.48);wheel.rotation.x=-distance/.47;wheels.push(wheel);}
  if(c===3)for(let i of [-1,1]){let rear=pos('back'+i,16,i*.75,2.62,.48);rear.rotation.x=-distance/.47;wheels.push(rear)}
  const lean=axle(t,k,wheels,dt,distance);lean(pos('frame',12+c,0,1.86,0),0,0)
  for(let i=0;i<k.freight;i++){let l=c===1?0:i%2?.31:-.31,o=pos('parcel'+i,0,l,1.86,.71);lean(o,l,.71+.34*Math.floor(i/2));o.rotation.y=a+1.57;o.rotation.x=o.rotation.z;o.rotation.z=0}
- if(c===3){pos('horse',17,0,-1.95,0);for(let i of [-1,1])for(let h of [-1,1]){let leg=pos('leg'+i+h,18,i*.2,-1.95+h*.55,.91);leg.rotation.x=i*h*.49*Math.sin(distance*3);if(t.roadStep&&Math.floor(distance*3/Math.PI)!==Math.floor((distance-t.roadStep)*3/Math.PI)&&i*h===(Math.cos(distance*3)>0?1:-1))hoof(leg,t)}} }
+ if(c===3){
+ // Draw alongside on the apron, not through the clerk or the keeper's eye line.
+ let range=Math.hypot(p.x-X,p.z-Z)
+ if(range>10)for(const [,x,z] of roads)if(Math.abs(x-p.x)<10&&Math.abs(z-p.z)<10)range=Math.min(range,Math.hypot(x-p.x,z-p.z))
+ const lead=Math.max(0,Math.min(1,(10-range)/6)),side=1.18*lead,fore=-1.95+lead*2.14
+ pos('horse',17,side,fore,0);for(let i of [-1,1])for(let h of [-1,1]){let leg=pos('leg'+i+h,18,side+i*.2,fore+h*.55,.91);leg.rotation.x=i*h*.49*Math.sin(distance*3);if(t.roadStep&&Math.floor(distance*3/Math.PI)!==Math.floor((distance-t.roadStep)*3/Math.PI)&&i*h===(Math.cos(distance*3)>0?1:-1))hoof(leg,t)}} }
  if(q===1||q===2||q===5||q===6){const b=piecesForBand(q,k,X,Z,g);if(Math.hypot(p.x-b[0],p.z-b[2])<20){let id='roadthread';live.add(id);let o=put(id,{thread:1},...b);o.thread=k.route===4?1:k.route===11?3:1+k.route%3;o.rotation.y=j.promise&&j.gesture===3?Math.sin(u*6)*.55:0;o.rotation.x=j.promise&&j.gesture===1?.22*Math.sin(u*3.14):0;o.size.x=j.promise&&j.gesture===2?1+u:1;o.at=[1,b[0]+(j.promise?.42*(u-j.center):0),b[1],b[2]]}}
  if(q===1&&rank[k.route]===3&&Math.hypot(X-p.x,Z-p.z)<18)add('taper',19+4+k.rite,X-.68,g+.76,Z-.27)
  if(q>=4){let [x,z]=plot(k.burials,k),y=column(x,z);if(Math.hypot(x-p.x,z-p.z)<26){if(q===5||q===6)add('rest',0,x,y+(q===6||k.rite===2?-.89:.63-1.52*k.sink),z);if(q===7)add('soil',6+profile(k.burials,rank[k.route]),x,y-.16,z)}}

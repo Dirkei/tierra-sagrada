@@ -111,3 +111,37 @@ Terrace order is frozen independently from later road changes. Exclude parcels w
 2026-12-18 · My bed timing: 3.1–7 seconds to sit and lie down, 4.3–5.8 to drift off. Awake play, each body loaded and current fatigue add weight. Wake resets the counters.
 
 2026-12-18 · Cottage tiles: replace continuous flame brightness with Home Warmth tiers, including stored warmth and sleep. My full puddle times without new water at 0/25/50/75/100%: 400/200/100/50/25 seconds. Snow thaws to liquid first. Sleep holds local precipitation steady as the hearth cools.
+
+2026-12-18 · Three logs → five by request. My power scale: 34/64/100/132/165% relative to the former full fire. Stronger fires brighten and heat the room faster; same species burn times, 100% sealed room cap, last five minutes coals.
+
+2026-12-18 · Replace queue burning with individual concurrent splits. My simulation uses existing solo duration, +8.5% consumption per neighbour and +3.5% per stack level. On migration existing fuel fractions remain but the time forecast shortens. A buried split chars, fractures at roughly 55–71%, settles in three spans and fades into ash. No universal 60-minute lifetime.
+
+2026-12-18 · Felled wood must be split before pickup across both tree systems. My tuning: 2–4 axe strokes, up to four billets in arms, automatic stacking inside cottage, eight total stored. Carry species and grain seed through delivery.
+2026-12-18 · Keep the original fallen crown until worked, not automatic stripping. My tuning: four axe passes clear successive limb groups, release, then 5–8 slower strokes by species before gathering. Partial splits keep their progress. Existing recovery timers stand.
+2026-12-18 · Creator: six full-length cuts should yield six billets, not three. Each stroke now separates one section along the stripped trunk. Yield follows stroke count across species. Four in arms, eight stored as before.
+2026-12-18 · Jarring carry turns: re-anchor grips to eye each frame, soften vertical travel, remove trug step reset, ease shoulder bob. My default Carry Sway 22/100; no change to aiming or strike timing.
+2026-12-18 · Creator replaces automatic entry deposit, four carried and eight stored with six carried, ten stored, one manual placement per press at a pegged oak cradle next to the fire. Surplus stays in arms.
+
+2026-12-18 · Desktop cursor: N still toggles inspection. Click anywhere in inspection to return to mouse look without activating HUD buttons. Book and sleep controls remain separate.
+2026-12-18 · W07 / N02. Clerk interrupts linen work within 3 m of table or clerk, resumes past 3.5 m. Mencía thanks the keeper once on completed Speak with a retained Las Eras paid delivery and completed plots, never inferred from a grave or current route. No new step, payment or personal link. Ordinary speech otherwise.
+2026-12-18 · First district work pass following W07. Local red-bound grain braid to Mencía, mill sack to balance then peg, fleece grades by fold; sounds follow workers. Keep paid jobs independent. Q04 staged load/deliver 1,2,4 and final two plots passed 17 checks incl. signed bonus, binding and receipt wrap, not full journeys or marking. W08 awaits player observation.
+First district follow-up: grain tie has a separate stop to avoid competing with basket carriers. Local eave drips fade, wind drives perch birds under cover, and waterwheel sound follows nearby turning. W08 review remains open; sound timing and physical device costs need human review.
+
+2026-12-18 · D00, after 3362b80970b5. Instead of a solo runner, the bench worker lifts a red tie and waits for the runner opposite. After a brief exchange the runner goes around the jars to the desk. The third worker keeps the grain moving; storm rescue takes priority. The desk keeps its tie through local streaming. No contract or payment depends on a prop.
+
+2026-12-18 · Builder job tracker: O or touch Works in build room. Local list of checked milestones and next work, separate from player commissions. Only an explicit chat request starts a Savi turn, never the display toggle. No GitHub write or automatic dispatch.
+
+2026-12-18 · D04, from 1b76f3a981f0. Local spring race descends 10.94 → 10.58 → basin near 10 m, without raising the surrounding water table. Below 9.974 m (gameplay choice) cut the feed, rotation and impacts. Tiled cantilever covers the scales; flour lies behind the drip line. No change to keeper freight.
+
+2026-12-18 · D05. Outward pasture posts, bent hazel and a fixed snag. A V and red loop link the workyards, not a delivery claim. The shepherd fetches raw fleece during storms or carries the sorted pair to cover. Shed stock survives local unloading, not rejoin. No keeper economy changes.
+2026-12-18 Q04 · The manifest and extra load prompt use the signed rate. Each new gate receipt saves the trip bonus plus one in its matching ring slot. Older receipts show the known total only. No repricing.
+2026-12-18 W08 · Horse comes alongside on desk approaches (my 10–4 m transition); preserve wheels, route, gait, hit handling and freight. Hide touch inspector when input changes to keys.
+2026-12-18 Q01 · When standing on the assigned cut, E now directs the keeper off the plot rather than closer. Work clearance unchanged.
+2026-12-18 · Reviving: the five billet limit now excludes smouldering remains. Reuse the five-minute coal threshold. Rake remnants into one cooling bed beneath new wood; retain the longest remaining coal time, not a stack of extra burn timers.
+2026-12-18 · Q03: On first layout reserve outstanding burials rather than counting already marked convoy members again. Bound damaged offsets and reject oversized manifests to protect old plots.
+2026-12-18 S08 · Previously reversing through the south gate flipped the entire wagon between ends. Preserve hitch direction through the narrow lane, back up under reverse input elsewhere and roll wheels by signed travel. No load or speed changes.
+2026-12-18 S09 · Bound the automatic work gaze to my pick of 4.8 radians per second and 0.14 per update. Interrupted reaches cannot transfer a held press to another workpiece; retain deliberate timed releases.
+2026-12-18 S11 · Extend keeper occupancy beyond Las Eras. Retry occupied work stops with load intact, yield claimed destinations if occupied in transit, try nearby shelter before waiting. Waiting alone no longer counts as sheltered.
+2026-12-18 S10 · Leaving the mill or fold used to retain the worker's errand but reset unfinished goods. Pause the load, work stage, sorting progress and remaining wait together on leaving the area; local visit only, not a new save field.
+2026-12-18 S17 · Use local weather direction instead of swapped wind axes for scent. Empty rolling carts also make wheel noise; idle sprint toggle is quiet. Cottage hare shares the wild sensing check with its own shorter 3.1 m base and bounded garden escapes.
+2026-12-18 S18 · Two bier bearers during lift and guidance: hands follow the four turned shaft centres, bend with the lift, boots use independent short steps and terrain samples rather than inheriting load roll. Existing lowering phase separate.

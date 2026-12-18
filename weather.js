@@ -20,6 +20,7 @@ function refresh(x,z){
  const at=[1,x,column(x,z),z]
  // Negative slope denotes a single pitch falling toward local +Z.
  for(const o of near(at,23,'quarter'))if(o.quarter===38||o.quarter===33)add(o,1.93,1.85,2.63,-.172,.7)
+ else if(o.quarter===34)add(o,1.52,1.21,2.9,-.186,-.37)
  for(const o of near(at,23,'stations','procession')){
   const k=o.procession
   if(k<4)add(o,1.56,1,2.52,0)

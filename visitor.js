@@ -23,20 +23,35 @@ export function habitat(k,x,z){
  }
  return true
 }
-import {windAngle,frontTime} from './cells.js'
+import {climate} from './weather.js'
 import {shed} from './powder.js'
 import {reserve} from './circuit.js'
+// The weather's own wind vector points from the keeper towards a downwind animal.
+export function alarm(t,c,base){
+ const p=t.at,h=time.now,d=Math.hypot(c.x-p.x,c.z-p.z)
+ if(d>=20)return false
+ if(h>=(t.senseAt||0)){
+ t.senseAt=h+.21
+ const w=climate(p.x,p.z,true),scent=((p.x-c.x)*w.windX+(p.z-c.z)*w.windZ)/(Math.max(1,d)*Math.max(.01,Math.hypot(w.windX,w.windZ)))
+ let noise=0,screen=1
+ for(let own of having('keeper'))if(own.player===me){
+  const k=own.keeper
+  if(own.roadStep)noise=k.cart&&(k.phaseRoad>0&&k.phaseRoad<=3||!k.phaseRoad&&(own.at.z>24||own.at.z< -25||Math.abs(own.at.x)>32))?.36:k.rushing?.29:0
+  break
+ }
+ for(let j=1;j<5;j++){let u=j/5,X=p.x+(c.x-p.x)*u,Z=p.z+(c.z-p.z)*u;if(column(X,Z)>p.y+.4+(c.y-p.y-.4)*u){screen=.38;break}
+ for(let o of near([1,X,column(X,Z)+1,Z],3,'at'))if(o.quarter>=20&&o.quarter<=25||o.upland!==undefined||o.cottage||o.parish!==undefined){screen=.38;break}}
+ t.alarmRange=base*Math.max(.25,screen+noise+.19*scent)
+ }
+ return d<t.alarmRange
+}
 export function step(t,dt){
  if(!mainCamera?.at)return
  if(!t.instinct){t.instinct={};return}
  const p=t.at,k=t.visitor,air=k===1||k===2||k===6,duck=k===3,c=mainCamera.at,h=time.now,r=t.instinct
  if(!t.rangeHome)t.rangeHome=[p.x,p.z]
- let [a,b]=t.rangeHome,d=Math.hypot(c.x-p.x,c.z-p.z),panic=false,q=c
- if(d<20&&h>=(t.senseAt||0)){t.senseAt=h+.21;let wind=windAngle(frontTime(h)),scent=((p.x-c.x)*Math.sin(wind)+(p.z-c.z)*Math.cos(wind))/Math.max(1,d),noise=0,screen=1
- for(let own of having('keeper'))if(own.player===me){noise=own.keeper.rushing?.29:own.keeper.freight&&own.keeper.cart&&own.roadStep?.36:0;break}
- for(let j=1;j<5;j++){let u=j/5,X=p.x+(c.x-p.x)*u,Z=p.z+(c.z-p.z)*u;if(column(X,Z)>p.y+.4+(c.y-p.y-.4)*u){screen=.38;break}
- for(let o of near([1,X,column(X,Z)+1,Z],3,'at'))if(o.quarter>=20&&o.quarter<=25||o.upland!==undefined||o.cottage||o.parish!==undefined){screen=.38;break}}
- t.alarmRange=(k===5?10:k===0?6:air?.95:4)*Math.max(.25,screen+noise+.19*scent)}panic=d<(t.alarmRange||0)
+ let [a,b]=t.rangeHome,panic=false,q=c
+ panic=alarm(t,c,k===5?10:k===0?6:air?.95:4)
  if(!panic&&(k===0||k===3))for(let v of near(t,6,'visitor'))if(v.visitor===4){panic=true;q=v.at;break}
  if(h>=(t.validUntil||0)){t.validUntil=h+.31;if(!habitat(k,p.x,p.z)){t.stranded=true;return}}
  if(t.target&&h>=(t.checkTarget||0)){t.checkTarget=h+.35;let target=t.target.at;if(!target||panic){t.target=null;t.goal=null;t.nextGoal=h;t.mode=panic?'watch':'search'}else if(t.goal&&Math.hypot(target.x-t.goal[0],target.z-t.goal[1])>.5){t.nextGoal=h}}

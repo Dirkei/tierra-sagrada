@@ -1,3 +1,4 @@
+import {alarm} from './visitor.js'
 import { sound } from 'lib/sound'
 export const schema={kind:'u8'}
 export const local=true
@@ -12,7 +13,7 @@ function pose(t,o,x,y,z,pitch=0,yaw=0,bank=0){
 function hare(t,b,dt,h){
  let d=30,dx=0,dz=0
  for(const p of near(t,6,'player')){dx=t.at.x-p.at.x;dz=t.at.z-p.at.z;d=Math.hypot(dx,dz)}
- const flee=d<3.1
+ const flee=d<6&&alarm(t,{x:t.at.x-dx,z:t.at.z-dz,y:t.at.y+1.55},3.1)
  if(b.left<=0 && (h>b.wait||flee)){
  // The open strip between the cottage and the oaks is convex. Pick the clearest line away, even when cornered.
  let best=-100

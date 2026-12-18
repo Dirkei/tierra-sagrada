@@ -1,3 +1,4 @@
+import {trimStage,splitCount} from './timber.js'
 import {safeYaw} from './forest.js'
 import {impact} from './litter.js'
 import {reserve} from "./circuit.js"
@@ -31,7 +32,7 @@ export function step(t,dt){if(!t.coppice.id)return
  for(const p of having('keeper')){
  if(!me||p.player!==me)continue
  const id=t.coppice.id,bit=1<<(id-1),cut=flag(p.keeper,"felled",bit),empty=cut&&flag(p.keeper,"taken",bit)
- const status=empty?2:cut?1:0
+ const trim=trimStage(p.keeper,511+id),status=empty?2:cut?1:0
  const blows=cut?0:p.keeper.chops[id-1]
  if(blows){if(!t.scar?.at)t.scar=spawn({at:[1,t.at.x,.38,t.at.z],rotation:[0,0,0],oakSign:blows,passable:true});t.scar.oakSign=blows;t.scar.rotation.y=p.keeper.chopSide[id-1]}
  else if(t.scar?.at){destroy(t.scar);t.scar=null}
@@ -40,8 +41,10 @@ export function step(t,dt){if(!t.coppice.id)return
  if(r>.6){if(!t.sap?.at)t.sap=spawn({at:[1,t.at.x,.38,t.at.z],rotation:[0,t.coppice.yaw,0],size:[.01,.01,.01],coppiceWood:{form:1+id%3},passable:true});let f=(r-.6)/.4,fat=.08+.92*f;t.sap.size=[fat,.09+.91*f,fat]}
  if(!t.nextLeaf||time.now>t.nextLeaf){let q=Math.min(.05+1.65*r,5*(1-r));t.shoot.size=[q,q,q];t.nextLeaf=time.now+.35}
  }else {if(t.shoot?.at){destroy(t.shoot);t.shoot=null}if(t.sap?.at){destroy(t.sap);t.sap=null}}
- if(status===1&&t.crown?.at&&t.crown.coppiceWood.pieces!==(p.keeper.oakLeft[id-1]||3))t.crown.coppiceWood.pieces=p.keeper.oakLeft[id-1]||3
- if(t.settled===status)return
+ if(status===1&&t.crown?.at&&t.crown.coppiceWood.pieces!==(p.keeper.oakLeft[id-1]||splitCount(0)))t.crown.coppiceWood.pieces=p.keeper.oakLeft[id-1]||splitCount(0)
+ if(status===1&&t.crown?.at){t.crown.coppiceWood.slot=511+id;t.crown.coppiceWood.hits=p.keeper.splitHits[511+id]}
+ if(status===1&&t.crown?.at&&t.crown.coppiceWood.form!==4&&trim<4&&t.crown.prune!==trim)t.crown.prune=trim
+ if(t.settled===status&&(!cut||empty||t.crown?.coppiceWood?.form===(trim>=4?4:1+id%3)))return
  if(cut&&!(t.downTime>=0))t.safe=safeYaw(t,t.coppice.yaw,4.5)
  t.settled=-1
  let age=t.downTime
@@ -51,15 +54,16 @@ export function step(t,dt){if(!t.coppice.id)return
  else age=Math.min(2.4,age+dt)
  if(age>=1.57&&t.downTime>=0&&t.downTime<1.57)impact(t.at.x,t.at.z,4.5,.88,0,t.safe??t.coppice.yaw)
  t.downTime=age
- const form=empty?0:age>=1.92?4:1+id%3
+ const form=empty?0:age>=1.92&&trim>=4?4:1+id%3
  let wood=t.crown
  if(age===-1||age===2.4)t.settled=status
  if(!form){if(wood){destroy(wood);t.crown=null}return}
  if(!wood||!wood.at){
  wood=spawn({at:[1,t.at.x,.38,t.at.z],rotation:[0,t.coppice.yaw,0],size:[1,1,1],coppiceWood:{form},passable:true});t.crown=wood
- }else if(wood.coppiceWood.form===form&&(age<0||age===2.4)&&t.still)return
+ }else if(wood.coppiceWood.form===form&&(age<0||age===2.4)&&t.still&&wood.rotation.x===(cut?1.49:0))return
  t.still=age<0||age===2.4
  if(form===4&&wood.coppiceWood.form!==4&&age<2.4)spawn({at:[1,t.at.x+1.4*Math.sin(t.coppice.yaw),.25,t.at.z+1.4*Math.cos(t.coppice.yaw)],'fx/emit':{dust:2,lasts:.55,out:1.5,push:[0,.6,0]},ends:time.now+.45,passable:true})
+ if(form!==4&&wood.prune!==(cut?trim:0))wood.prune=cut?trim:0
  wood.coppiceWood.form=form
  const u=Math.max(0,Math.min(1,age/1.57)),bounce=Math.max(0,1-Math.abs(age-1.71)/.14)
  wood.rotation.y=cut?(t.safe??t.coppice.yaw):t.coppice.yaw

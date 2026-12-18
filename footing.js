@@ -34,7 +34,7 @@ export function footing(t,oldX,oldZ){
  for(let o of near(t,2,"stations","bearer","at"))disc(o.at.x,o.at.z,.54)
  for(let o of near(t,2,"riparian","at"))disc(o.at.x,o.at.z,.29+.24*o.size.x)
  for(let o of near(t,6,"bankwork","at")){let a=o.at.x,b=o.at.z
-  if(o.bankwork===1){box(a-3.15,b,1.69,.35);box(a,b,1.51,1.93)}
+  if(o.bankwork===1){box(a-3.15,b,1.69,.35);box(a,b,1.51,1.93);box(a,b-3.44,1.06,1.59)}
   if(o.bankwork===3){box(a-2.19,b,1.24,2.46);box(a,b,.69,1.99)}
  }
  disc(1.37,6.46,.53)

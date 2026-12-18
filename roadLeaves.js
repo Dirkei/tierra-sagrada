@@ -81,7 +81,7 @@ function load(c,i){
   const n=b+j,status=j<0?'Marked':q>=4?'To bury':j<left?'Aboard':q===3&&j===left&&k.rite?'Bound':j?'Optional':'First'
   rows.push(row(name(n),pounds(n)+' lb'),row(status,stones[profile(n,rank[i])]),row('Gate → plot','~'+fieldWalk(n,1,k)+' m'))
  }
- const lines=[row('Each rider',coin(roads[i][3])),row('Once per trip',coin(bonus(i)))]
+ const lines=[row('Each rider',coin(writPrice(k,i,1)-writPrice(k,i,0))),row('Once per trip',coin(writPrice(k,i,0)))]
  if(q>=4)lines.push(k.manifest===left+prior?row('Paid for '+k.manifest,coin(writPrice(k,i,k.manifest))):'The original count is unknown.')
  else for(let j=Math.max(1,left);j<=cap[a]&&b+j<=65536;j++)lines.push(row('Deliver '+j,coin(writPrice(k,i,j))))
  lines.push(row('Each marker','+2 '+goods[rank[i]]),row('Back to writ',town(i),()=>go('roadsWrit',i),1))
@@ -185,8 +185,8 @@ function receipt(c){
   rows.push(row(town(i),clerks[i]))
   for(let j=0;j<Math.min(4,qty);j++)rows.push(row(name(b+j),'№ '+(b+j+1)))
   if(type===1){
-   const trip=v-qty*roads[i][3]
-   if(trip>=0)lines.push(row('Riders × '+qty,coin(v-trip)),row('Trip pay',coin(trip)))
+   const trip=k.tripParts[s/6]-1
+   if(trip>=0&&trip<=v)lines.push(row('Riders × '+qty,coin(v-trip)),row('Trip pay',coin(trip)))
    lines.push(row('Paid',coin(v)))
   }else lines.push(row(stones[profile(b,rank[i])],'+'+v+' '+goods[rank[i]]))
  }else{

@@ -15,6 +15,7 @@ let parcels=new Map(),actors=[],scan=0,rollAt=0,episode,previous=-1,voices=0
 function make(x,z,q,a=0,f=1){return spawn({life:true,passable:true,at:[1,x,column(x,z),z],size:[f,f,f],rotation:[0,a,0],...q})}
 function person(x,z,i,a){return make(x,z,{bearer:12+i%6},a,.93+.032*(i%5))}
 // One local work object. Only the stop and carrier index survive a court unload.
+let foldStore=0
 const grain={stop:1,carrier:-1},nextStop=[2,0,1]
 function loadGrain(arr,X,Z){
  const points=[[32,-.14,.915,0],[35,0,.82,-.12],[38,.38,.626,.53]]
@@ -107,7 +108,7 @@ function grainWeather(p,people){
  if(grain.carrier<0&&grain.stop!==2&&!grain.runner){
   const [u,v]=yards[0].stops[grain.stop]
   const gap=l=>Math.hypot(l.o.at.x-X-u,l.o.at.z-Z-v)
-  const l=crew.sort((a,b)=>gap(a)-gap(b)).find(m=>freeStop(m,[X+u,Z+v],h,people))
+  const l=crew.sort((a,b)=>(b.j===2)-(a.j===2)||gap(a)-gap(b)).find(m=>freeStop(m,[X+u,Z+v],h,people))
   if(l){
    grain.runner=l;l.dest=null;l.wait=0;l.sheltered=false;l.o.size.y=l.o.size.x
   }
@@ -149,7 +150,7 @@ function court(i){let [,x,z]=roads[i],d=districts[i],arr=[],seed=829+i*4513,R=()
  for(let j=0;j<d[2];j++){let lane=j%3,u=lane===0?-2.1-(j%5)*.48:lane===1?2.22+(j%4)*.71:0,v=lane===2?4.25:-2.45-1.71*Math.floor(j/3);if(lane===2)u=-4+Math.floor(j/3)*2.6
  if(yard)[u,v]=yard.stops[[3,0,2][j]??3]
  let o=person(x+u,z+v,i+j,0);arr.push(o);actors.push({o,i,j,cx:x+cx,cz:z+cz,x:x+u,z:z+v,a:lane===2?1.57:0,phase:R()*6.28,speed:.59+R()*.41})}
- for(let l of actors)if(l.i===i){let saved=errands.get(i*32+l.j);if(saved){let [u,v,order,goal,bundle,until]=saved;l.o.at=[1,u,column(u,v),v];l.order=order;l.dest=goal;l.until=time.now+until;if(bundle&&i!==0)l.bundle=make(u,v,{verge:2},0,.85);errands.delete(i*32+l.j)}}
+ for(let l of actors)if(l.i===i){let saved=errands.get(i*32+l.j);if(saved){let [u,v,order,goal,bundle,until,work]=saved;l.o.at=[1,u,column(u,v),v];l.order=order;l.dest=goal;l.resumeWork=work;if(goal)l.o.errand=goal[2];l.until=time.now+until;if(bundle&&i!==0)l.bundle=make(u,v,{verge:2},0,.85);errands.delete(i*32+l.j)}}
  if(i===0){
   for(const l of actors)if(l.i===0&&l.j===grain.carrier)l.o.size.y=l.o.size.x+.008
   loadGrain(arr,x,z)
@@ -172,7 +173,8 @@ function encounter(p,i,x,z,dx,dz){let wet=climate(x,z).rain>.15,kind=wet&&Math.r
  for(let j=0;j<n;j++){let o=kind<2?make(x,z,{flock:kind},a,.75+.45*Math.random()):person(x,z,i+j,a);objs.push(o)}
  if(kind===4)objs.push(make(x+2.5*dz,z-2.5*dx,{quarter:28},a))
  history.set(i,[kind,last[0]]);episode={i,objs,x,z,dx,dz,a,kind,start:time.now,heard:false,n};rollAt=time.now+42+Math.random()*59}
-function animate(p){if(!episode)return;let {x,z,a,dx,dz,kind,start,n,objs}=episode,t=time.now-start,d=Math.hypot(p.x-x,p.z-z)
+function animate(p)
+{if(!episode)return;let {x,z,a,dx,dz,kind,start,n,objs}=episode,t=time.now-start,d=Math.hypot(p.x-x,p.z-z)
  if(t>38||d>70||kind===1&&t>9){for(let o of objs)destroy(o);episode=null;return}
  if(!episode.heard&&d<21){episode.heard=true;sound(cries[kind],[1,x,column(x,z)+1,z],{gain:.56});episode.start=time.now;t=0}
  if(!episode.heard)t=0;else if(kind===4&&episode.aided)t+=12
@@ -189,7 +191,7 @@ export function roadside(p,k,say){
 function freeStop(l,goal,h,people){
  if(!goal)return false
  const [x,z]=goal
- if(l.i===0&&people.some(p=>Math.hypot(x-p.x,z-p.z)<.9))return false
+ if(people.some(p=>Math.hypot(x-p.x,z-p.z)<.9))return false
  for(const m of actors)if(m!==l&&m.i===l.i){
   if(m.exit&&h<m.release&&Math.hypot(m.exit[0]-x,m.exit[1]-z)<.9)return false
   const stop=m.dest||m.stand
@@ -199,6 +201,7 @@ function freeStop(l,goal,h,people){
 }
 export function step(dt){let p=mainCamera?.at;if(!p)return
  animate(p)
+ for(const drop of having("life","quarter","ends"))if(drop.quarter===49)drop.at.y-=9.81*dt*(time.now-drop.fall)
  // A live save may already have the old court and its disposable bundles.
  if(!grain.o&&parcels.has(0)){
   for(const l of actors)if(l.i===0&&l.bundle){
@@ -223,6 +226,7 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
   l.shelter=[X+u+(l.j-(districts[l.i][2]-1)/2)*.98,Z+v+1.83*Math.cos(yaw),'shelter'];l.apron=true
  }
  if(!l.shelter){let side=(l.j%2?1:-1);l.shelter=[X+side*.94,Z-.76,'shelter']}
+ if(yard&&l.j===0&&!l.goods&&!l.braid)prepareYard(l,X,Z,parcels.get(l.i))
  const rescue=l===grain.runner
  if(l.i===0)l.wet=grain.wet
  else if(h>=(l.weatherAt||0)){let w=climate(X,Z,!!yard);l.wet=w.rain+w.flurry>.18;l.weatherAt=h+2}
@@ -236,21 +240,42 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
    if(grain.carrier!==l.j)o.size.y=o.size.x
   }
  }
+ const fetchWool=l.i===5&&l.phaseGoods==='source'
+ if(l.goods&&l.wet&&l.dest&&l.dest[2]!=='shelter'&&!(fetchWool&&l.dest[2]==='collect')){l.dest=null;l.wait=0}
+ if(l.goods&&l.bundle){destroy(l.bundle);l.bundle=null}
+ if(l.goods||l.braid){tradeStep(l,dt,X,Z,h);eaves(l,dt,X,Z,h)}
+
  if(h>=(l.wait||0)&&!l.dest){
  let j=l.j,work=Math.atan2(X-l.cx,Z-l.cz)+.48*(j%3-1),job=(l.order??j)%4
  let places=yard?yard.stops.map(([u,v],n)=>[X+u,Z+v,workLabels[n]]):[[l.cx+1.85*Math.sin(work),l.cz+1.85*Math.cos(work),'trade'],[X+1.72*(j%2?1:-1),Z+1.2,'collect'],[X+(j%3-1)*1.4,Z+5.9,'deliver'],[l.x,l.z,'home']]
  if(l.i===3)places[2]=[X+3.3,Z+2.6,'deliver']
  if(l.i===0){
-  job=grain.carrier<0||grain.carrier===j?grain.stop:3
-  if(!l.wet&&grain.carrier<0&&l.stand?.[2]===workLabels[job]&&freeStop(l,places[job],h,people)){
+  if(!l.wet&&j!==2&&grain.carrier!==j){
+   job=3
+   const at=l.stand?.[2]
+   if(j===1){
+    if(at==='gather'&&!grain.tied&&!grain.sent){grain.tied=true;sound(foldSound,o,{gain:.11})}
+    places[3]=grain.sent||grain.passed?(at==='gather'?[X+7.53,Z-4.14,'sort']:[X+7.53,Z-5.91,'gather']):grain.tied?[X+6.95,Z-4.63,'give']:[X+7.53,Z-5.91,'gather']
+   }else if(grain.sent){
+    places[3]=at==='rake'?[X+4.31,Z-4.21,'sweep']:[X+4.38,Z-5.87,'rake']
+   }else if(grain.passed){
+    places[3]=x>X+4&&z<Z-3?[X+3.68,Z-3.2,'turn']:[X+1.99,Z+.18,'braid']
+   }else places[3]=[X+5.95,Z-4.63,'receive']
+   if(at===places[3][2]&&Math.hypot(x-places[3][0],z-places[3][1])<.12){l.wait=h+.25;continue}
+  }else job=grain.carrier<0||grain.carrier===j?grain.stop:3
+  if(job===grain.stop&&!l.wet&&grain.carrier<0&&l.stand?.[2]===workLabels[job]&&freeStop(l,places[job],h,people)){
    transfer(l,true)
    continue
   }
+ }else if(l.goods){
+  if(l.phaseGoods==='weighed'){l.phaseGoods='empty';l.o.size.y=l.o.size.x+.008}
+  job=({source:1,carry:0,empty:2,stored:3})[l.phaseGoods]
  }else if(l.bundle)job=2
  else if(job===2)job=1
  let style=Math.floor(Math.abs(X)*.39+Math.abs(Z)*.71)%5;let hide=(yard||style!==0&&style!==3)&&l.wet&&!rescue&&!l.sheltered&&depthAt(l.shelter[0],l.shelter[1])<=0
  let goal=hide?l.shelter:places[job];if(yard&&l.wet&&l.sheltered){l.wait=h+1;continue}
  if(!hide){l.order=job+1;l.sheltered=false}
+ if(fetchWool&&hide)goal=places[1]
  if(hide&&l.cover){
   let best=Infinity
   goal=null
@@ -263,25 +288,47 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  }
  // Keep the delivery bay clear while a bench or collection stop is busy.
  if(l.i===0&&!hide&&!freeStop(l,goal,h,people)){
+  if(l.j!==2&&grain.carrier!==l.j){l.wait=h+.52;continue}
   l.order=job
   const [a,b]=places[3]
   const queue=[[a,b-1.08,'queue'],[a,b+1.08,'queue'],[a-1.08,b,'queue']]
   goal=queue.find(stop=>freeStop(l,stop,h,people)&&!blocked(o,stop[0],stop[1]))
   if(goal&&Math.hypot(x-goal[0],z-goal[1])<.1)goal=null
  }
+ // A blocked bay is not arrival. Keep the load, retry the same work,
+ // or use a neighbouring dry spot under the same roof.
+ if(l.i!==0&&goal&&!freeStop(l,goal,h,people)){
+  if(hide&&!fetchWool){
+   const [a,b]=l.shelter
+   goal=null
+   for(const dx of [-.94,.94,-1.82,1.82]){
+    const stop=[a+dx,b,'shelter']
+    if(!yard&&Math.abs(stop[0]-X)<.8)continue
+    if(Math.abs(stop[0]-(yard?X+yard.center[0]:X))>1.95)continue
+    if(freeStop(l,stop,h,people)&&depthAt(stop[0],b)<=0&&!blocked(o,stop[0],b)){goal=stop;break}
+   }
+  }else {l.order=job;l.wait=h+.7;continue}
+ }
  if(hide&&goal&&grain.arriving&&l.i===0){
   o.at=[1,goal[0],column(goal[0],goal[1]),goal[1]]
   l.stand=goal;l.sheltered=true;o.size.y=o.size.x-.008;o.errand='waiting';o.rotation.y=0
   continue
  }
- if(freeStop(l,goal,h,people)){l.exit=l.stand;l.release=h+1.6;l.stand=null;l.dest=goal;o.errand=goal[2];l.until=h+20}else {l.wait=h+1+l.speed;if(hide&&!yard)l.sheltered=true}
+ if(freeStop(l,goal,h,people)){l.exit=l.stand;l.release=h+1.6;l.stand=null;l.dest=goal;o.errand=goal[2];l.until=h+20}else {l.wait=h+1+l.speed;if(hide)l.sheltered=false}
  }
  let step=0,b=o.rotation.y
- if(d<1.7&&(!l.dest||l.i!==0))b=Math.atan2(x-p.x,z-p.z)
+ if(d<1.7&&(!l.dest||!yard))b=Math.atan2(x-p.x,z-p.z)
  else if(l.dest){let dx=l.dest[0]-x,dz=l.dest[1]-z,L=Math.hypot(dx,dz)
- const reach=l.i===0 ? .075 : .21
- if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(l.i!==0&&l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'
- if(l.i===0&&l.sheltered){
+ if(people.some(p=>Math.hypot(l.dest[0]-p.x,l.dest[1]-p.z)<.84)){
+  const retry=workLabels.indexOf(l.dest[2]);if(retry>=0)l.order=retry
+  l.dest=null;l.wait=h+.6;l.probe=0;o.errand='waiting';continue
+ }
+ const reach=l.dest[2]==='braid'?.24:l.i===0 ? .075 : .21
+ if(h>l.until&&L>=reach){l.dest=null;l.order=l.bundle?2:(o.errand==='collect'?1:0);l.wait=h+.5;o.errand='rerouting'}else if(L<reach){l.stand=l.dest;l.sheltered=l.dest[2]==='shelter';if(!yard&&l.dest[2]==='collect'){o.size.y=o.size.x+.004;l.bundle=make(x,z,{verge:2},0,.85)}if(l.bundle&&l.dest[2]==='deliver'){if(l.i===3){let goods=make(X+3.3,Z+2.6,{verge:2},0,.84);goods.ends=h+7;sound(cries[2],o,{gain:.15})}o.size.y=o.size.x;destroy(l.bundle);l.bundle=null}l.dest=null;l.wait=h+2+l.phase;o.errand='waiting'
+ if(l.braid&&['receive','turn'].includes(l.stand[2]))l.wait=h+.58
+ else if(l.goods)arriveTrade(l,h)
+ else if(l.braid&&grain.passed&&l.stand[2]==='braid'){grain.sent=true;o.size.y=o.size.x;l.wait=h+1;sound(foldSound,o,{gain:.16})}
+ else if(l.i===0&&l.sheltered){
   if(grain.carrier===l.j){stow();transfer(l,false);sound(foldSound,o,{gain:.2})}
   o.size.y=o.size.x-.008
  }else if(rescue&&l.stand[2]===workLabels[grain.stop]){
@@ -293,8 +340,8 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  }
  }else{
  for(let m of actors)if(m!==l&&m.i===l.i&&m.o.at){let u=x-m.o.at.x,v=z-m.o.at.z,r=Math.hypot(u,v);if(r<(l.i===0 ? .72 : .79)){dx+=L*u*1.55;dz+=L*v*1.55}}
- if(Math.abs(x-X)<1.91&&Math.abs(z-Z)<1.62&&(l.dest[2]!=='shelter'||z>Z)){if(Math.abs(dx)>Math.abs(dz))dz+=L*(z>Z?2:-2);else dx+=L*(x>X?2:-2)}
- if(l.i===0)for(const person of people){
+ if(l.dest[2]!=='braid'&&Math.abs(x-X)<1.91&&Math.abs(z-Z)<1.62&&(l.dest[2]!=='shelter'||z>Z)){if(Math.abs(dx)>Math.abs(dz))dz+=L*(z>Z?2:-2);else dx+=L*(x>X?2:-2)}
+ if(yard)for(const person of people){
   const u=x-person.x,v=z-person.z,r=Math.hypot(u,v)
   if(r<.84&&r>.001&&u*dx+v*dz<0){
    const side=u*dz-v*dx>=0?1:-1
@@ -304,7 +351,9 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  b=Math.atan2(-dx,-dz);step=l.speed*dt;let u=x-step*Math.sin(b),v=z-step*Math.cos(b);if(h>=(l.probe||0)){l.probe=h+.21;l.turn=0;for(let off of [0,.86,-.86,1.59,-1.59,2.36,-2.36]){let A=b+off;if(!blocked(o,x-.49*Math.sin(A),z-.49*Math.cos(A))){l.turn=off;break}l.turn=3.14}}
  b+=l.turn||0;u=x-step*Math.sin(b);v=z-step*Math.cos(b);if(actors.some(m=>m!==l&&m.i===l.i&&m.o.at&&Math.abs(u-m.o.at.x)<.61&&Math.abs(v-m.o.at.z)<.61&&Math.hypot(u-m.o.at.x,v-m.o.at.z)<Math.min(.61,Math.hypot(x-m.o.at.x,z-m.o.at.z)))){step=0;l.until+=dt*.4}else if(bank(u,v)>.2){o.at=[1,u,column(u,v),v];l.phaseWalk=(l.phaseWalk||0)+step*5.9}else{l.dest=null;l.wait=h+1}
  }}
- if(l.i===0&&l.sheltered)b=Math.atan2(x-grain.rest[2][0],z-grain.rest[2][2])
+ if(l.goods&&!l.dest&&l.stand){let [u,v]=l.stand[2]==='trade'?[l.i===4?-8:-9,l.i===4?-2:0]:l.stand[2]==='collect'?[l.i===4?-5.7:-5.07,.5]:[l.i===4?-6:-7,l.i===4?-5.36:3.35];b=Math.atan2(x-X-u,z-Z-v)}
+ else if(l.i===0&&!l.dest&&!l.wet&&l.stand&&['give','receive','gather','sort'].includes(l.stand[2]))b=l.stand[2]==='give'?1.57:-1.57
+ else if(l.i===0&&l.sheltered)b=Math.atan2(x-grain.rest[2][0],z-grain.rest[2][2])
  else if(l.i===0&&!l.dest&&l.stand&&workLabels.includes(l.stand[2])&&l.stand[2]!=='home'){
   const [u,,v]=grain.rest[workLabels.indexOf(l.stand[2])]
   b=Math.atan2(x-u,z-v)
@@ -324,7 +373,11 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  const approach=yards[i]?22:6
  if(bank(x,z-approach)>2)encounter(p,i,x,z-approach,0,1)
  }
- if(dist<24&&districts[i][2]>=3&&time.now>voices){voices=time.now+16;sound(cries[2],[1,x,column(x,z)+1.53,z],{gain:.19})}
+ if(dist<24&&districts[i][2]>=3&&time.now>voices){
+ const crew=actors.filter(l=>l.i===i&&l.o.at&&!l.dest)
+ if(crew.length>=2){const speaker=crew[Math.floor(time.now)%crew.length].o,close=Math.hypot(speaker.at.x-p.x,speaker.at.z-p.z)<6
+ voices=time.now+14+Math.sin(time.now)*4;sound(close?'cdn/sfx-two-castilian-field-workers-brief-quiet-indistinct-exchange.mp3':cries[2],speaker,{gain:close?.14:.18,rate:.97+.044*Math.cos(time.now)})}
+ }
  for(let m=0;m<legs[i].length;m++){let [u,w,dx,dz,len]=legs[i][m],l=(p.x-u)*dx+(p.z-w)*dz,b=Math.abs((p.x-u)*dz-(p.z-w)*dx)
  if(b>91||l< -80||l>len+82)continue
  for(let j=Math.max(0,Math.floor((l-77)/32));j<=Math.min(Math.floor(len/32),Math.floor((l+77)/32));j++)keep(100+i*1000+m*100+j,()=>hedges(i,j,u,w,dx,dz,len))
@@ -332,6 +385,127 @@ export function step(dt){let p=mainCamera?.at;if(!p)return
  if(leg&&!episode&&time.now>=rollAt){let [i,u,w,dx,dz,l,len]=leg,L=l+(mainCamera.rotation&&Math.cos(mainCamera.rotation.y)*dz+Math.sin(mainCamera.rotation.y)*dx>0?-1:1)*17,x=u+L*dx,z=w+L*dz;if(L>18&&L<len-12&&clearing(x,z)>12&&bank(x,z)>3&&!(z<57&&z> -78)){if(Math.random()<.54)encounter(p,i,x,z,dx,dz);else rollAt=time.now+10}}
  for(let [id,arr] of parcels)if(!wanted.has(id)){if(id===0){
   if(grain.cloth)destroy(grain.cloth)
-  grain.cloth=null;grain.o=null;grain.runner=null
- }if(id<24)actors=actors.filter(l=>{if(!arr.includes(l.o))return true;errands.set(l.i*32+l.j,[l.o.at.x,l.o.at.z,l.order,l.dest,!!l.bundle,Math.max(5,(l.until||0)-time.now)]);if(l.bundle)destroy(l.bundle);return false});for(let o of arr)destroy(o);parcels.delete(id)}
+  grain.cloth=null;grain.o=null;grain.runner=null;grain.meet=0
+ }if(id<24)actors=actors.filter(l=>{if(!arr.includes(l.o))return true;errands.set(l.i*32+l.j,[l.o.at.x,l.o.at.z,l.order,l.i===0?null:l.dest,!!l.bundle,Math.max(5,(l.until||0)-time.now),l.goods?{
+ phase:l.phaseGoods,sorted:l.sorted,stand:l.stand,sheltered:l.sheltered,
+ wait:Math.max(0,(l.wait||0)-time.now),elapsed:Math.max(0,time.now-(l.weigh??time.now)),
+ pose:[1,l.goods.at.x,l.goods.at.y,l.goods.at.z],scale:[l.goods.size.x,l.goods.size.y,l.goods.size.z]
+ }:l.resumeWork]);if(l.bundle)destroy(l.bundle);return false});for(let o of arr)destroy(o);parcels.delete(id)}
+}
+// District goods are local just like their workers. One set per loaded court.
+function prepareYard(l,X,Z,arr){
+ const i=l.i, mill=i===4
+ const prop=(k,x,z,y,a=0)=>{let q=make(X+x,Z+z,{quarter:k},a);q.at.y+=y;arr.push(q);return q}
+ if(i===0){
+  l.straw=prop(39,8.57,-5.71,.92,.24)
+  l.braid=prop(40,8.57,-5.71,.97)
+  l.braid.size=[1.5,1.5,1.23]
+  if(grain.sent)l.braid.at=[1,X+.62,column(X,Z)+.84,Z-.18]
+  return
+ }
+ l.goods=prop(mill?41:42,mill?-5.7:-5.07,mill?.46:.65,mill?.92:.41)
+ if(mill){
+  l.empty=prop(43,-5,-4.64,1.48);l.hook=prop(44,-5,-4.64,0)
+  l.empty.size=[.001,.001,.001]
+ }else{
+  l.fine=prop(45,-9,-.55,.92);l.coarse=prop(46,-9,.5,.92)
+  const knot=prop(47,-9,.95,0,.48);knot.at.y=column(X-9,Z)+.92
+  if(!l.resumeWork)l.dest=null;l.sorted=foldStore===2;l.rack=[1,l.goods.at.x,l.goods.at.y,l.goods.at.z]
+  if(foldStore&&!l.resumeWork){l.phaseGoods='stored';l.wait=time.now+5;return}
+ }
+ const work=l.resumeWork
+ if(!work){l.phaseGoods='source';return}
+ l.resumeWork=null;l.phaseGoods=work.phase;l.sorted=work.sorted
+ l.stand=work.stand;l.sheltered=work.sheltered;l.wait=time.now+work.wait;l.weigh=time.now-work.elapsed
+ l.goods.at=work.pose;l.goods.size=work.scale
+ if(!l.dest)l.o.errand='waiting'
+ if(l.sorted){for(const part of [l.fine,l.coarse])part.at=work.phase==='stored'?[1,X-7,column(X-7,Z+3.35)+.635,Z+3.06]:work.phase==='weighed'?part.at:[1,l.o.at.x,l.o.at.y+.85,l.o.at.z]}
+}
+function shiftTo(q,x,y,z,a,dt){const u=Math.min(1,dt*5);q.at.x+=(x-q.at.x)*u;q.at.y+=(y-q.at.y)*u;q.at.z+=(z-q.at.z)*u;q.rotation.y+=Math.atan2(Math.sin(a-q.rotation.y),Math.cos(a-q.rotation.y))*u}
+function tradeStep(l,dt,X,Z,h){
+ const o=l.o,a=o.rotation.y,x=o.at.x,z=o.at.z,mill=l.i===4
+ const carry=q=>shiftTo(q,x-.34*Math.sin(a),o.at.y+.89*o.size.x,z-.34*Math.cos(a),a,dt)
+ if(l.i===0){
+  const mate=l.partner||(l.partner=actors.find(m=>m.i===0&&m.j===1))
+  if(!mate)return
+  const other=mate.o
+  if(l.wet&&!grain.sent){grain.tied=false;grain.passed=false;grain.meet=0}
+  if(!grain.passed&&grain.tied&&!grain.sent){
+   if(l.stand?.[2]==='receive'&&mate.stand?.[2]==='give'&&!l.dest&&!mate.dest){
+    if(!grain.meet)grain.meet=h+.86
+    if(h>=grain.meet){grain.passed=true;l.wait=mate.wait=h+.8;sound(foldSound,o,{gain:.17})}
+   }else grain.meet=0
+  }
+  if(grain.sent)shiftTo(l.braid,X+.62,column(X,Z)+.84,Z-.18,1.5,dt)
+  else if(grain.passed)carry(l.braid)
+  else if(grain.tied){const b=other.rotation.y;shiftTo(l.braid,other.at.x-.38*Math.sin(b),other.at.y+.89*other.size.x,other.at.z-.38*Math.cos(b),b,dt)}
+  else if(l.wet)shiftTo(l.braid,X+5.48,column(X+6,Z-9)+.74,Z-8.7,0,dt)
+  else shiftTo(l.braid,l.straw.at.x,l.straw.at.y+.09,l.straw.at.z,0,dt)
+  if(!l.wet)for(const m of [l,mate])if(grain.carrier!==m.j){
+   const holding=!grain.sent&&(m.j===0?grain.passed:grain.tied&&!grain.passed)
+   m.o.size.y=m.o.size.x+(holding?.008:!m.dest&&['sort','gather','rake','sweep'].includes(m.stand?.[2])?-.008:0)
+  }
+  return
+ }
+ const q=l.goods,s=l.phaseGoods
+ if(!mill){
+  const shed=s==='stored',bench=s==='weighed',pair=l.sorted||bench
+  const amount=bench?Math.min(1,(h-l.weigh)/1.65):pair?1:0
+  const height=column(X-7,Z+3.35)+.635
+  if(amount<1){
+   const r=1-amount;q.size=[r,r,r]
+   if(bench)shiftTo(q,X-9,column(X-9,Z)+.92,Z,0,dt)
+   else if(shed)shiftTo(q,X-7,height,Z+3.06,0,dt)
+   else if(s==='carry')carry(q)
+   else shiftTo(q,X-5.07,column(X-5.07,Z+.65)+.41,Z+.65,0,dt)
+  }else if(q.size.x>.01)q.size=[.001,.001,.001]
+  for(const part of [l.fine,l.coarse]){
+   const side=part===l.fine?-1:1,r=Math.max(.001,.83*amount)
+   if(Math.abs(part.size.x-r)>.0001)part.size=[r,r,r]
+   if(!pair)continue
+   if(bench)shiftTo(part,X-9,column(X-9,Z)+.92,Z+side*.42,0,dt)
+   else if(shed)shiftTo(part,X-7+side*.49,height,Z+3.06,0,dt)
+   else shiftTo(part,x-.35*Math.sin(a)+side*.216*Math.cos(a),o.at.y+.89*o.size.x,z-.35*Math.cos(a)-side*.216*Math.sin(a),a,dt)
+  }
+  if(s==='carry'||s==='empty')o.size.y=o.size.x+.008
+  return
+ }
+ if(s==='carry'||s==='empty'){carry(q);o.size.y=o.size.x+.008}
+ else if(s==='weighed'){
+  shiftTo(q,X-8,column(X-8,Z-2)+1.255,Z-2.81,0,dt)
+  q.size.y=1-.82*Math.min(1,(h-l.weigh)/1.65)
+ }else if(s==='stored'){q.size=[.001,.001,.001];l.empty.size=[1,1,1]}
+ else if(l.wet)shiftTo(q,X-6,column(X-6,Z-5.36)+.55,Z-4.98,0,dt)
+ else shiftTo(q,X-5.7,column(X-6,Z+.46)+.92,Z+.46,0,dt)
+}
+function arriveTrade(l,h){
+ const s=l.stand[2],o=l.o
+ if(s==='collect')l.phaseGoods='carry'
+ if(s==='trade'){if(l.i===5)l.sorted=true;l.phaseGoods='weighed';l.weigh=h;o.size.y=o.size.x-.008;sound(l.i===4?benchSound:foldSound,o,{gain:.17})}
+ if(s==='deliver'||s==='shelter'){if(l.i===5)foldStore=l.sorted?2:1;l.phaseGoods='stored';o.size.y=o.size.x}
+ if(s==='home'){if(l.i===5){foldStore=0;l.sorted=false;if(l.rack)l.goods.at=l.rack}l.phaseGoods='source';l.goods.size=[1,1,1];if(l.empty)l.empty.size=[.001,.001,.001]}
+ l.wait=h+(s==='deliver'?6:s==='trade'?3:1.6)
+}
+
+// A pair of sparrows keep their beam. Only nearby eaves emit transient rain.
+function eaves(l,dt,X,Z,h){
+ if(h>=(l.gustAt||0)){
+  l.gustAt=h+.6
+  const w=climate(X,Z,true),[,u,v,a]=yards[l.i].pieces.find(([k])=>k===33||k===38)
+  l.perch=[X+u,column(X+u,Z+v)+2.52,Z+v,Math.cos(a)]
+  l.hideBird=w.rain+w.flurry>.13||Math.hypot(w.windX,w.windZ)>5.4
+  if(w.rain>.05)l.drain=Math.min(1,w.rain*2)
+  if(!l.birds){l.birds=[];for(let i of [-1,1]){let q=make(X+u+i,Z+v,{quarter:48},i,.85);l.birds.push(q);parcels.get(l.i).push(q)}}
+ }
+ const [x,y,z,a]=l.perch
+ l.flight=Math.max(0,Math.min(1,(l.flight??(l.hideBird?1:0))+dt*(l.hideBird?1:-.68)))
+ for(let j=0;j<2;j++){
+  const q=l.birds[j],v=l.flight,s=j?1:-1
+  if(q.perched===v)continue
+  q.perched=v;q.at=[1,x+s*(1.08+.32*v),y+.34*Math.sin(v*3.14)-.43*v,z+a*(.08-.64*v)]
+ }
+ if(l.drain>0){l.drain=Math.max(0,l.drain-dt*.117)
+ if(h>(l.dropAt||0)&&l.drain>.04){l.dropAt=h+.15/(l.drain+.08);let o=make(x+1.62*Math.sin(h*39),z+a*1.56,{quarter:49});o.at.y=y-.36;o.ends=h+.65;o.fall=h
+ if(h>(l.dripAt||0)){sound('cdn/sfx-one-small-rain-drop-plip-on-stone.mp3',o,{gain:.12*l.drain});l.dripAt=h+.72/(l.drain+.1)}
+ }}
 }

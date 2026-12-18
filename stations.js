@@ -22,14 +22,17 @@ export function step(dt){tend(dt);for(let n=0;n<2&&cursor24<trail.length;n++){le
 // A paddle wheel on the east race and a punt tied up by the guild house.
 function landing(bankwork,x,y,z){spawn({bankwork,passable:true,at:[1,x,y,z],rotation:[0,0,0],size:[1,1,1]})}
 landing(1,-45,10,137)
+spawn({raceWater:true,passable:true,at:[1,-45,10,137],size:[1,1,1]})
 landing(2,-45,11.68,137)
 landing(3,687,10,517)
 
 function tend(dt){let p=mainCamera?.at;if(!p)return;for(let o of near([1,p.x,p.y,p.z],24,'stations','bearer')){if(o.bearer<4||o.bearer>7){let a=Math.atan2(o.at.x-p.x,o.at.z-p.z),b=Math.hypot(o.at.x-p.x,o.at.z-p.z)<3?a:o.bearer===2?Math.PI:.48*Math.sin(time.now*.58+o.at.x);o.rotation.y+=Math.atan2(Math.sin(b-o.rotation.y),Math.cos(b-o.rotation.y))*Math.min(1,dt*3);continue}
  let x=o.at.x,z=o.at.z,d=Math.hypot(p.x-x,p.z-z),a=Math.atan2(x-p.x,z-p.z)
- if(!o.cloth?.at)o.cloth=add(x-.48,z-.64,{verge:2})
+ if(!o.cloth?.at)o.cloth=add(x-.48,z-.64,{verge:2,watchpiece:true})
  if(time.now>(o.observe||0)){o.observe=time.now+1;let c=climate(x,z);o.rain=c.rain+c.flurry>.05}
- o.serving=d<(o.serving?3.5:3)
+ // Speak/sign reach is measured from the table, not the clerk behind it.
+ const desk=Math.hypot(x-p.x,z-.74-p.z)
+ o.serving=Math.min(d,desk)<(o.serving?3.5:3)
  if(!o.serving&&!o.rain)o.linenPhase=(o.linenPhase??x)+dt*.88
  let u=Math.min(1,dt*3);o.fold=(o.fold||0)+((o.serving?0:o.rain?1:.5+.5*Math.sin(o.linenPhase??x))-(o.fold||0))*u
  let f=o.fold;o.rotation.y+=Math.atan2(Math.sin((o.serving?a:1.04*f)-o.rotation.y),Math.cos((o.serving?a:1.04*f)-o.rotation.y))*u

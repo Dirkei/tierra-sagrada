@@ -12,7 +12,7 @@ function icon(n,x,y,d){const width=[144,178,150,192,120,198][n],cx=[72,237,410,5
 export function belt(t,k,on,mass,run,confirm){
  if(hints&&!on)hints.style="display:none"
  if(!on){if(last){last='';for(const b of parts)b.style='display:none'}return -1}
- const [sx,sy,w,h]=canvas.safeArea,small=w<970,scale=Math.max(.48,Math.min(1.44,w/1190,h/650)),d=Math.max(53,Math.round(73*scale)),x=sx+Math.round((w-d*5)/2),bottom=sy+h-(h<495?162:42),y=bottom-d-16,fs=Math.max(12,Math.round(d*.19)),font=`font:bold ${fs}px Georgia,serif;`,script=`font:${Math.round(d*.225)}px "${hand}",serif;`,hp=Math.max(0,health(k)),st=Math.ceil(100-k.fatigue),load=k.freight?(k.cart?k.freight+' aboard':pounds(k.burials)+' lb'):k.stage===9?mass+' kg':'Empty hands',state=t.shortOfBreath?'Recovering':pointer.touch?k.rushing?'Sprinting':'Walking':run?k.rushing?'T   Walk':'Shift   Sprint':'Walking'
+ const [sx,sy,w,h]=canvas.safeArea,small=w<970,scale=Math.max(.48,Math.min(1.44,w/1190,h/650)),d=Math.max(53,Math.round(73*scale)),x=sx+Math.round((w-d*5)/2),bottom=sy+h-(h<495?162:42),y=bottom-d-16,fs=Math.max(12,Math.round(d*.19)),font=`font:bold ${fs}px Georgia,serif;`,script=`font:${Math.round(d*.225)}px "${hand}",serif;`,hp=Math.max(0,health(k)),st=Math.ceil(100-k.fatigue),load=k.freight?(k.cart?k.freight+' aboard':pounds(k.burials)+' lb'):k.stage===9?mass+' kg':(k.armful?k.armful+(k.armful===1?' billet':' billets'):'Empty hands'),state=t.shortOfBreath?'Recovering':pointer.touch?k.rushing?'Sprinting':'Walking':run?k.rushing?'T   Walk':'Shift   Sprint':'Walking'
  if(pointer.touch){
  hints??=spawn({style:'display:none',text:'',press:{}})
  if(hints.press.pressed)t.beltHelp=!t.beltHelp

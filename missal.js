@@ -65,7 +65,7 @@ export function hud(c){
  if(pointer.touch&&!open&&resume.press.pressed&&resume.style!=='display:none'){t.visitingPlot=undefined;t.herbPin=null;t.stallPin=null}
  if((open||!pointer.touch)&&resume.style!=='display:none')resume.style='display:none'
  const controls={open,release:act.press.released,work:near&&(act.press.held||act.press.pressed),care:!!(climb||pit||service)&&alt.press.pressed}
- if(inspect&&open)inspect.style="display:none"
+ if(inspect&&(open||!pointer.touch)&&inspect.style!=="display:none")inspect.style="display:none"
  if(open||!pointer.touch&&canvas.width<600)field(c,false)
  if(open){if(lastHud!=='off'){for(const i of [root,title,sub,tip,book,route,act,alt,bar,nav,info,desk,endingBox,brake])i.style='display:none';lastHud='off'}show(c,warning(k));return controls}
  const help=climb||pit?'Step out':service?'Clean':''

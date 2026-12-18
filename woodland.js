@@ -3,7 +3,7 @@ export const surfaces={bark:'cdn/texture-dark-oak-bark-deep-vertical-cracks-lich
 function dice(n){return ()=> (n=n*16807%2147483647)/2147483647}
 export const textures={silva:{source:'cdn/value.780800d06d8beba65e422673c24f633d930ed03c369e0d43e400b19d7a526b00.png'}}
 // species 0 encina, 1 pinaster, 2 pinea, 3 willow, 4 alder, 5 scrub, 6 narrow quejigo, 7 cuttable
-export function tree(g,id,D,terrain=false){
+export function tree(g,id,D,terrain=false,trim=0){
  const k=id>>2,v=id%4,r=dice(45251+id*27119),u=dice(3531+id*319),pine=k===1||k===2,umbrella=k===2,wet=k===3||k===4,low=k===5,narrow=k===6,cut=k===7
  const tile=pine?1:wet?k-1:narrow||low&&v%2?4:low?5:0
  const H=([6,10,8,6.3,8,3.15,7,4.5][k])*(.89+.068*v),W=[3.3,3,3.8,2.4,2,1.45,1.13,2][k]*(v===2?.88:1),R=[.255,.26,.26,.24,.24,.19,.18,.23][k],base=H*(pine?umbrella?.57:.37:low?.12:wet?.22:.31),dx=(r()-.55)*W*.31
@@ -20,6 +20,7 @@ export function tree(g,id,D,terrain=false){
  const N=narrow?11:low?9:13
  for(let i=0;i<N;i++){
  let t=i/(N-1),a=i*2.4+.64*r(),d=W*(.69+.32*r())*(1-t*t*(umbrella?.48:.85)),y=base+(H-base)*((umbrella?.41:.18)+t*(umbrella?.42:.66)+.12*r()),p=[dx*(1-.39*t),base+(H*.83-base)*t*.79,0],q=pt(p,a-.39+.22*Math.cos(i*17),d*.49,(y-p[1])*.42+.115*Math.sin(i*31)),b=pt(p,a,d,y-p[1]),w=Math.min(W*.54,H*.234)*(1-.17*t)*(.88+.22*r()),h=narrow?w*1.66:umbrella?w*.68:w
+ if(i<Math.ceil(trim*N/4))continue
  bark();if(D===2){
  // Two crossing tapered strips at skyline scale, not closed six-ended solids.
  for(let f of [a+1.57,a]){let x=R*.49;g.quad(pt(p,f,x,0),pt(p,f,-x,0),pt(b,f,-.021,0),pt(b,f,.021,0))}

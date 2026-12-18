@@ -208,10 +208,10 @@ fn lit(s:Lit)->vec4f{
   let d2=dot(fromFire,fromFire);
   let stone=squall.clock.y/(1.+.33*d2);
   let wash=stone*(.78-.31*dot(n,fromFire)*inverseSqrt(.1+d2));
-  let inside=vec3f(.012,.012,.018)+.135*indirect+.24*direct+lamps*.86/(1.+.093*lamps.r)
+  let inside=vec3f(.004,.005,.009)+.042*indirect+.052*direct+lamps*.91/(1.+.182*lamps.r)
     +vec3f(.27,.41,.68)*skylight*(1.-.48*storm)+flash*(.017+.29*skylight)
-    +vec3f(.58,.203,.064)*wash*(1.-.52*smoothstep(.65,3.15,p.y));
-  light=mix(light,inside,room);sheen=1.-.72*room;
+    +vec3f(.106,.034,.009)*wash*(1.-.52*smoothstep(.65,3.15,p.y));
+  light=mix(light,inside,room);sheen=1.-.84*room;
  }
  // Do not apply the full skylight occlusion twice to lit edges.
  light*=mix(.77,1.,contact.y);
@@ -240,6 +240,10 @@ fn lit(s:Lit)->vec4f{
   let paneLight=dot(squall.openings.xy,1.-smoothstep(vec2f(.23),vec2f(.48),abs(hit.xx+vec2f(7.45,3.55))))*(1.-smoothstep(.27,.52,abs(hit.y-1.58)));
   let outsideLight=(doorLight+paneLight)*smoothstep(.08,.4,-glint.z);
   let sparkle=pow(saturate(dot(glint,normalize(vec3f(-6.05,1.53,17.08)-p))),32.);
+  // Broken amber reflection in rainwater opposite the fire.
+  let toward=vec3f(-4.,.59,16.92)-p;
+  let flicker=pow(saturate(dot(normalize(toward),glint)),35.);
+  c+=film*vec3f(.59,.147,.019)*squall.clock.y*flicker*(.13+.87*bead.x)/(1.+.32*dot(toward,toward));
   c+=film*(vec3f(.54,.73,1.)*(.002+.009*bead.x+.047*outsideLight*(.16+.58*clay.y+.46*bead.x)*(.42+.58*pow(1.-saturate(view.y),2.)))*(1.+squall.cell.y)+vec3f(.22,.12,.047)*sparkle);
  }
  return vec4f(fogged(c,p),1.);

@@ -5,7 +5,7 @@ keeperHouse:
 candil:
   at: [1,-6.05,1.53,17.08]
   color: [.87,.14,62]
-  light/lamp: { intensity: .66, range: 2.85, castShadow: true }
+  light/lamp: { intensity: .22, range: 2.34, castShadow: true }
 hutFloor:
   at: [1,-5.5,-.05,15.5]
   size: [6,.2,5]

@@ -41,12 +41,14 @@ export const yards={
  5:{
   center:[-7,0],radius:2.5,
   pieces:[[32,-9,0,-1.571],[33,-7,3.35,3.142],[36,-5.07,.65,1.571],
-          [26,-8.88,-3.11,-1.28],[26,-5.48,-3.11,1.28],[26,-5.47,-5.88,1.86],[26,-9.63,-5.92,-1.34],[26,-6.42,-8.56,2.0]],
+          [50,-8.88,-3.11,-1.28],[51,-5.48,-3.11,1.28],[26,-5.47,-5.88,1.86],[26,-9.63,-5.92,-1.34],[26,-6.42,-8.56,2.0]],
   stops:[[-7.96,0],[-6.18,.43],[-7,1.95],[-7,-1.65]]
  }
 }
 // Half extents for solids 32-38. The grain bay shares the mill bay footprint. The threshing rim is flush enough to walk across.
 export const workBounds=[[1.22,.43],[1.77,.82],[1.14,.48],[1.65,.39],[1.65,.39],[1.23,.36],[1.77,.82]]
+
+workBounds[18]=workBounds[19]=[1.46,.15]
 
 // Negative inside the worn area. The same edge controls soil and vegetation.
 export function yardEdge(i,u,v){

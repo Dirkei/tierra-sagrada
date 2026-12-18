@@ -1,5 +1,5 @@
 import {homeTier,recovery} from './simples.js'
-import {embers} from './timber.js'
+import {firePower,embers} from './timber.js'
 import {climate,airLoss} from './weather.js'
 import {sound} from 'lib/sound'
 
@@ -41,7 +41,7 @@ export function wool(t,k,dt,open){
  const loss=hut?airLoss():0,rest=k.rested>0?(k.sleepRank||4)/4:0
  const d=Math.hypot(x+4,z-17.15)
  // Room warmth and direct radiation are separate. Embers dry wool, not enough to scorch.
- const flame=hut?unit((k.heat-embers)/65):0
+ const flame=hut?unit((k.heat-embers)/65)*Math.sqrt(firePower(k.laid)):0
  const heat=hut?.26*unit(k.heat/230)+.74*flame:0
  const near=unit((2.8-d)/1.65),radiant=flame*unit((1.82-d)/.64)
  const drying=heat*near*(1-.4*loss)+(hut?.38*k.roomHeat:0)

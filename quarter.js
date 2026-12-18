@@ -5,7 +5,59 @@ export {surfaces}
 export const schema='u8',bounds=34,lods=[85],shader=material(surfaces)
 export function mesh(m,lod,t){const k=t.quarter;build(m,g=>{
 const mat=(s,v=.9)=>{g.surface(s,1.85);g.color(v)},box=(x,y,z,w,h,d,b=.016)=>g.box([x-w/2,y-h/2,z-d/2],[x+w/2,y+h/2,z+d/2],lod>1?0:b),rod=(a,b,r)=>g.cylinder(a,b,r,r,8),dye=(l,h)=>{g.surface(null);g.color(l,.108,h)}
+// The same double loop and V-cut tally on the district's ties, not a shipment flag.
+if([39,40,41,42,45,46,47].includes(k)){
+ g.save();g.translate(k===47?.115:0,k===47?.047:k===41?.44:k<41?.059:.308,k===41?.104:0)
+ for(const side of [-1,1]){dye(.46,25);g.torus([side*.034,.013,0],[0,0,1],.034,.011,10);rod([0,0,0],[.048*side,-.08,.017],.01)}
+ mat('oak',1.14);box(0,-.041,.019,.069,.092,.018,.004);dye(.28,48)
+ for(const side of [-1,1])rod([side*.024,-.013,.029],[0,-.06,.029],.005)
+ g.restore()
+}
 // W03 work surfaces. The front of the bay faces local +Z.
+if(k===49){g.color(.83,.058,228);g.roughness(.09);g.sphere([0,0,0],[.009,.033,.009],6);return}
+if(k===48){
+ g.color(.51,.063,56);g.sphere([0,.059,0],[.047,.048,.076],9);g.sphere([0,.103,-.053],.042,9)
+ g.color(.29,.028,44);g.cylinder([0,.1,-.084],[0,.095,-.12],.014,0,6);rod([0,.063,.04],[0,.082,.15],.012)
+ for(let s of [-1,1]){g.sphere([.035*s,.11,-.074],.007,6);g.sphere([s*.036,.064,.016],[.016,.032,.068],8);rod([.02*s,0,0],[.02*s,.044,0],.004)}return
+}
+if(k===39||k===40){
+ for(let i=0;i<(k===39?29:11);i++){
+ const x=.013*(i%7-3),y=.016*Math.floor(i/7),z=.034*Math.cos(i*7)
+ dye(.65+.13*Math.sin(i),81);rod([x,y,z-.29],[x*1.7,y+.026,z+.28],.009)
+ g.sphere([x*1.7,y+.03,z+.3],[.014,.016,.067],6)
+ }
+ for(let j=-1;j<=1;j++){dye(.42,26);g.torus([0,k===39?.03:.009,j*.036],[0,0,1],k===39?.069:.05,.011,10)}return
+}
+if(k===41||k===43){
+ g.color(.71,.069,77);g.parametric((u,v)=>{let a=u*Math.PI*2,r=(.166+.054*Math.sin(v*4)-.073*Math.exp(-((v-.85)**2)*130))*(1+.046*Math.cos(7*a+v));return [r*Math.sin(a),k===41?.52*v:-.69*v,r*Math.cos(a)*(k===41?.83:.23)]},18,13)
+ dye(.41,37);g.torus([0,k===41?.433:-.58,0],[0,1,0],.083,.015,12);return
+}
+if(k===44){mat('oak',.83);box(0,.8,0,.12,1.75,.1);rod([0,1.44,0],[0,1.54,.23],.034);return}
+if(k===42||k===45||k===46){
+ for(let n=0;n<25;n++){let a=n*2.4,r=.039*Math.sqrt(n);g.color((k===46?.53:.84)+.05*Math.sin(n),.03,75);g.sphere([Math.cos(a)*r,.085+.17*(1-r*4),Math.sin(a)*r],[.10,.097,.117],7)}
+ dye(.45,54);g.torus([0,.15,0],[0,0,1],.243,.016,16);return
+}
+if(k===50||k===51){
+ // Both rails run toward the turn at positive local X; +Z points out.
+ mat('oak',.68)
+ for(const x of [-1.43,1.43])rod([x,-.57,-.074],[x,1.24,.164],.086)
+ for(const y of [.42,.98])rod([-1.51,y,.13*y],[1.52,y-.06,.13*y],.074)
+ if(k===51){
+  // Bent hazel wands splint the broken joint. The wool catches on the inside.
+  for(let j=0;j<4;j++){
+   dye(.66+.035*j,83);let y=.56+.089*j
+   g.tube([[.37,y-.18,.13],[1.23,y,.2],[1.49,y,.21],[1.55,y,.08],[1.5,y,.002],[1.25,y,.016],[.41,y-.19,.038]],.029,7)
+  }
+  for(let j=-2;j<=2;j++){dye(.52,68);g.torus([1.43,.97+.043*j,.121],[0,1,0],.115,.022,10)}
+  for(let n=0;n<14;n++){g.color(.87-.026*(n%4),.028,81);g.sphere([1.31+.052*Math.cos(n*4),.97-n*.021,-.009-.038*Math.sin(n)],[.068-.002*n,.063,.063],7)}
+  for(let j=0;j<5;j++)g.tube([[1.32,.77,-.02],[1.33+.012*j,.66,-.05],[1.32+j*.019,.54+j*.019,-.038]],.006,5)
+ }
+ return
+}
+if(k===47){
+ for(let j=0;j<3;j++){dye(.58,74);g.torus([0,.012*j,0],[0,1,0],.109+.009*j,.009,13)}
+ dye(.43,24);g.tube([[.11,.026,0],[.16,.018,.073],[.19,.012,.05],[.24,.012,.12]],.013,7);return
+}
 if(k===37){
  // A sack hoist at the mill pull-in. Keep the suspended hook inside the frame.
  mat('oak',.68)
@@ -27,14 +79,11 @@ if(k===36){
  mat('oak',.7)
  for(const x of [-1.4,1.4])for(const z of [-.29,.29])box(x,.11,z,.105,.52,.105)
  for(const z of [-.26,0,.26])box(0,.35,z,3.29,.092,.24)
- for(let j=-2;j<=2;j++){
-  g.surface(null);g.color(.78+(j%2)*.07,.028,78)
-  g.sphere([j*.62,.56,0],[.34,.23,.34],10)
-  mat('oak',.6);g.torus([j*.62,.56,0],[1,0,0],.31,.024,12)
- }
  return
 }
 if(k===31){
+ mat('oak',.89);box(0,.02,-2.29,1.22,.073,.36);for(let x of [-.49,.49]){dye(.31,52);rod([x,.05,-2.29],[x,.066,-2.29],.026)}
+ for(let i=0;i<56;i++){let x=Math.cos(7*i)*.43-1.42,z=Math.sin(44*i)*1.26;dye(.68+.11*Math.cos(i),82);rod([x,.028,z],[x+.13,.038,z+.24*Math.sin(i)],.009)}
  mat('stone',.72)
  for(let i=0;i<32;i++){
   if(i%8===0||i%8===7)continue
@@ -127,7 +176,21 @@ if(k===32||k===34){
  box(0,.31,0,2.06,.12,.12)
  for(let n=-1;n<=1;n++)box(0,.87,n*.28,k===32?2.44:2.28,.09,.27)
  if(k===34){
-  box(0,1.55,-.16,.13,1.33,.13)
+  // Cantilever within the scale footprint; the approach stays free.
+  mat('oak',.74)
+  for(const x of [-1.04,1.04]){
+   box(x,1.41,.32,.13,3.04,.14);rod([x,1.87,.32],[x,2.59,-.87],.065)
+   rod([x,2.93,.73],[x,2.52,-1.47],.079)
+  }
+  box(0,2.83,.31,2.47,.13,.16)
+  g.save();g.translate(0,2.82,-.37);g.rotate(-.184,0,0)
+  mat('roof');box(0,0,0,3.07,.135,2.5)
+  for(let j=-7;j<=7;j++)rod([j*.2,.07,-1.25],[j*.2,.07,1.25],.062)
+  g.restore()
+  // Flour in the sheltered strip only, fading at the drip line.
+  g.surface(null)
+  for(let i=0;i<84;i++){let x=Math.sin(i*37)*1.03,z=-.49+.49*Math.cos(i*8.1);g.color(.8+.08*Math.cos(i),.034,86);g.sphere([x,.007,z],[.016+.023*(1+z),.004,.022],5)}
+  mat('oak');box(0,1.55,-.16,.13,1.33,.13)
   mat(null,.41)
   rod([-.96,1.98,0],[.96,2.12,0],.048)
   rod([0,2.05,-.19],[0,2.05,.09],.074)

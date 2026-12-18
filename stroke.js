@@ -75,10 +75,15 @@ export function stroke(t,k,j,work,u,put,clear){
    return
   }
  }
+ if(work&&name==='Stow'&&k.armful){
+ clear('blade');clear('hatchet');clear('scoopLoad')
+ const o=put('armSplit'+(k.armful-1),{billet:{}},0,0,0)
+ handAt(o.at.x+.12*Math.cos(o.rotation.y),o.at.y+.047,o.at.z-.12*Math.sin(o.rotation.y),.25,.4)
+ handAt(p.x-.64*s-.18*c,p.y+.11,p.z-.64*c+.18*s,.1,-.22,true);return}
  if(!work&&!kind&&k.phaseRoad===3&&!k.cart&&k.freight){
  clear('blade');clear('hatchet');clear('scoopLoad');clear('offhand')
- let pitch=Math.atan(column(p.x-s*.47,p.z-c*.47)-column(p.x+s*.47,p.z+c*.47)),shift=.5+.5*Math.sin((t.gripWalk=(t.gripWalk||0)+(t.roadStep||0))*2.4),reach=.32+.064*shift
- handAt(p.x-s*reach+c*.227,p.y+.336+.033*shift+.09*pitch,p.z-c*reach-s*.227,-.42+pitch*.39,.38-.16*shift);return
+ let pitch=Math.atan(column(p.x-s*.47,p.z-c*.47)-column(p.x+s*.47,p.z+c*.47)),shift=.5+.5*Math.sin((t.gripWalk=(t.gripWalk||0)+(t.roadStep||0))*2.4),reach=.35+.009*shift
+ handAt(p.x-s*reach+c*.227,p.y+.336+.006*shift+.018*pitch,p.z-c*reach-s*.227,-.42+pitch*.39,.38-.16*shift);return
  }
  if(!work&&!kind&&name!=="Lower"&&name!=="Tamp"&&!(t.haul||k.stage===5)||j.fireAction||name==='Assist'||name==='Rest'){clear('offhand');clear('gauntlet');clear('blade');clear('hatchet');clear('scoopLoad');return}
  if(!work&&(t.haul||k.stage===5)&&!kind){

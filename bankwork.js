@@ -1,9 +1,17 @@
+import {sound} from 'lib/sound'
+import {level} from './hydro.js'
 import {build,material} from 'lib/mesh'
 import {surfaces} from './parish.js'
 export {surfaces}
 export {attributes} from 'lib/mesh'
 export const schema='u8',bounds=[13,10,10],shader=material(surfaces)
-export function step(t){if(t.bankwork===2)t.rotation=[0,-Math.PI/2,(time.now*.29)%6.2831853]}
+export function step(t,dt){if(t.bankwork!==2)return
+ const p=mainCamera?.at,wet=level()>9.974,near=p&&Math.hypot(p.x-t.at.x,p.z-t.at.z)<28
+ if(!wet||!near){t.rotation.y=-Math.PI/2;if(t.rush){t.rush.stop(.4);t.rush=null}return}
+ if(!t.rush)t.rush=sound('cdn/sfx-stream-rushing-past-turning-mill-paddles-loop.mp3',t,{gain:.44,loop:true})
+ const angle=(t.rotation.z+.29*dt)%6.2831853,beat=Math.floor(angle*10/Math.PI)
+ if(t.lastBeat!==beat){t.lastBeat=beat;sound('cdn/sfx-dull-wooden-log-thunk-onto-another-log.mp3',t,{gain:.24,rate:.73})}
+ t.rotation=[0,-Math.PI/2,angle]}
 export function mesh(m,lod,t){
  const k=t.bankwork
  build(m,g=>{
@@ -15,6 +23,22 @@ export function mesh(m,lod,t){
  const pole=(a,b,r,n=10)=>g.cylinder(a,b,r,r,n)
  function post(x,z,h){oak();pole([x,-1.3,z],[x,h,z],.135);iron();pole([x,h-.16,z],[x,h-.08,z],.144);cord();for(let j=0;j<3;j++)g.torus([x,h-.29+.043*j,z],[0,1,0],.148,.024,10)}
  if(k===1){
+  // Spring box set into the high bank. North lip 10.94, sill 10.58, tailwater ~10.
+  rock();block(0,.16,-4.32,1.98,1.46,1.02,.05)
+  for(const s of [-1,1]){
+   rock();block(.79*s,.47,-3.41,.41,1.67,2.85,.038)
+   for(let j=0;j<5;j++)block(s*.81,1.34,-4.6+j*.56,.48,.16,.54,.023)
+   oak(.73);pole([s*.64,.38,-3.56],[s*.64,2.19,-3.56],.109)
+   iron();block(.64*s,1.84,-3.56,.24,.11,.26)
+   oak(.68);pole([s*.55,1.08,-4.36],[s*.55,.69,-1.89],.103)
+  }
+  rock();block(0,1.13,-4.84,2.01,.62,.29);block(0,1.5,-4.84,2.14,.16,.43)
+  oak(.66);block(0,2.07,-3.56,1.64,.15,.23)
+  for(let i=0;i<5;i++){oak(i===2?1.18:.68);block((i-2)*.23,1.38,-3.58,.226,.74,.083)}
+  iron();for(let y of [1.16,1.63]){block(0,y,-3.52,1.23,.061,.04);for(let x of [-.47,0,.47])pole([x,y,-3.51],[x,y,-3.47],.024)}
+  oak(.95);block(0,1.95,-3.62,.095,1.12,.12)
+  g.save();g.translate(0,.66,-3.2);g.rotate(.146,0,0)
+  for(let i=-2;i<=2;i++){oak(.56+.06*(i%2));block(i*.21,0,0,.207,.102,2.69)}g.restore()
   g.rotate(0,-Math.PI/2,0)
   for(let s of [-1,1]){
    const z=s*1.03

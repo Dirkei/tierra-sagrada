@@ -2,10 +2,17 @@ const groups={field:[],belt:[],home:[],book:[],sleep:[]}
 export function resetTips(group){groups[group].length=0}
 export function hint(group,x,y,w,h,title,body,pane=null){groups[group].push({x,y,w,h,title,body,pane})}
 let free=false,mode='field',card,head,copy,px=0,py=0,held=0
+// Catch the return click above HUD buttons so it never spends a belt item.
+let returnArea
 export function inspect(t,k,menu,sleep){
  mode=sleep?'sleep':menu?'book':'field'
  if(menu||sleep||pointer.touch)free=false
+ else if(free&&(returnArea?.press.pressed||pointer.down)){free=false;t.workLock=true}
  else if(k.inspectKey.pressed){free=!free;t.workLock=true}
+ if(free!==!!t.inspecting){
+  if(free)returnArea=spawn({style:'position:absolute;inset:0;z-index:99;cursor:default;',press:{}})
+  else if(returnArea){destroy(returnArea);returnArea=null}
+ }
  if(!menu&&!sleep&&!pointer.touch)for(const e of having('eye')){if(free&&!t.inspecting){t.faceYaw=e.eye.look.turn;t.facePitch=e.eye.look.tilt}if(free||t.inspecting)e.eye.look.locked=!free}
  t.inspecting=free
 }

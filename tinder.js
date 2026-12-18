@@ -13,5 +13,5 @@ export function mesh(m,lod,t){let k=t.tinder;build(m,g=>{
  else if(k===3){g.surface('relicIron',.15);g.color(.77,.03,66);g.metalness(.73);g.box([-.057,-.039,-.012],[.065,-.016,.012],.005);g.tube([[-.041,.011,0],[-.022,.024,0],[.039,.037,0],[.064,.005,0],[.057,-.027,0]],.009,8)}
  else if(k===4){g.color(.85,.14,45);g.emissive(.82,.154,43,5);g.sphere([0,0,0],[.005,.011,.005],6)}
  else if(k===5){for(let i=0;i<48;i++){g.color(.37+.2*Math.sin(i*7.1),.012,77);g.sphere([.36*Math.cos(i*6.75),.007,.19*Math.sin(i*11)],[.055,.012+.009*Math.sin(i),.043],6)}}
- else if(k===6){for(let i=0;i<31;i++){g.color(.44,.12,28);g.emissive(.66,.136,37,.5+Math.sin(i*7)*.4);g.sphere([.257*Math.cos(i*6.75),.014,.113*Math.sin(i*11)],[.029,.016,.022],6)}}
+ else if(k===6){for(let i=0;i<31;i++){g.color(.44,.12,28);g.emissive(.66,.136,37,1.25+Math.sin(i*7)*.96);g.sphere([.257*Math.cos(i*6.75),.014,.113*Math.sin(i*11)],[.029,.016,.022],6)}}
 },surfaces,undefined,lod)}

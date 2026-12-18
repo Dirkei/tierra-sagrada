@@ -1,4 +1,4 @@
-import {pileRows,restTime,fireTime,embers} from './timber.js'
+import {chunks,pileRows,restTime,fireTime,embers} from './timber.js'
 import {spots} from './distil.js'
 import {herbs,names,pairs,base,heat,pages} from './simples.js'
 import {airLoss,forecast} from './weather.js'
@@ -61,7 +61,7 @@ export function boticaBook(c){
  const draught=airLoss(),hot=k.heat>embers,sky=typeof c.weather==='string'&&c.weather||forecast()
  const history=link('Controls & history','','history')
  if(id==='hearth')return [leaf('Hearth','Cottage west of the oaks','hearth',[
-  {l:hot?'Flame':k.heat?'Embers':'Cold',r:fireTime(k.heat)}, {l:'Room warmth',r:Math.round(k.roomHeat*100)+'%'},{l:'Billets laid',r:k.laid+' / 3'},{l:'Split fuel · tap next',r:k.wood+' / 8'},...pileRows(k),
+  {l:hot?'Flame':k.heat?'Embers':'Cold',r:fireTime(k.heat)}, {l:'Room warmth',r:Math.round(k.roomHeat*100)+'%'},{l:'Billets laid',r:chunks(k)+' / 5'},{l:'Billet rack · tap next',r:k.wood+' / 10'},...pileRows(k),
   {l:'Door',r:k.hutOpen?'Open':'Shut'}, {l:'Open shutters',r:((k.shutters&1)+((k.shutters>>1)&1))+' / 2'}, {l:'Draught',r:Math.round(draught*100)+'%'}, {l:'Sleep',r:'2 / 4 / 6 / 8 h'}]),
   leaf('Field notes',sky,'keeper',[link('Rest remaining',Math.ceil(k.rested)+' s','keeper'),{l:t.inFord?'In the ford':'On land',r:Math.round(k.wetness*100)+'% wet'},'Deep water slows the crossing and soaks wool. A snowy bank is no bridge.', 'Face a trunk and hold to chop. Gather after the fall. Pine catches fast and spits sparks. Oak lasts longest. The last five minutes are embers.', 'Home Warmth · 25 / 50 / 75 / 100%. Soaked wool dries in about 56 / 48 / 40 / 32 seconds away from direct fire and incoming weather. Snow melts first. Warmth also eases deep cold and speeds recovery from chills and fever once warm and dry. Wash infection first.', 'Stone and clay stay warm after the fire dies. Fire burns during sleep. 4, 6 or 8 hours give 10, 15 or 20 minutes of faster tools, walking and stamina recovery.',history,link('Botica','','botica')])]
  return [leaf('Botica','Remedies of the parish','flask',[...names.map((_,i)=>recipe(i)),link('Herbarium','8 plants','boticaHerbs',0,5),link('Linen','Bandages','linen'),link('Hearth','Shelter & rest','hearth'),phase?pot:{l:'Water',r:water+' / 4'}]),
