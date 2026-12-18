@@ -1,7 +1,7 @@
 import {pounds} from './register.js'
 import {sound} from 'lib/sound'
 const labels=['Wash','Syrup','Salve','Cordial']
-let dressing,run,gauge,pouch,flasks=[],last='',opened=false,confirm=-1,expires=0
+let leap,dressing,run,gauge,pouch,flasks=[],last='',opened=false,confirm=-1,expires=0
 import {belt} from './belt.js'
 import {wrapCut,applyDose} from './simples.js'
 export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
@@ -18,6 +18,11 @@ export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
  if(hidden||wasMenu||work||t.lever||time.now>=expires||pointer.touch&&!ready)confirm=-1
  if(ready&&(pouch.press.pressed||k.pouchKey.pressed||opened&&k.closeKey.pressed)){opened=!opened;confirm=-1}
  if(pc)opened=false
+ const canJump=!hidden&&!wasMenu&&!work&&!t.workLock&&!t.lever&&!opened&&road&&!(k.freight&&k.cart)&&k.phaseRoad!==5
+ // My tuning: burden reduces clearance as well as spending more breath.
+ t.jumpCost=canJump?(k.freight?34+Math.round((pounds(k.burials)-150)/5):k.stage===18||k.stage===5?26:20):0
+ if(t.jumpNotice){say('Catch your breath before jumping',1.3);t.jumpNotice=false}
+ if(leap&&canJump&&pointer.touch&&leap.press.pressed)t.tapJump=true
  const quick=belt(t,k,pc&&!hidden,mass,show,confirm)
  let choice=-1
  if(!pointer.touch&&!hidden&&!wasMenu&&!work&&!t.workLock&&!k.work.held&&!t.lever){
@@ -42,15 +47,20 @@ export function stride(t,k,dt,hidden,work,say,mass,wasMenu){
  if(k.fatigue<70&&t.shortOfBreath)t.shortOfBreath=false
  const sprint=show&&walk&&(k.rushing||k.dash.held)&&k.fatigue<100&&!t.shortOfBreath
  if(sprint){k.speed*=1.62;if(t.roadStep>0)k.fatigue=Math.min(100,k.fatigue+dt*(2-(t.fordPace??1))*(k.freight&&!k.boons[2]?(k.cart?[0,7,8,6][k.cart]:11+.08*(pounds(k.burials)-150)):6)*(k.boons[1]?.5:1));if(k.fatigue>=99.9)t.shortOfBreath=true}
- else if(k.fatigue){k.fatigue=Math.max(0,k.fatigue-dt*(t.roadStep?3:7)*(k.boons[0]?2:1));}
+ else if(k.fatigue&&!t.motion.move.airborne&&!(time.now<t.jumpRest)){k.fatigue=Math.max(0,k.fatigue-dt*(t.roadStep?3:7)*(k.boons[0]?2:1));}
  if(road&&k.boons[3])k.speed*=1.2
  if(road&&k.freight&&k.boons[2])k.speed*=1.17
- let val=Math.ceil(100-k.fatigue),key=["pcbelt",ready,k.rolls,show,opened,confirm,pointer.touch,canvas.safeArea[3],canvas.height,canvas.width,k.rushing,val,t.shortOfBreath,...labels.map((_,i)=>k.dose[i]+':'+Math.ceil(k.boons[i]/(opened?1:60)))].join('|');if(key===last)return;last=key
+ let val=Math.ceil(100-k.fatigue),key=["pcbelt",t.jumpCost,t.jumpSide,ready,k.rolls,show,opened,confirm,pointer.touch,canvas.safeArea[3],canvas.height,canvas.width,k.rushing,val,t.shortOfBreath,...labels.map((_,i)=>k.dose[i]+':'+Math.ceil(k.boons[i]/(opened?1:60)))].join('|');if(key===last)return;last=key
+ if(pointer.touch&&!leap)leap=spawn({text:'Jump',style:'display:none',press:{}})
+ if(leap){
+  leap.style=pointer.touch&&canJump?base+`right:calc(env(safe-area-inset-right) + ${t.jumpSide?'min(30vw,124px) + 21px':'14px'});bottom:calc(env(safe-area-inset-bottom) + min(12vmin,50px));width:62px;height:52px;`:'display:none'
+  leap.text=t.shortOfBreath||100-k.fatigue<t.jumpCost?'Rest':'Jump'
+ }
  if(pc){for(const b of [dressing,run,gauge,pouch,...flasks])if(b.style!=='display:none')b.style='display:none';return}
  const wide=pointer.touch&&canvas.width>canvas.height&&canvas.safeArea[3]<460
  const shift=wide?'transform:translate(-92px,92px);':''
  run.style=show?base+shift+'right:calc(env(safe-area-inset-right) + 57px);bottom:calc(env(safe-area-inset-bottom) + 140px);width:92px;height:48px;':'display:none';run.text=t.shortOfBreath?'Recover':k.rushing?'Walk':'Sprint'
- gauge.style=show?shift+`position:absolute;bottom:calc(env(safe-area-inset-bottom) + 129px);right:calc(env(safe-area-inset-right) + 61px);width:84px;height:7px;border:1px solid #cfb888;border-radius:5px;background:linear-gradient(to right,#88d7a8 ${val}%,#301d19 ${val}%);pointer-events:none`:'display:none'
+ gauge.style=(show||!hidden&&k.fatigue>0)?shift+`position:absolute;bottom:calc(env(safe-area-inset-bottom) + 129px);right:calc(env(safe-area-inset-right) + 61px);width:84px;height:7px;border:1px solid #cfb888;border-radius:5px;background:linear-gradient(to right,#88d7a8 ${val}%,#301d19 ${val}%);pointer-events:none`:'display:none'
  const available=k.rolls||labels.some((_,i)=>k.dose[i]||k.boons[i])
  pouch.style=ready&&available?base+shift+'right:calc(env(safe-area-inset-right) + 57px);bottom:calc(env(safe-area-inset-bottom) + 193px);width:92px;height:48px;':'display:none'
  pouch.text=opened?'Close':'Pouch'

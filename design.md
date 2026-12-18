@@ -96,3 +96,5 @@ Valhondo and quay approaches gain feeder brooks ending in ponds. Helping with a 
 Terrace order is frozen independently from later road changes. Exclude parcels within 21 m of water at the parcel centre. Old plots still use the saved boundary. No time or coin conversion on migration.
 
 2026-12-18 · Audit follow-up. Keep quoted prices, pending time and old receipts. New comparable samples start on a parish departure, count motion or held writ work outside the book, and post on the last marker only. Estimates include active remedies and one-to-full grave distance. In the same field aim service at the next plot directly. Forestry records cut heading; streamed trees connect to the cut ledger on arrival. Snow on the back can remain when the shoulders shake clear. Bells and town voices use world positions.
+
+2026-12-18 · Zezima asked for stamina jumps. Previously disabled for the keeper. Space / A / Jump on foot: my tuning is 20 stamina, 26 with trug or bones, 34–44 under a shoulder load. No jump during work, loaded cart travel, lowering or bier carry. Recovery waits 0.75 s after takeoff.

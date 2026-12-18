@@ -364,6 +364,7 @@ export function step(t,dt){if(!me||t.player!==me||!t.at)return;let k=t.keeper,p=
   if(working)lastLight=time.now
   else if(time.now-lastLight>2)progress=Math.max(0,progress-.02*dt)
  }
+ t.jumpSide=near||climb||pit||false
  stride(t,k,dt,bookOpen||t.registerOpen,working,say,mass,wasMenu)
  drawFire(t,k,dt,put,clear,j,progress,working)
  if(working){

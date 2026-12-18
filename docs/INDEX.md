@@ -110,7 +110,7 @@
 | [verge.js](../verge.js) | attributes, crossing, mesh, schema, shader, surfaces | [circuit.js](../circuit.js), [grove.js](../grove.js), [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [waters.js](../waters.js) |
 | [visitor.js](../visitor.js) | attributes, bounds, habitat, local, lods, mesh, schema, shader, step | [anatomy.js](../anatomy.js), [cells.js](../cells.js), [circuit.js](../circuit.js), [hydro.js](../hydro.js), [land/ground.js](../land/ground.js), [powder.js](../powder.js), [waters.js](../waters.js) |
 | [wade.js](../wade.js) | ford, ring, splash, wakes | [footingWeather.js](../footingWeather.js), [spatter.js](../spatter.js) |
-| [walk.js](../walk.js) | schema, starts, step | [footing.js](../footing.js), [hutdoor.js](../hutdoor.js), [land/ground.js](../land/ground.js), [pad.js](../pad.js), [register.js](../register.js) |
+| [walk.js](../walk.js) | schema, starts, step | [footing.js](../footing.js), [hutdoor.js](../hutdoor.js), [land/ground.js](../land/ground.js), [pad.js](../pad.js), [register.js](../register.js), [tread.js](../tread.js) |
 | [wares.js](../wares.js) | attributes, bounds, mesh, schema, shader, surfaces | [relics.js](../relics.js) |
 | [washbowl.js](../washbowl.js) | attributes, bounds, mesh, schema, shader | — |
 | [watchpiece.js](../watchpiece.js) | local, schema | — |
@@ -125,7 +125,7 @@
 | [yard.js](../yard.js) | attributes, bounds, mesh, schema, shader, surfaces | — |
 | [you.yml](../you.yml) | — | — |
 
-## Engine inventory from architecture spec 358
+## Engine inventory from architecture spec 361
 
 ### roots
 
@@ -145,19 +145,19 @@
 - forest.js — local cut-tree patches synchronize keeper.cutAngle/cutX/cutZ/cutEnd/cutState with attached tree, stump, logs and scar visuals; treeJob selects eligible stands.
 - timber.js — woods species profiles plus timberFields: potStart, pileKind, fireKind, cutClock, cutAngle/X/Z/end/state, oakLeft; store(), nextWood() and pileRows() manage wood types.
 - fauna.js — local=true wildlife state/behavior for fauna.kind; faunaSkin.js draws kind-specific bodies using anatomy.js skin().
-- life.js — local=true generated settlement dressing, residents, actors and transient roadside episode; imports circuit, cantons, ground, weather and sound.
+- life.js — local=true generated settlement dressing, residents, actors and transient roadside episode; now places cantons.yards quarter pieces, clerk stops and shelter points.
 - wilds.js — local=true nearby cover, harvest markers and generated critters/plants; regrow()/sprig() manage recovery and keeper harvest records sites.
 - powder.js writes local coatLoad and snowRump on fauna/visitor things; snowRump.js declares local f32, and powderLayer uses them for animal snow coverage.
 
 ### shared
 
 - circuit.js — canonical roads, ids, destinations, rank, hubs, shops, clerks/vendors and fare queries; imports cantons.js; used by register.js, stations.js, wilds.js and roadLeaves.js.
-- cantons.js — 24 district records: trade/approach, neighbour and street parameters, canopy, focal craft and local footprints; circuit.js, land/ground.js, life.js and roadLeaves.js consume them.
+- cantons.js — 24 district records plus yards, workBounds and yardEdge: trade/approach, footprints, three desk-relative walkable work courts and scalar-compatible worn-area boundary; consumed by circuit.js, land/ground.js, life.js, footing.js, geometry/scatter.js and roadLeaves.js.
 - waters.js and hydro.js — bank/waterway queries and shared water level/depth from cells.js catchment input; terrain, wilds.js, visitor.js, wade.js and scenery consume them.
 - cells.js — deterministic rain/snow paths and lightning; weather.js climate/deposits and hydro.js inflow use its tracks.
-- land/ground.js — loam, grass, cut and shingle surfaces, 2 m chunks, matter/dye and column/land/lying queries; lib/land renders it and gameplay/scenery query or edit it.
+- land/ground.js — loam, grass, cut and shingle surfaces, 2 m chunks, matter/dye and column/land/lying queries; lib/land renders it and yardEdge shapes the new work-court ground.
 - weather.js — climate, forecast, apertures, precipitation buffers/instances and room lighting; keeper.js, homestead.js, fireside.js, wool.js and life.js consume climate.
-- roots.js and geometry/scatter.js — shared trail/stand placement, site and forest-site queries, terrain-adjusted scatter and footprint checks used by stations.js, coppice.js, outlying.js and wilds.js.
+- roots.js and geometry/scatter.js — shared trail/stand placement, site and forest-site queries, terrain-adjusted scatter and footprint checks; scatter excludes the three yard courts and is used by stations.js, coppice.js, outlying.js and wilds.js.
 - timber.js — woods species profiles plus timberFields (including cutAngle and 512 cut slots); keeper.js, forest.js, homestead.js, fireside.js and boticaLeaves.js use its storage, fuel and pile rows.
 
 ### behaviorFamilies
@@ -168,7 +168,7 @@
 - coppice.js — coppice.id/yaw distinguishes twelve coppice.yml oaks; keeper.chops/felled/taken/sprout govern cutting and regrowth; coppiceWood.form selects wood pieces.
 - canopy.js — canopy id selects woodland.tree forms and sway shader with LOD; woodland.js shares tree geometry/materials and forest.js enables standing trees to be harvested.
 - procession.js — u8 selects route signs, settlement furniture, memorials, freight, cart and horse parts; register.js supplies kinds, stations.js seeds desks; bearer.js supplies attendants.
-- quarter.js — u8 selects district hall, chapel, tower, house, stall and other forms; life.js places from cantons.js footprints; footing.js resolves nearby solid forms.
+- quarter.js — quarter u8 selects district and work-yard architecture/furniture; life.js places cantons.yards kinds 31–37 at districts 0, 4 and 5; footing.js uses cantons.workBounds for their solid footprints.
 - forest.js/timber.js — species select fuel, cut counts, heights and fall behavior; 512 keeper cut slots preserve regrowth, cut angle and visible timber; fauna.kind/visitor u8 select animal forms and powder.js varies snow on coat and back.
 
 ### flows
@@ -184,7 +184,7 @@
 - fauna.yml seeds local fauna → fauna.js updates hare/owl movement and calls sounds; faunaSkin.js reads faunaSkin kind and anatomy.js builds the mesh.
 - powder.js samples weather, writes coatLoad/snowRump and spawns shed powder → faunaSkin.js and visitor.js shader powderLayer() reads coverage at each surface point; visitor.js also calls powder.shed().
 - wilds.js spawns visitor kinds and harvestable growth → visitor.js reads climate, wind, snow and water to move/dress animals; keeper harvest state suppresses/regrows sites.
-- life.js scans roads/cantons around mainCamera → places local courts, hedges and actors; roadside() offers keeper.js an optional wood-spill help job; register.js measures travel/work only for completed parish departures.
+- life.js scans roads/cantons around mainCamera → places local courts, yards, clerk stops, shelter points, hedges and actors; cantons.yards supplies yard quarter kinds/stops, footing.js blocks yard solids, and geometry/scatter.js excludes their ground cover.
 
 ### migrationNotes
 
@@ -193,7 +193,7 @@
 - circuit.js's first four road ids are permanent save data; keep them stable. District records in cantons.js are indexed by road id and shared by circuit, terrain, life and Roads UI.
 - register.plot(i) and memorial scans share grave-row sequence/spacing with land/ground.js; preserve indexing and guard records to valid job indices within the 65,536-entry register; slips is a separate 16-receipt ring.
 - cells.js weather tracks and weather.js CPU buffers/WGSL storm layouts stay aligned with frontTime()/stretch(), local deposits and hydro.js inflow; footingWeather.js contact helpers serve keeper, tread and wade.
-- forest.js's 512 cut slots now persist cutAngle with cutX/Z/end/state; keep them aligned with stump/log visuals and timber species indices. Coppice's twelve saved chop/regrowth slots and snowRump coat field are separate state.
+- cantons.yards, workBounds and scalar-branch yardEdge are shared by life.js, footing.js, land/ground.js and geometry/scatter.js; keep yard coordinates/bounds consistent across placement, collision, terrain and vegetation, including yardEdge's shader-compatible branches.
 
 ### probableOrphans
 

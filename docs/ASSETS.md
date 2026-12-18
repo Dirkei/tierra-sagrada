@@ -73,7 +73,7 @@
 | cdn/sfx-small-iron-chain-pulled-two-clinks.mp3 | [distil.js](../distil.js) |
 | cdn/sfx-small-lizard-scurry-dry-leaves.mp3 | [pollinator.js](../pollinator.js) |
 | cdn/sfx-small-oak-tree-cracking-creaking-falling-branches-crash.mp3 | [homestead.js](../homestead.js) |
-| cdn/sfx-soft-cloth-rustle.mp3 | [keeperLeaves.js](../keeperLeaves.js), [stride.js](../stride.js) |
+| cdn/sfx-soft-cloth-rustle.mp3 | [keeperLeaves.js](../keeperLeaves.js), [stride.js](../stride.js), [walk.js](../walk.js) |
 | cdn/sfx-soft-leather-boot-step-on-indoor-stone-floor.mp3 | [underlay.js](../underlay.js) |
 | cdn/sfx-soft-wood-fire-hearth-crackling-loop.mp3 | [fireside.js](../fireside.js) |
 | cdn/sfx-steel-blade-grinding-on-hone-two-scrapes.mp3 | [keeper.js](../keeper.js) |

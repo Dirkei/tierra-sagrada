@@ -1,3 +1,5 @@
+import {boots} from './tread.js'
+import {sound} from 'lib/sound'
 import {plot} from "./register.js"
 import {footing} from "./footing.js"
 import {column} from './land/ground.js'
@@ -29,7 +31,13 @@ export function step(own, dt) {
   // two keys held push no harder than one, and `slow` held makes a full push a soft one: a walk where a hand has keys and no soft push
   const hand = own.walk, push = Math.max(1, Math.hypot(hand.move.right, hand.move.forward)) * (hand.slow.held && !own.keeper?.dash.held ? 2.6 : 1), right = hand.move.right / push, forward = hand.move.forward / push;
   if (!own.keeper && pointer.touch && !asked) { asked = true; import("./pad.js").then((file) => { pad = file; }); }
-  if (!own.keeper && (pad?.pressed() || hand.jump.pressed)) wants = LATE; else if (wants > 0) wants -= dt;
+  const keeper=own.keeper
+  if(keeper){
+    if(!own.jumpCost||!keeper.speed||keeper.work.held||keeper.book.pressed||keeper.routes.pressed||go.swims||own.walkOut)wants=0
+    else if(hand.jump.pressed||own.tapJump)wants=LATE
+    else wants-=dt
+    own.tapJump=false
+  }else if(pad?.pressed()||hand.jump.pressed)wants=LATE;else if(wants>0)wants-=dt;
   if (!go.airborne) stood = LATE; else if (stood > 0) stood -= dt;
   // An inside push carries the keeper through the clear side of the opening.
   // Feed the normal capsule mover, including its floor, jamb and leaf contacts.
@@ -56,8 +64,21 @@ export function step(own, dt) {
   // within a centimeter a second of what the stick asks they go as it asks
   go.x = Math.abs(wx - vx) < .01 ? wx : vx; go.z = Math.abs(wz - vz) < .01 ? wz : vz;
   // a key let go of early is a short jump
-  if (wants > 0 && stood > 0) { go.vy = LEAP; wants = 0; stood = 0; }
-  else if (go.airborne) { if (go.vy > 0 && hand.jump.released) go.vy *= .5; go.vy -= HEAVY * dt; }
+  if (wants > 0 && stood > 0) {
+    wants=0
+    const cost=own.jumpCost
+    if(keeper&&(own.shortOfBreath||keeper.fatigue+cost>100))own.jumpNotice=true
+    else {
+      stood=0
+      go.vy=keeper?5.25-(cost-20)*.062:LEAP
+      if(keeper){
+        keeper.fatigue=Math.min(100,keeper.fatigue+cost)
+        own.jumpRest=time.now+.75
+        sound('cdn/sfx-soft-cloth-rustle.mp3',undefined,{gain:.36,rate:1.22})
+      }
+    }
+  }
+  else if (go.airborne) { if (!keeper && go.vy > 0 && hand.jump.released) go.vy *= .5; go.vy -= HEAVY * dt; }
   const fell = go.airborne ? -go.vy : 0;
   const oldZ=own.at.z,oldX=own.at.x;move(own, dt);doorBlock(own,own.keeper,oldX,oldZ)
   footing(own,oldX,oldZ)
@@ -88,5 +109,8 @@ export function step(own, dt) {
       if(d<r&&d>.0001){p.x+=dx*(r/d-1);p.z+=dz*(r/d-1)}
     }
   }
-  if (fell > SOFT && !go.airborne) haptic(fell > HARD ? "heavy" : "soft");
+  if (fell > SOFT && !go.airborne) {
+    haptic(fell > HARD ? "heavy" : "soft");
+    if(k&&own.soil){boots(own);own.settle=time.now}
+  }
 }
